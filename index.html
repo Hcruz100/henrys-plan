@@ -1870,15 +1870,15 @@ function ntAt(step){            // step 0 = Acts 1
   let s = Math.max(0, Math.min(step, NT_TOTAL - 1));
   for (const [name, code, ch] of NT_PLAN) { if (s < ch) return { name, code, ch: s + 1, chapters: ch }; s -= ch; }
 }
-const ES_BIBLE = () => I18N.lang === "es";   // Spanish: NTV (Nueva Traducción Viviente), the NLT's Spanish sister
+const ES_BIBLE = () => I18N.lang === "es" || PROFILE.id === "mom";   // Mamá always gets the NTV, even in English   // Spanish: NTV (Nueva Traducción Viviente), the NLT's Spanish sister
 const bgLink = ref => "https://www.biblegateway.com/passage/?search=" + encodeURIComponent(ref) + "&version=" + (ES_BIBLE() ? "NTV" : "NLT");
-const yvLink = (code, ch) => ES_BIBLE() ? `https://www.bible.com/bible/127/${code}.${ch}.NTV` : `https://www.bible.com/bible/116/${code}.${ch}.NLT`;
+const yvLink = (code, ch) => ES_BIBLE() ? `https://www.bible.com/es/bible/127/${code}.${ch}.NTV` : `https://www.bible.com/bible/116/${code}.${ch}.NLT`;
 function renderBible(){
   if (!settings.bible) settings.bible = { ntDone: 0 };
   const b = settings.bible, prov = Number(selDate.slice(8, 10));
   const finished = b.ntDone >= NT_TOTAL, nt = ntAt(b.ntDone);
   const provRead = (b.prov || {})[selDate];
-  $("bibleCard").innerHTML = `<h2>📖 Today's Bible reading (NLT)</h2>
+  $("bibleCard").innerHTML = `<h2>📖 Today's Bible reading (${ES_BIBLE() && I18N.lang !== "es" ? "NTV" : "NLT"})</h2>
     <div class="row" style="align-items:center;gap:10px">
       <div class="grow"><b style="font-size:18px">Proverbs ${prov}</b><div class="small muted">One chapter a day, matching the date</div></div>
       <button class="btn ${provRead ? "" : "sec"} sm" id="provDone" style="width:auto;padding:0 16px">${provRead ? "✓ Read" : "Mark read"}</button>
