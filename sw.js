@@ -1,7 +1,7 @@
 // Henry's Plan — service worker.
 // Caches the app files so it opens and works with no internet.
 // When you change index.html, bump VERSION (v1 → v2) so phones pick up the new copy.
-const VERSION = "henrys-plan-v6";
+const VERSION = "henrys-plan-v7";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", e => {

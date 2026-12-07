@@ -379,7 +379,7 @@
       <div class="row"><b id="protNum" style="font-size:28px" class="grow">0 g</b><span class="muted" id="protLeft"></span></div>
       <div class="bar big"><div id="protBar" style="width:0%"></div></div>
       <div class="tot" id="totals"></div>
-      <div class="tiny dim" style="margin-top:10px">Daily guide: 2,400–2,600 calories · sodium cap about 2,300 mg · water 80–100 oz · caffeine cutoff about 2:00 pm · creatine 5 g</div>
+      <div class="tiny dim" id="dailyGuide" style="margin-top:10px">Daily guide: 2,400–2,600 calories · sodium cap about 2,300 mg · water 80–100 oz · caffeine cutoff about 2:00 pm · creatine 5 g</div>
     </div>
 
     <div class="card" id="ideasCard">
@@ -600,6 +600,11 @@
     </div>
 
     <div class="card">
+      <h2 data-noi18n>🌎 Language · Idioma</h2>
+      <div class="seg" id="langSeg" data-noi18n><button type="button" data-v="en">English</button><button type="button" data-v="es">Español</button></div>
+    </div>
+
+    <div class="card">
       <h2>Profile</h2>
       <div class="small" id="profWho"></div>
       <div class="gap"></div>
@@ -738,6 +743,11 @@
     <p class="muted">A few quick questions. Your answers stay on this phone, in your profile only. You can change them any time in Settings → My plan.</p>
 
     <div class="card">
+      <h2 data-noi18n>🌎 Language · Idioma</h2>
+      <div class="seg" id="suLang" data-noi18n><button type="button" data-v="en">English</button><button type="button" data-v="es">Español</button></div>
+    </div>
+
+    <div class="card">
       <h2>About you</h2>
       <label class="f" for="suName">What should the app call you?</label>
       <input type="text" id="suName" autocomplete="off">
@@ -813,6 +823,363 @@
 
 <div class="toast" id="toast"></div>
 
+<script>
+/* =====================================================================
+   LANGUAGE (English / Español)
+   Each profile picks its language in Settings (Mamá starts in Spanish).
+   The app is written in English; this layer swaps every piece of text on
+   screen for its Spanish version, including text drawn later by the app.
+   To fix a translation, edit the ES list below. A missing line just stays
+   in English.
+   ===================================================================== */
+(() => {
+"use strict";
+const ES = {
+  /* ---- lock screen + profile ---- */
+  "Who's using the app?":"¿Quién usa la app?", "Pick your profile.":"Elige tu perfil.",
+  "Enter your 4-digit PIN.":"Escribe tu PIN de 4 dígitos.", "Create a 4-digit PIN for your profile.":"Crea un PIN de 4 dígitos para tu perfil.",
+  "Type the same PIN again to confirm.":"Escribe el mismo PIN otra vez para confirmar.", "The PINs didn't match. Start again.":"Los PIN no coinciden. Empieza otra vez.",
+  "Wrong PIN. Try again.":"PIN incorrecto. Inténtalo otra vez.", "Forgot PIN?":"¿Olvidaste tu PIN?", "← Switch profile":"← Cambiar de perfil",
+  "Create a new 4-digit PIN. Your data is kept.":"Crea un PIN nuevo de 4 dígitos. Tus datos se guardan.",
+  "That PIN didn't match anyone else's profile.":"Ese PIN no es de ningún otro perfil.",
+  "Ask someone else to set up their profile first. Then their PIN can reset yours.":"Pide a otra persona que configure su perfil primero. Con su PIN se puede restablecer el tuyo.",
+  "Change PIN":"Cambiar PIN", "Type a new 4-digit PIN.":"Escribe un PIN nuevo de 4 dígitos.", "Delete":"Borrar", "Cancel":"Cancelar",
+  "Profile":"Perfil", "🔒 Sign out / switch":"🔒 Salir / cambiar",
+  "Each profile keeps its own habits, food, settings and Sheets link. You stay signed in for 6 months on this phone. Tap Sign out / switch to change profiles; the next person needs their PIN.":"Cada perfil tiene sus propios hábitos, comidas, ajustes y enlace de Sheets. La sesión dura 6 meses en este teléfono. Toca Salir / cambiar para cambiar de perfil; la otra persona necesita su PIN.",
+  /* ---- tabs + headings ---- */
+  "Today":"Hoy", "Food":"Comida", "Schedule":"Horario", "History":"Historial", "Me":"Yo", "Settings":"Ajustes",
+  "Schedule · Eastern time":"Horario · hora del Este", "Goals, books, memories, workouts":"Metas, libros, recuerdos, ejercicio",
+  "today":"hoy", "Tap to log":"Toca para anotar", "Done ✓":"Listo ✓", "Uncheck":"Desmarcar", "Previous day":"Día anterior", "Next day":"Día siguiente",
+  "⭐ Core (must-do every day)":"⭐ Esenciales (todos los días)", "➕ Extra credit":"➕ Puntos extra", "Bonus (extra credit)":"Extra (puntos extra)",
+  "Change these in Settings → Edit my habits.":"Cámbialos en Ajustes → Editar mis hábitos.",
+  "Tap to stamp the time. Tap again to change it. Meals open the Food form.":"Toca para anotar la hora. Toca otra vez para cambiarla. Las comidas abren la pantalla de Comida.",
+  "Protein":"Proteína", "Protein ·":"Proteína ·", "Water":"Agua", "Habits":"Hábitos", "Notes":"Notas", "Optional":"Opcional",
+  "All core done":"Todos los esenciales", "Protein hit":"Proteína cumplida", "Workouts":"Ejercicio", "Avg sleep":"Sueño prom.", "Avg energy":"Energía prom.", "Avg mood":"Ánimo prom.",
+  "Goal hit 🎯":"Meta cumplida 🎯", "Great week! 🎉":"¡Gran semana! 🎉", "Current streak (days)":"Racha actual (días)", "Longest streak":"Racha más larga",
+  "This week":"Esta semana", "Last 7 days":"Últimos 7 días", "Last 30 days":"Últimos 30 días", "Week":"Semana", "Previous week":"Semana anterior", "Next week":"Semana siguiente",
+  "Show more days":"Ver más días", "Nothing logged yet.":"Todavía no hay nada anotado.", "Day view":"Ver día",
+  "Weeks run Monday–Sunday. A win = all 5 done that day. Target 80%: 6 of 7 days is a great week.":"Las semanas van de lunes a domingo. Un día ganado = los 5 hechos ese día. Meta 80%: 6 de 7 días es una gran semana.",
+  /* ---- daily check-in ---- */
+  "🗒️ Daily check-in":"🗒️ Chequeo diario", "How did you sleep?":"¿Cómo dormiste?", "Energy right now?":"¿Cómo está tu energía?", "How's your mood?":"¿Cómo está tu ánimo?",
+  "Type a short answer":"Escribe una respuesta corta", "Save check-in":"Guardar chequeo", "Check-in saved":"Chequeo guardado",
+  "Monday weigh-in (lb, optional)":"Peso del lunes (lb, opcional)", "Recent answers":"Respuestas recientes", "⚖️ Weigh-ins:":"⚖️ Pesos:",
+  "Weigh in on Mondays in the daily check-in to see your trend here.":"Pésate los lunes en el chequeo diario para ver tu progreso aquí.",
+  "What's one win from yesterday?":"¿Qué te salió bien ayer?",
+  "What's one thing you'll do today to get closer to a goal?":"¿Qué harás hoy para acercarte a una meta?",
+  "What are you grateful for today?":"¿Por qué estás agradecida hoy?",
+  "What was hardest yesterday, and what will you do differently?":"¿Qué fue lo más difícil ayer y qué harás diferente?",
+  "Any cravings yesterday? What set them off?":"¿Tuviste antojos ayer? ¿Qué los causó?",
+  "Who can you encourage or help today?":"¿A quién puedes animar o ayudar hoy?",
+  "What's something you learned this week?":"¿Qué aprendiste esta semana?",
+  "What's one habit you want to tighten up this week?":"¿Qué hábito quieres mejorar esta semana?",
+  "What verse or idea has stuck with you lately?":"¿Qué versículo o idea se te ha quedado últimamente?",
+  "What would make today a great day?":"¿Qué haría de hoy un gran día?",
+  "What are you proud of this month?":"¿De qué estás orgullosa este mes?",
+  "What's one thing you can skip buying this week?":"¿Qué cosa puedes dejar de comprar esta semana?",
+  "📊 My progress (last 14 days)":"📊 Mi progreso (últimos 14 días)",
+  /* ---- Bible ---- */
+  "📖 Today's Bible reading (NLT)":"📖 Lectura bíblica de hoy (NTV)", "One chapter a day, matching the date":"Un capítulo al día, según la fecha",
+  "Mark read":"Marcar leído", "✓ Read":"✓ Leído", "Read (web)":"Leer (web)", "YouVersion app":"App YouVersion", "Back one chapter":"Un capítulo atrás",
+  "Go deeper:":"Para profundizar:", "New Testament finished! 🎉":"¡Terminaste el Nuevo Testamento! 🎉", "Bible":"Biblia",
+  "Proverbs":"Proverbios", "Acts":"Hechos", "Romans":"Romanos", "1 Corinthians":"1 Corintios", "2 Corinthians":"2 Corintios", "Galatians":"Gálatas", "Ephesians":"Efesios",
+  "Philippians":"Filipenses", "Colossians":"Colosenses", "1 Thessalonians":"1 Tesalonicenses", "2 Thessalonians":"2 Tesalonicenses", "1 Timothy":"1 Timoteo", "2 Timothy":"2 Timoteo",
+  "Titus":"Tito", "Philemon":"Filemón", "Hebrews":"Hebreos", "James":"Santiago", "1 Peter":"1 Pedro", "2 Peter":"2 Pedro", "1 John":"1 Juan", "2 John":"2 Juan", "3 John":"3 Juan",
+  "Jude":"Judas", "Revelation":"Apocalipsis", "Matthew":"Mateo", "Mark":"Marcos", "Luke":"Lucas", "John":"Juan",
+  /* ---- habits (setup choices) ---- */
+  "Bible / prayer":"Biblia / oración", "Workout or walk":"Ejercicio o caminata", "Protein at every meal":"Proteína en cada comida",
+  "Phone down 1 hour before bed":"Sin teléfono 1 hora antes de dormir", "In bed on time":"Acostarse a tiempo", "Drink enough water":"Tomar suficiente agua",
+  "About 80 oz":"Unas 80 oz", "8,000+ steps":"8,000+ pasos", "Veggies or fruit with 2 meals":"Verduras o fruta en 2 comidas", "No sugary drinks":"Nada de bebidas azucaradas",
+  "Stretch 10 minutes":"Estirar 10 minutos", "Read a book":"Leer un libro", "About 20–30 min":"Unos 20–30 min", "Gratitude or journal":"Gratitud o diario",
+  "Skincare routine":"Cuidado de la piel", "Social media under 45 min":"Redes sociales menos de 45 min",
+  "📖 Bible / prayer":"📖 Biblia / oración", "🏋️ Workout or walk":"🏋️ Ejercicio o caminata", "🍗 Protein at every meal":"🍗 Proteína en cada comida",
+  "📵 Phone down 1 hour before bed":"📵 Sin teléfono 1 hora antes de dormir", "🌙 In bed on time":"🌙 Acostarse a tiempo", "💧 Drink enough water":"💧 Tomar suficiente agua",
+  "👟 8,000+ steps":"👟 8,000+ pasos", "🥦 Veggies or fruit with 2 meals":"🥦 Verduras o fruta en 2 comidas", "🚫 No sugary drinks":"🚫 Nada de bebidas azucaradas",
+  "🧘 Stretch 10 minutes":"🧘 Estirar 10 minutos", "📚 Read a book":"📚 Leer un libro", "✍️ Gratitude or journal":"✍️ Gratitud o diario",
+  "🧴 Skincare routine":"🧴 Cuidado de la piel", "⏳ Social media under 45 min":"⏳ Redes sociales menos de 45 min",
+  /* ---- setup questions ---- */
+  "Let's make this app yours":"Vamos a hacer esta app tuya", "Change my answers":"Cambiar mis respuestas", "✏️ Change my answers":"✏️ Cambiar mis respuestas",
+  "A few quick questions. Your answers stay on this phone, in your profile only. You can change them any time in Settings → My plan.":"Unas preguntas rápidas. Tus respuestas se quedan en este teléfono, solo en tu perfil. Puedes cambiarlas cuando quieras en Ajustes → Mi plan.",
+  "About you":"Sobre ti", "What should the app call you?":"¿Cómo quieres que te llame la app?", "Age":"Edad", "Height (ft)":"Estatura (pies)", "Inches":"Pulgadas",
+  "Female":"Mujer", "Male":"Hombre", "Skip":"Omitir", "For the calorie estimate":"Para calcular las calorías",
+  "Weight and goal":"Peso y meta", "Weight now (lb)":"Peso actual (lb)", "Goal weight (lb)":"Peso meta (lb)", "Main goal":"Meta principal",
+  "Lose fat":"Bajar de peso", "Build muscle":"Ganar músculo", "Feel better":"Sentirme mejor", "How active are you on a normal day?":"¿Qué tan activa eres en un día normal?",
+  "Mostly sitting":"Casi siempre sentada", "On my feet some":"Algo de pie", "Active job or workouts":"Trabajo activo o ejercicio", "Very active":"Muy activa",
+  "Daily protein goal in grams (leave blank and the app picks one)":"Meta de proteína diaria en gramos (déjalo vacío y la app escoge una)",
+  "Your day":"Tu día", "Wake-up time":"Hora de levantarte", "Bedtime":"Hora de dormir", "Must-do habits":"Hábitos esenciales",
+  "Pick up to 5":"Escoge hasta 5", "Pick any":"Escoge los que quieras", "Extra credit":"Puntos extra", "Add your own (separate with commas)":"Agrega los tuyos (separados con comas)",
+  "e.g. Take vitamins, Call mom":"ej. Tomar vitaminas, Llamar a mamá", "Faith and reading":"Fe y lectura",
+  "Show the daily Bible reading (Proverbs + New Testament, NLT)?":"¿Mostrar la lectura bíblica diaria (Proverbios + Nuevo Testamento, NTV)?",
+  "Yes":"Sí", "No":"No", "Book you're reading now (optional)":"Libro que estás leyendo (opcional)", "How many chapters?":"¿Cuántos capítulos?",
+  "Foods you avoid, are allergic to, or don't like":"Comidas que evitas, te dan alergia o no te gustan", "e.g. dairy, shellfish, spicy food":"ej. lácteos, mariscos, picante",
+  "Anything else the app should know?":"¿Algo más que la app deba saber?", "e.g. I work nights, I want more energy, I'm training for a 5K":"ej. trabajo de noche, quiero más energía, me preparo para una carrera de 5K",
+  "Save my plan":"Guardar mi plan", "Up to 5 must-do habits. Put the rest in extra credit.":"Hasta 5 hábitos esenciales. Pon los demás en puntos extra.",
+  /* ---- settings ---- */
+  "My plan":"Mi plan", "Protein goal:":"Meta de proteína:", "Save my changes":"Guardar mis cambios", "Edit my habits":"Editar mis hábitos",
+  "Rename, reorder, move between core and extra, delete, or add new ones. Your past check-offs stay in History.":"Cambia nombres, el orden, pásalos entre esenciales y extra, bórralos o agrega nuevos. Lo que ya marcaste se queda en el Historial.",
+  "Emoji":"Emoji", "Habit name":"Nombre del hábito", "Move up":"Subir", "Move down":"Bajar", "Make extra":"Hacer extra", "Make core":"Hacer esencial",
+  "Move to extra":"Pasar a extra", "Move to core":"Pasar a esenciales", "✕ Delete":"✕ Borrar", "None yet.":"Ninguno todavía.",
+  "Add a habit":"Agregar un hábito", "Add to core":"Agregar a esenciales", "Add to extra":"Agregar a extra", "e.g. Creatine 5 g, Stretch 10 min":"ej. Caminar 20 min, Tomar vitaminas",
+  "Save habits":"Guardar hábitos", "Reset to default":"Volver a lo original", "Habits saved":"Hábitos guardados", "Keep at least one core habit.":"Deja al menos un hábito esencial.",
+  "Go back to the default habits? Your check-offs stay in History.":"¿Volver a los hábitos originales? Lo que marcaste se queda en el Historial.",
+  "To change your habits, use \"Edit my habits\" below.":"Para cambiar tus hábitos, usa \"Editar mis hábitos\" abajo.",
+  "Reminders":"Recordatorios", "Turn on notifications":"Activar notificaciones", "Test":"Probar", "Save":"Guardar",
+  "Data is saved only on this phone. Export a backup now and then.":"Los datos se guardan solo en este teléfono. Haz una copia de vez en cuando.",
+  "Backup (JSON)":"Copia de seguridad (JSON)", "⬇︎ Export":"⬇︎ Exportar", "⬆︎ Import":"⬆︎ Importar", "⬇︎ Habits CSV":"⬇︎ Hábitos CSV", "⬇︎ Food CSV":"⬇︎ Comida CSV",
+  "⬆︎ Import habits":"⬆︎ Importar hábitos", "⬆︎ Import food":"⬆︎ Importar comida", "Backup restored":"Copia restaurada",
+  "One file with all habits, food, and settings. Save it to Files or iCloud Drive every week or so.":"Un archivo con todos los hábitos, comidas y ajustes. Guárdalo en Archivos o iCloud Drive cada semana más o menos.",
+  "Google Sheets sync (optional)":"Sincronizar con Google Sheets (opcional)", "Not connected. The app works fully without it.":"No conectado. La app funciona completa sin esto.",
+  "Nothing queued.":"Nada en espera.", "Send waiting rows now":"Enviar lo pendiente ahora", "How to connect Google Sheets":"Cómo conectar Google Sheets",
+  "Time zone: America/New_York (fixed).":"Zona horaria: America/New_York (fija).", "About":"Acerca de",
+  "Sharing with your assistant":"Compartir con tu asistente", "Sync turned off.":"Sincronización apagada.", "Saved. New entries will sync.":"Guardado. Lo nuevo se sincronizará.",
+  /* ---- food ---- */
+  "Log food":"Anotar comida", "Breakfast":"Desayuno", "Mid-morning":"Media mañana", "Lunch":"Almuerzo", "Mid-afternoon":"Media tarde", "Dinner":"Cena", "Snack":"Merienda",
+  "Snacks":"Meriendas", "Lunch and dinner":"Almuerzo y cena", "Food":"Comida", "Serving":"Porción", "Calories":"Calorías", "Protein g":"Proteína g", "Carbs g":"Carbohidratos g",
+  "Fat g":"Grasa g", "Sugar g":"Azúcar g", "Sodium mg":"Sodio mg", "Fiber g":"Fibra g", "e.g. Greek yogurt bowl":"ej. Tazón de yogur griego", "e.g. 1 bowl":"ej. 1 tazón",
+  "Has sugar alcohols (names ending in -itol)":"Tiene polialcoholes (nombres que terminan en -itol)", "Seed-oil fried":"Frito en aceite de semillas",
+  "Save food":"Guardar comida", "Edit food":"Editar comida", "Save changes":"Guardar cambios", "Cancel edit":"Cancelar edición", "Delete this food?":"¿Borrar esta comida?",
+  "📷 Scan barcode":"📷 Escanear código", "📸 Photo → Claude":"📸 Foto → Claude", "Or type the barcode number":"O escribe el número del código de barras", "Look up":"Buscar",
+  "Scan a barcode":"Escanear un código", "Point the camera at the barcode.":"Apunta la cámara al código de barras.", "Close":"Cerrar", "Starting the camera…":"Abriendo la cámara…",
+  "That barcode looks too short. Type all the numbers under the lines.":"Ese código parece muy corto. Escribe todos los números debajo de las líneas.",
+  "Not found in the free food database. Type the label in by hand, or use Photo → Claude.":"No se encontró en la base de datos gratuita. Escribe la etiqueta a mano o usa Foto → Claude.",
+  "Couldn't reach the food database. Check your internet and try again.":"No se pudo conectar con la base de datos. Revisa tu internet e inténtalo otra vez.",
+  "Found it.":"Lo encontré.", "Found it (numbers are per 100 g, so change them if your serving is different).":"Lo encontré (los números son por 100 g; cámbialos si tu porción es diferente).",
+  ". Check the numbers, then tap Save food.":". Revisa los números y toca Guardar comida.", "Check the numbers, then tap Save food.":"Revisa los números y toca Guardar comida.",
+  "Found it. Check the numbers, then tap Save food.":"Lo encontré. Revisa los números y toca Guardar comida.",
+  "Filled in. Add the other numbers if you have them, then Save.":"Listo. Agrega los otros números si los tienes y toca Guardar.",
+  "❌ Bad":"❌ Mala", "⚠️ Okay":"⚠️ Regular", "✅ Good":"✅ Buena", "Scanned food":"Comida escaneada",
+  "Sugar alcohols (-itol) — they often cause bloat":"Polialcoholes (-itol) — suelen causar hinchazón", "Lots of cow's milk may worsen acne for some":"Mucha leche de vaca puede empeorar el acné en algunas personas",
+  "Made with seed oil (canola, soybean, sunflower…)":"Hecho con aceite de semillas (canola, soya, girasol…)", "Sugar is one of the first 3 ingredients":"El azúcar es uno de los primeros 3 ingredientes",
+  "Quick add from your meal list":"Agregar rápido de tu lista", "Ideas for right now":"Ideas para ahora", "💬 Ask Claude for options and an honest opinion":"💬 Pide a Claude opciones y una opinión honesta",
+  "Ask Claude":"Preguntar a Claude", "Use":"Usar", "Eaten":"Comido", "Daily guide:":"Guía diaria:", "Foods to skip and label checks":"Comidas a evitar y cómo leer etiquetas",
+  "Foods to skip":"Comidas a evitar", "Label check:":"Revisa la etiqueta:", "Reading a nutrition label":"Cómo leer una etiqueta de nutrición", "Read and watch":"Leer y ver",
+  "Suggestions and Ask Claude":"Sugerencias y preguntar a Claude", "Water: how much you need":"Agua: cuánta necesitas", "Sugar alcohols and bloating":"Polialcoholes e hinchazón",
+  "Diet and skin: sugar, dairy, acne":"Dieta y piel: azúcar, lácteos, acné", "Creatine monohydrate: what the research says":"Creatina monohidratada: qué dice la investigación",
+  "High-protein, low-sodium snacks":"Meriendas altas en proteína y bajas en sodio",
+  "You've had everything on the list for this meal today. Ask Claude for something new.":"Ya comiste todo lo de la lista para esta comida hoy. Pide a Claude algo nuevo.",
+  "Food ideas are built from your own meal list, today's protein, and the time of day. Video and article buttons open a fresh YouTube or Google search, so the results are always current.":"Las ideas salen de tu lista de comidas, la proteína de hoy y la hora. Los botones de video y artículo abren una búsqueda nueva en YouTube o Google, así que siempre están al día.",
+  "Opening Claude. Your question is also copied.":"Abriendo Claude. Tu pregunta también está copiada.", "AI off from 9:00 pm to 7:00 am. Back in the morning.":"IA apagada de 9:00 pm a 7:00 am. Vuelve en la mañana.",
+  "Soda / energy drink / juice: sugar spike, then a crash":"Refresco / bebida energética / jugo: sube el azúcar y luego baja de golpe",
+  "Chips: a lot of salt, easy to overeat, no protein":"Papitas: mucha sal, fácil comer de más, sin proteína", "Fried food: salt, oil, bloat":"Fritos: sal, aceite, hinchazón",
+  "Sweets: sugar, skin, energy crash":"Dulces: azúcar, piel, bajón de energía", "Fast food: sodium, fried, processed":"Comida rápida: sodio, frita, procesada",
+  "Processed meat: very salty, bloat":"Carnes procesadas: muy saladas, hinchazón", "Quick blood-sugar spike and crash":"Sube y baja rápido el azúcar en la sangre",
+  "Alcohol hits sleep, skin, bloat, and recovery":"El alcohol afecta el sueño, la piel, la hinchazón y la recuperación", "Many sugar-free gums use sugar alcohols":"Muchos chicles sin azúcar tienen polialcoholes",
+  "Sodas, energy drinks, juice — sugar spike, then a crash":"Refrescos, bebidas energéticas, jugo — sube el azúcar y luego baja de golpe",
+  "Chips — a lot of salt, no protein":"Papitas — mucha sal, sin proteína", "Fries and fried food — salt, oil, bloat":"Papas fritas y fritos — sal, aceite, hinchazón",
+  "Candy, chocolate, pastries — sugar, skin, crash":"Dulces, chocolate, pan dulce — azúcar, piel, bajón", "Fast food — sodium, fried, processed":"Comida rápida — sodio, frita, procesada",
+  "Deli meat, hot dogs, sausage — very salty, bloat":"Fiambres, salchichas, chorizo — muy salados, hinchazón", "White bread, sugary cereal — quick spike and crash":"Pan blanco, cereal azucarado — sube y baja rápido",
+  "Alcohol and beer — sleep, skin, bloat, recovery":"Alcohol y cerveza — sueño, piel, hinchazón, recuperación", "Lots of cow's milk — may worsen acne for some":"Mucha leche de vaca — puede empeorar el acné",
+  "A lot of gum — often sugar alcohols":"Mucho chicle — suele tener polialcoholes", "Protein bars with -itol sugars — bloat":"Barras de proteína con azúcares -itol — hinchazón",
+  "sodium under about 600 mg per meal and 200 mg per snack (about 2,300 mg a day) · added sugar under about 10 g · protein that counts · no -itol sugar alcohols · check the serving size · shorter ingredient list is usually better.":"sodio menos de unos 600 mg por comida y 200 mg por merienda (unos 2,300 mg al día) · azúcar añadida menos de unos 10 g · proteína que cuente · sin polialcoholes -itol · revisa el tamaño de la porción · menos ingredientes suele ser mejor.",
+  "Air fryer chicken breast":"Pechuga de pollo en freidora de aire", "Almonds, small handful":"Almendras, un puñito", "Apple and 2 tbsp peanut butter":"Manzana y 2 cdas de crema de cacahuate",
+  "Banana and peanut butter toast + Greek yogurt cup":"Pan tostado con plátano y crema de cacahuate + yogur griego", "Chicken wrap":"Wrap de pollo", "Cottage cheese and fruit":"Requesón con fruta",
+  "Cottage cheese cup":"Vasito de requesón", "Edamame, shelled":"Edamame pelado", "Egg and veggie scramble":"Huevos revueltos con verduras", "Egg wrap":"Wrap de huevo", "Eggs and toast":"Huevos y pan tostado",
+  "Greek yogurt bowl":"Tazón de yogur griego", "Hard-boiled eggs, apple, string cheese":"Huevos duros, manzana, queso de hebra", "Leftover chicken bowl":"Tazón con pollo sobrante",
+  "Leftover chicken slices":"Rebanadas de pollo sobrante", "Low-sodium beef jerky":"Carne seca baja en sodio", "Overnight oats":"Avena remojada", "Plain Greek yogurt cup":"Yogur griego natural",
+  "Protein bar (low sugar, no -itol)":"Barra de proteína (poca azúcar, sin -itol)", "Protein shake":"Batido de proteína", "Protein smoothie":"Licuado de proteína", "Quick stir-fry":"Salteado rápido",
+  "Rotisserie chicken kit":"Pollo rostizado", "Salmon, rice, and salad":"Salmón, arroz y ensalada", "Sheet-pan chicken":"Pollo al horno en bandeja", "Simple chili":"Chili sencillo",
+  "String cheese, two sticks":"Queso de hebra, dos barritas", "Tuna packet":"Sobre de atún", "Tuna salad bowl":"Tazón de ensalada de atún", "Turkey taco bowl":"Tazón de taco de pavo", "Two hard-boiled eggs":"Dos huevos duros",
+  "Mid-morning snack":"Merienda de media mañana", "Mid-afternoon snack":"Merienda de media tarde", "Evening snack":"Merienda de la noche", "protein goal hit":"meta de proteína cumplida",
+  /* ---- Me tab ---- */
+  "🎯 Goals for the year":"🎯 Metas del año", "Write each goal, why it matters, and the steps to get there. Check steps off as you go.":"Escribe cada meta, por qué importa y los pasos para lograrla. Marca los pasos según avances.",
+  "➕ Add a goal":"➕ Agregar una meta", "Title":"Título", "e.g. Save $5,000 by December, Run a marathon":"ej. Ahorrar $5,000 para diciembre, caminar 5K",
+  "Why does it matter to you?":"¿Por qué es importante para ti?", "Finish by":"Terminar para", "e.g. Dec 31, 2027":"ej. 31 dic 2027", "Steps to get there (one per line)":"Pasos para lograrlo (uno por línea)",
+  "Save goal":"Guardar meta", "Goal saved":"Meta guardada", "No goals yet. Add your first one below.":"Todavía no hay metas. Agrega la primera abajo.", "Delete this goal?":"¿Borrar esta meta?",
+  "Add a step":"Agregar un paso", "Why:":"Por qué:", "By":"Para", "💰 Money":"💰 Dinero", "💪 Fitness":"💪 Salud física", "🙏 Faith":"🙏 Fe", "💼 Work":"💼 Trabajo", "📚 Mind":"📚 Mente", "🌱 Personal":"🌱 Personal",
+  "📚 My book":"📚 Mi libro", "What are you reading?":"¿Qué estás leyendo?", "Author":"Autor", "Chapters":"Capítulos", "Left off at ch.":"Voy en el cap.",
+  "Note on this chapter (optional)":"Nota sobre este capítulo (opcional)", "What happened, a quote, what you think":"Qué pasó, una frase, lo que piensas", "My notes":"Mis notas",
+  "Book saved":"Libro guardado", "🎉 Finished it":"🎉 Lo terminé", "Up next":"Lo que sigue", "Add a book to read next":"Agregar un libro para después", "Add":"Agregar", "Start":"Empezar", "Remove":"Quitar",
+  "Nice work! 🎉 Set the chapter count for the next book.":"¡Bien hecho! 🎉 Pon cuántos capítulos tiene el próximo libro.",
+  "🏃 Workouts (Garmin)":"🏃 Ejercicio (Garmin)", "➕ Log a workout":"➕ Anotar ejercicio",
+  "Log a run, walk, gym session or game. Attach a screenshot from your Garmin watch or app to keep it with the workout.":"Anota una carrera, caminata, gimnasio o partido. Agrega una captura de tu reloj o app Garmin para guardarla con el ejercicio.",
+  "Type":"Tipo", "Run":"Correr", "Walk":"Caminata", "Gym":"Gimnasio", "Bike":"Bicicleta", "Soccer":"Fútbol", "Other":"Otro", "Miles":"Millas", "Minutes":"Minutos", "Avg HR":"Pulso prom.",
+  "Steps":"Pasos", "Date":"Fecha", "How it felt, pace, etc.":"Cómo te sentiste, ritmo, etc.", "Garmin screenshot (optional)":"Captura de Garmin (opcional)", "Save workout":"Guardar ejercicio",
+  "💬 Claude, read my Garmin photo":"💬 Claude, lee mi foto de Garmin", "No workouts logged yet.":"Todavía no hay ejercicio anotado.", "Workout saved":"Ejercicio guardado",
+  "Delete this workout?":"¿Borrar este ejercicio?", "Workout saved, but the photo couldn't be stored.":"Ejercicio guardado, pero no se pudo guardar la foto.", "Garmin photo":"Foto de Garmin",
+  "🎞️ Memories":"🎞️ Recuerdos", "Save photos and short videos as daily memories. They're stored only on this phone, inside your profile. Keep the originals in your Photos app too, because iPhone can clear app storage.":"Guarda fotos y videos cortos como recuerdos del día. Se guardan solo en este teléfono, dentro de tu perfil. Deja también los originales en Fotos, porque el iPhone puede borrar el espacio de las apps.",
+  "Caption for the next one (optional)":"Descripción para el próximo (opcional)", "📷 Add photo or video":"📷 Agregar foto o video", "No memories yet.":"Todavía no hay recuerdos.",
+  "Saving…":"Guardando…", "Couldn't save. The phone may be low on space.":"No se pudo guardar. Puede que el teléfono tenga poco espacio.", "That photo is gone.":"Esa foto ya no está.",
+  "That video is over 300 MB. Trim it first.":"Ese video pasa de 300 MB. Recórtalo primero.", "This browser can't store memories.":"Este navegador no puede guardar recuerdos.",
+  "⬇️ Save / share":"⬇️ Guardar / compartir", "Delete this for good?":"¿Borrar para siempre?", "▶ video":"▶ video", "Photos and videos":"Fotos y videos",
+  "⚠️ Couldn't save. Phone storage may be full. Export a backup.":"⚠️ No se pudo guardar. Puede que el teléfono esté lleno. Haz una copia de seguridad.",
+  /* ---- schedule (Henry's sample week, shown to other profiles) ---- */
+  "This is Henry's sample week, not yours yet.":"Esta es la semana de ejemplo de Henry, todavía no es la tuya.",
+  "Mon":"Lun", "Tue":"Mar", "Wed":"Mié", "Thu":"Jue", "Fri":"Vie", "Sat":"Sáb", "Sun":"Dom", "Su":"Do", "Tu":"Ma", "Th":"Ju", "Sa":"Sá",
+  "Sunday":"Domingo", "Monday":"Lunes", "Tuesday":"Martes", "Wednesday":"Miércoles", "Thursday":"Jueves", "Friday":"Viernes", "Saturday":"Sábado",
+  "NOW":"AHORA", "NEXT":"SIGUE", "Today's blocks":"Bloques de hoy", "Rest":"Descanso", "Walk or rest":"Caminar o descansar", "Half day":"Medio día", "Fully off":"Libre todo el día",
+  "Wake up":"Levantarse", "Wake and drink water":"Levantarse y tomar agua", "Shower":"Bañarse", "Reading":"Lectura", "Lights out":"Apagar la luz", "Optional church":"Iglesia (opcional)",
+  "Friends + family":"Amigos + familia", "Email + admin":"Correo + papeleo", "Admin":"Papeleo", "Marketing":"Mercadeo", "Focus blocks":"Bloques de enfoque", "Focus":"Enfoque",
+  "Callbacks":"Llamadas", "Recap":"Resumen", "Midday":"Mediodía", "Kickoff":"Inicio", "Screen time":"Tiempo de pantalla", "Soccer ⚽":"Fútbol ⚽", "Gym or walk":"Gimnasio o caminata",
+  "Lights out by 11:00 pm":"Luz apagada a las 11:00 pm", "Phone down by 9:30 pm":"Teléfono fuera a las 9:30 pm", "Charge it outside the bedroom":"Cárgalo fuera del cuarto",
+  "Rules that keep the day on track":"Reglas para que el día vaya bien", "Plan B for busy mornings":"Plan B para mañanas ocupadas", "Busy morning (Plan B)":"Mañana ocupada (Plan B)",
+  "Movies and TV are fine.":"Películas y TV están bien.", "Posture routine":"Rutina de postura", "Screen-time limits":"Límites de pantalla",
+  "Read a book, 30 minutes (the wind-down, not another screen)":"Leer un libro, 30 minutos (para relajarte, no otra pantalla)",
+  "Bible reading, 15–30 minutes":"Leer la Biblia, 15–30 minutos", "Breakfast":"Desayuno", "Break and mid-afternoon snack":"Descanso y merienda de la tarde",
+  "Lunch with protein, short midday prayer or gratitude":"Almuerzo con proteína, oración corta o gratitud", "Dinner, before soccer":"Cena, antes del fútbol",
+  "Phone down. Charge the phone outside the bedroom and leave it there":"Teléfono fuera. Cárgalo fuera del cuarto y déjalo ahí",
+  "Saturday meal prep, 1 hour":"Preparar comida el sábado, 1 hora", "Nightly recap (food, stretches, reading)":"Resumen de la noche (comida, estiramientos, lectura)",
+  "Off-season plan, through March 1, 2027.":"Plan de temporada baja, hasta el 1 de marzo de 2027.",
+  /* ---- misc ---- */
+  "Time":"Hora", "Edit":"Editar", "Log":"Anotar", "Log event":"Anotar", "Got it":"Entendido", "Anyone":"Cualquiera", "Goal":"Meta", "Lunch with protein":"Almuerzo con proteína",
+  "Rest and relax":"Descansar", "Read a book, 30 minutes":"Leer un libro, 30 minutos", "Phone down":"Teléfono fuera", "Walk or full rest":"Caminar o descansar",
+  "Weight":"Peso", "never":"nunca",
+  "💬 Ask Claude: what should I focus on now?":"💬 Pregunta a Claude: ¿en qué me enfoco ahora?", "💬 Ask Claude (AI off until 7:00 am)":"💬 Preguntar a Claude (IA apagada hasta las 7:00 am)",
+  "Gym start":"Empezar gimnasio", "Gym end":"Terminar gimnasio", "▶ How":"▶ Cómo", "▶ Form":"▶ Técnica", "▶ Video":"▶ Video", "video":"video", "Anything to remember":"Algo para recordar",
+  "Track spending for 30 days\nSet up automatic $100 a week to savings\nCut 2 subscriptions":"Anotar los gastos por 30 días\nAhorrar $100 a la semana automático\nCancelar 2 suscripciones",
+  "Track spending for 30 days Set up automatic $100 a week to savings Cut 2 subscriptions":"Anotar los gastos por 30 días\nAhorrar $100 a la semana automático\nCancelar 2 suscripciones",
+  "1 shake":"1 batido", "1 cup":"1 taza", "1 packet":"1 sobre", "1 bowl":"1 tazón", "1 jar":"1 frasco", "1 serving":"1 porción", "1 smoothie":"1 licuado", "1 wrap":"1 wrap",
+  "1 plate":"1 plato", "1 kit":"1 paquete", "2 sticks":"2 barritas", "2 eggs":"2 huevos", "2–3 eggs + 1 toast":"2–3 huevos + 1 pan tostado", "1 apple + 2 tbsp":"1 manzana + 2 cdas", "1 bar":"1 barra",
+  "a day (an estimate; adjust if your weight isn't moving the way you want after 3–4 weeks)":"al día (un cálculo aproximado; ajústalo si tu peso no cambia como quieres después de 3–4 semanas)",
+  "About":"Unas", "Add your age, height and weight for a calorie estimate":"Agrega tu edad, estatura y peso para calcular las calorías",
+  "Training: Arms and core, about 45 minutes · Soccer in the evening":"Entrenamiento: brazos y abdomen, unos 45 minutos · Fútbol en la noche",
+  "Posture routine, 10 minutes (Jeremy Ethier video) ·":"Rutina de postura, 10 minutos (video de Jeremy Ethier) ·",
+  "Light breakfast with protein, to fuel the 8:30 gym":"Desayuno ligero con proteína para el gimnasio de las 8:30",
+  "Gym — Arms and core, about 45 minutes":"Gimnasio — brazos y abdomen, unos 45 minutos", "Gym — Lower body":"Gimnasio — piernas",
+  "Shower, snack, lunch prep. Phone in another room, Do Not Disturb on":"Bañarse, merienda, preparar almuerzo. Teléfono en otro cuarto, No molestar activado",
+  "Focus Block 1 (about 60 minutes): plan the year, then the month, then the week. One task":"Bloque de enfoque 1 (unos 60 minutos): planear el año, luego el mes, luego la semana. Una tarea",
+  "Break: walk, water, short prayer. No email or social":"Descanso: caminar, agua, oración corta. Nada de correo ni redes",
+  "Client callbacks and messages (first batch, only in this window)":"Llamadas y mensajes de clientes (primera tanda, solo en este horario)",
+  "Focus Block 2 (about 75 minutes): Cruz Concrete prep for spring":"Bloque de enfoque 2 (unos 75 minutos): preparar Cruz Concrete para la primavera",
+  "Admin, email, and texts (Tuesday is not a marketing day)":"Papeleo, correo y mensajes (el martes no es día de mercadeo)",
+  "Second callback window: texts, calls, and loose ends":"Segundo horario de llamadas: mensajes, llamadas y pendientes",
+  "Shutdown and tomorrow's top 3 (a little earlier)":"Cerrar el día y las 3 prioridades de mañana (un poco antes)",
+  "Soccer ⚽ (suggested window; use the real kickoff)":"Fútbol ⚽ (horario sugerido; usa la hora real del partido)",
+  "Clients off. Emergencies only, with a voicemail or text auto-reply":"Sin clientes. Solo emergencias, con respuesta automática",
+  "AI off: no chats or check-ins after this":"IA apagada: sin chats ni chequeos después de esto",
+  "Gym: upper push + abs":"Gimnasio: pecho, hombros + abdomen", "Gym: arms + core":"Gimnasio: brazos + abdomen", "Gym: lower + abs":"Gimnasio: piernas + abdomen",
+  "Gym: back + biceps + abs":"Gimnasio: espalda + bíceps + abdomen", "Lower or long run":"Piernas o carrera larga",
+  "60–90 minutes on, then a real 10–15 minute break. Use a 25-minute burst only if you're stuck starting.":"60–90 minutos de trabajo y luego un descanso real de 10–15 minutos. Usa 25 minutos solo si te cuesta empezar.",
+  "One task per focus block. Most important task first, in Block 1.":"Una tarea por bloque de enfoque. Lo más importante primero, en el Bloque 1.",
+  "Phone out of reach, Do Not Disturb on, during focus blocks.":"Teléfono lejos y No molestar activado durante los bloques de enfoque.",
+  "Calls, email, and texts only in the 11:30 am and 3:30 pm windows.":"Llamadas, correo y mensajes solo a las 11:30 am y 3:30 pm.",
+  "Breaks are a walk, water, or a short prayer — not the inbox.":"Los descansos son para caminar, tomar agua u orar un poco — no para el correo.",
+  "Shut down by 5:00–6:00 pm on weekdays, by 5:00 pm on Saturday.":"Terminar a las 5:00–6:00 pm entre semana, a las 5:00 pm el sábado.",
+  "Shoot gym or job content when you can; post it in the marketing block (Mon, Wed, Fri afternoons; Saturday if needed).":"Graba contenido del gimnasio o del trabajo cuando puedas; publícalo en el bloque de mercadeo (lun, mié, vie en la tarde; sábado si hace falta).",
+  "Light meal prep is optional on Saturday afternoon, about an hour.":"Preparar comida el sábado en la tarde es opcional, como una hora.",
+  "Monthly review on the last Saturday, before 5:00 pm.":"Repaso del mes el último sábado, antes de las 5:00 pm.",
+  "Faith in the workday: short prayer on breaks, prayer or gratitude at lunch, optional short evening reflection. Sunday stays rest.":"Fe en el día de trabajo: oración corta en los descansos, oración o gratitud en el almuerzo, reflexión corta en la noche (opcional). El domingo es de descanso.",
+  "Social media and YouTube: 30–45 minutes a day total, at lunch or after dinner, not during focus blocks.":"Redes sociales y YouTube: 30–45 minutos al día en total, en el almuerzo o después de cenar, no en los bloques de enfoque.",
+  "None in the first hour after waking, and none in the last hour before bed.":"Nada en la primera hora después de levantarse ni en la última hora antes de dormir.",
+  "Video games: 8:30–9:30 pm on weeknights, more open on Friday.":"Videojuegos: 8:30–9:30 pm entre semana, más libre el viernes.",
+  "Saturday evening is first for friends and family. No AI or chat after 9:00 pm.":"El sábado en la noche es primero para amigos y familia. Nada de IA ni chat después de las 9:00 pm.",
+  "Water and a grab-and-go breakfast: a big glass of water, then a protein shake, a Greek yogurt cup, or hard-boiled eggs prepped on Saturday.":"Agua y un desayuno rápido: un vaso grande de agua y luego un batido de proteína, un yogur griego o huevos duros preparados el sábado.",
+  "Move Bible reading to lunch or the evening, still 15–30 minutes.":"Pasa la lectura de la Biblia al almuerzo o a la noche, igual 15–30 minutos.",
+  "Gym later, around 5:00–6:30 pm. Same workout. Tuesday is still arms and core only. If it runs late, shorten the afternoon focus block and still shut down on time.":"Gimnasio más tarde, como a las 5:00–6:30 pm. El mismo ejercicio. El martes sigue siendo solo brazos y abdomen. Si se hace tarde, acorta el bloque de la tarde y termina a tiempo.",
+  "Turn it on with the \"Busy morning (Plan B)\" switch on Today.":"Actívalo con el botón \"Mañana ocupada (Plan B)\" en Hoy.",
+  "Kickoff 7:00 am · Midday 12:30 pm · Recap 8:45 pm (Eastern). When you open the app near those times, a check-in card shows on Today.":"Inicio 7:00 am · Mediodía 12:30 pm · Resumen 8:45 pm (hora del Este). Si abres la app cerca de esas horas, verás un recordatorio en Hoy.",
+  "iPhone can't always fire these when the app is closed. To be safe, set three repeating iPhone alarms:":"El iPhone no siempre puede avisar con la app cerrada. Para estar segura, pon tres alarmas que se repitan en el iPhone:",
+  "Notifications are blocked. Turn them on in iPhone Settings → Notifications → Henry's Plan.":"Las notificaciones están bloqueadas. Actívalas en Configuración del iPhone → Notificaciones.",
+  "opens Claude with your numbers already filled in (they're also copied, so you can paste if the box is empty). It's off from 9:00 pm to 7:00 am, to match your AI-off rule.":"abre Claude con tus números ya escritos (también se copian, para pegarlos si la caja sale vacía). Se apaga de 9:00 pm a 7:00 am.",
+  "To share logs with your assistant, publish only the habits and food sheet tabs as CSV and send those two links. Do not put money in this app.":"Para compartir tus datos con tu asistente, publica solo las pestañas de hábitos y comida como CSV y manda esos dos enlaces. No pongas datos de dinero en esta app.",
+};
+const P = [   // patterns for text with names or numbers in it
+  [/^(.+)'s Plan$/, (_, n) => "El plan de " + n],
+  [/^Hi (.+)! Let's make this app yours$/, (_, n) => `¡Hola, ${n}! Vamos a hacer esta app tuya`],
+  [/^Hi (.+)$/, (_, n) => "Hola, " + n], [/^Welcome, (.+)$/, (_, n) => "Bienvenida, " + n],
+  [/^Signed in as (.+)\.$/, (_, n) => `Sesión iniciada como ${n}.`], [/^New PIN for (.+)$/, (_, n) => "PIN nuevo para " + n],
+  [/^Reset (.+)'s PIN$/, (_, n) => "Restablecer el PIN de " + n],
+  [/^(.+): enter your PIN to approve the reset\.$/, (_, n) => `${n.replace(/ or /g, " o ")}: escribe tu PIN para aprobar el cambio.`],
+  [/^Too many tries\. Wait (\d+) seconds\.$/, (_, s) => `Demasiados intentos. Espera ${s} segundos.`],
+  [/^Remove "(.+)"\? Past check-offs stay in History\.$/s, (_, n) => `¿Quitar "${n}"? Lo que ya marcaste se queda en el Historial.`],
+  [/^(\d+) of (\d+)$/, "$1 de $2"], [/^of (\d+)$/, "de $1"], [/^(\d+) g of (\d+) g$/, "$1 g de $2 g"],
+  [/^(\d+) g left$/, "Faltan $1 g"], [/^(\d+) g protein to go$/, "Faltan $1 g de proteína"], [/^(\d+) g a day$/, "$1 g al día"],
+  [/^([\d,]+) calories$/, "$1 calorías"], [/^(\d+) g protein$/, "$1 g de proteína"], [/^(\d+) chapters?$/, "$1 capítulos"],
+  [/^Core (\d+)$/, "Esenciales ($1)"], [/^Core (\d+) streaks$/, "Rachas de esenciales"],
+  [/^Core (\d+) wins: (\d+) of (\d+) days so far · target 80%$/, "Días con todos los esenciales: $2 de $3 hasta ahora · meta 80%"],
+  [/^(\d+) more wins? for a great week \((\d+) of 7\)\.$/, "$1 días más para una gran semana ($2 de 7)."],
+  [/^(\d+) of (\d+) steps$/, "$1 de $2 pasos"], [/^Tonight: chapter (\d+)$/, "Esta noche: capítulo $1"],
+  [/^New Testament · (\d+) of (\d+) chapters done$/, "Nuevo Testamento · $1 de $2 capítulos leídos"],
+  [/^▶ BibleProject overview of (.+)$/, (_, b) => "▶ Resumen de BibleProject: " + (ES[b] || b)],
+  [/^((?:\d )?[A-Z][a-z]+) (\d+)$/, (m, b, c) => ES[b] ? ES[b] + " " + c : null],
+  [/^Weight (\S+) lb → goal (\S+) lb$/, "Peso $1 lb → meta $2 lb"],
+  [/^(\d+) must-do habits?, (\d+) extra$/, "$1 hábitos esenciales, $2 extra"],
+  [/^Up at (.+), in bed by (.+)$/, "Levantarte a las $1, a la cama a las $2"],
+  [/^Your day: up at (.+), in bed by (.+)\. Ask Henry to have Claude build a schedule just for you\.$/, "Tu día: levantarte a las $1, a la cama a las $2. Pídele a Henry que Claude te haga un horario solo para ti."],
+  [/^By (\d{1,2}:\d\d [ap]m)$/, "Antes de las $1"], [/^15 min after you wake up \((.+)\)$/, "15 min después de levantarte ($1)"],
+  [/^Saved · 🚩 (\d+) flags?$/, (_, n) => `Guardado · 🚩 ${n} alerta${n === "1" ? "" : "s"}`],
+  [/^Saved (\d+) memor(?:y|ies)\.$/, (_, n) => n === "1" ? "1 recuerdo guardado." : `${n} recuerdos guardados.`],
+  [/^Saved (.+)$/, (_, f) => "Guardado: " + T(f)],
+  [/^Sugar ([\d.]+) g — over 10 g on this item$/, "Azúcar $1 g — más de 10 g en este alimento"],
+  [/^Sodium (\d+) mg — over 600 mg on this item$/, "Sodio $1 mg — más de 600 mg en este alimento"],
+  [/^Sodium (\d+) mg — a snack is better under about 200 mg$/, "Sodio $1 mg — una merienda es mejor con menos de unos 200 mg"],
+  [/^Looking up (\d+)…$/, "Buscando $1…"], [/^(.+) · Eastern$/, (_, d) => d + " · hora del Este"],
+  [/^(\d+) habit rows · (\d+) food rows on this phone\.$/, "$1 filas de hábitos · $2 de comida en este teléfono."],
+  [/^Protein · (\d+) g left$/, "Proteína · faltan $1 g"],
+  [/^Daily guide: (\d+) g protein(?: · about ([\d,]+) calories)? · sodium under about 2,300 mg · water about 80 oz$/, (_, p, c) => `Guía diaria: ${p} g de proteína${c ? ` · unas ${c} calorías` : ""} · sodio menos de unos 2,300 mg · agua unas 80 oz`],
+  [/^Daily guide: (.+)$/, (_, r) => "Guía diaria: " + r.replace("calories", "calorías").replace("sodium cap about", "sodio máximo unos").replace("water", "agua").replace("caffeine cutoff about", "sin cafeína después de").replace("creatine", "creatina")],
+  [/^(Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday) · today$/, (_, d) => ES[d] + " · hoy"],
+  [/^Sodium is already (\d+) mg, so these lean lower-salt\.$/, "El sodio ya va en $1 mg, así que estas tienen menos sal."],
+];
+/* Last try: split "A · B · C" and translate each piece */
+function splitDot(k){
+  if (!k.includes(" · ")) return null;
+  let changed = false;
+  const out = k.split(" · ").map(p => { const t = tr(p, true); if (t != null) { changed = true; return t; } return p; }).join(" · ");
+  return changed ? out : null;
+}
+function tr(k, noSplit){
+  if (Object.prototype.hasOwnProperty.call(ES, k)) return ES[k];
+  for (const [re, f] of P) { const m = k.match(re); if (m) { const out = typeof f === "function" ? f(...m) : k.replace(re, f); if (out != null) return out; } }
+  const e = k.match(/^([^A-Za-z0-9"'(¿¡$]+)(\S.*)$/);   // "🚩 Sugar …": translate what follows the emoji
+  if (e) { const t = tr(e[2], noSplit); if (t != null) return e[1] + t; }
+  return noSplit ? null : splitDot(k);
+}
+function T(s){
+  if (I.lang !== "es" || s == null) return s;
+  s = String(s);
+  const m = s.match(/^(\s*)([\s\S]*?)(\s*)$/), core = m[2].replace(/\s+/g, " ");
+  if (!core || !/[A-Za-z]/.test(core)) return s;
+  const out = tr(core);
+  return out == null ? s : m[1] + out + m[3];
+}
+const I = window.I18N = { lang:"en", loc:"en-US", T };
+const KEY = id => "hp.lang." + id;
+I.langFor = id => localStorage.getItem(KEY(id)) || (id === "mom" ? "es" : "en");
+I.save = (id, lang) => localStorage.setItem(KEY(id), lang);
+
+/* Swap text on screen. Remembers the English so switching back works. */
+const src = new WeakMap();
+const ATTRS = ["placeholder", "aria-label", "title"];
+const skip = el => !el || el.closest("script,style,textarea,[data-noi18n]");
+function doText(n){
+  if (skip(n.parentElement)) return;
+  const r = src.get(n), from = r && r[1] === n.data ? r[0] : n.data;
+  const out = T(from);
+  src.set(n, [from, out]);
+  if (out !== n.data) n.data = out;
+}
+function doAttr(el, a){
+  if (!el || el.closest("script,style,[data-noi18n]") || !el.hasAttribute(a)) return;
+  const all = src.get(el) || {}, cur = el.getAttribute(a), r = all[a];
+  const from = r && r[1] === cur ? r[0] : cur, out = T(from);
+  all[a] = [from, out]; src.set(el, all);
+  if (out !== cur) el.setAttribute(a, out);
+}
+function walk(root){
+  if (root.nodeType === 3) return doText(root);
+  if (root.nodeType !== 1) return;
+  ATTRS.forEach(a => doAttr(root, a));
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+  let n; while ((n = w.nextNode())) { if (n.nodeType === 3) doText(n); else ATTRS.forEach(a => doAttr(n, a)); }
+}
+new MutationObserver(muts => {
+  for (const m of muts) {
+    if (m.type === "childList") m.addedNodes.forEach(walk);
+    else if (m.type === "characterData") doText(m.target);
+    else if (m.type === "attributes") doAttr(m.target, m.attributeName);
+  }
+}).observe(document.documentElement, { subtree:true, childList:true, characterData:true, attributes:true, attributeFilter:ATTRS });
+
+I.set = lang => {
+  I.lang = lang === "es" ? "es" : "en"; I.loc = I.lang === "es" ? "es-US" : "en-US";
+  document.documentElement.lang = I.lang;
+  walk(document.documentElement);
+  window.dispatchEvent(new Event("hp-lang"));
+};
+const _alert = window.alert.bind(window), _confirm = window.confirm.bind(window);
+window.alert = m => _alert(T(m));
+window.confirm = m => _confirm(T(m));
+})();
+</script>
 <script>
 window.startApp = (PROFILE) => {
 "use strict";
@@ -1139,7 +1506,7 @@ function applyMe(me){
   })[id];
   const mk = id => {
     const c = HABIT_CHOICES.find(x => x.id === id);
-    if (c) return Object.assign({}, c, subFor(id) ? { sub: subFor(id) } : {});
+    if (c) return Object.assign({}, c, { name: I18N.T(c.name) }, c.sub ? { sub: I18N.T(c.sub) } : {}, subFor(id) ? { sub: I18N.T(subFor(id)) } : {});
     return null;
   };
   CORE  = (me.core || []).map(mk).filter(Boolean);
@@ -1248,7 +1615,7 @@ function fmtRange(s, e){
   const sa = mins(s) < 720, ea = mins(e) < 720;
   return sa === ea ? `${fmt12(s).replace(/ (am|pm)$/,"")}–${fmt12(e)}` : `${fmt12(s)}–${fmt12(e)}`;
 }
-const fmtDate = (k, o = { weekday:"long", month:"long", day:"numeric" }) => keyUTC(k).toLocaleDateString("en-US", { timeZone:"UTC", ...o });
+const fmtDate = (k, o = { weekday:"long", month:"long", day:"numeric" }) => keyUTC(k).toLocaleDateString(I18N.loc, { timeZone:"UTC", ...o });
 const DAYNAMES = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
 const minsToTime = m => `${pad(Math.floor(m/60))}:${pad(Math.round(m)%60)}`;
 
@@ -1503,8 +1870,9 @@ function ntAt(step){            // step 0 = Acts 1
   let s = Math.max(0, Math.min(step, NT_TOTAL - 1));
   for (const [name, code, ch] of NT_PLAN) { if (s < ch) return { name, code, ch: s + 1, chapters: ch }; s -= ch; }
 }
-const bgLink = ref => "https://www.biblegateway.com/passage/?search=" + encodeURIComponent(ref) + "&version=NLT";
-const yvLink = (code, ch) => `https://www.bible.com/bible/116/${code}.${ch}.NLT`;
+const ES_BIBLE = () => I18N.lang === "es";   // Spanish: NTV (Nueva Traducción Viviente), the NLT's Spanish sister
+const bgLink = ref => "https://www.biblegateway.com/passage/?search=" + encodeURIComponent(ref) + "&version=" + (ES_BIBLE() ? "NTV" : "NLT");
+const yvLink = (code, ch) => ES_BIBLE() ? `https://www.bible.com/bible/127/${code}.${ch}.NTV` : `https://www.bible.com/bible/116/${code}.${ch}.NLT`;
 function renderBible(){
   if (!settings.bible) settings.bible = { ntDone: 0 };
   const b = settings.bible, prov = Number(selDate.slice(8, 10));
@@ -1531,7 +1899,7 @@ function renderBible(){
       <a class="btn sec sm" href="${bgLink(nt.name + " " + nt.ch)}" target="_blank" rel="noopener">Read (web)</a>
       <a class="btn sec sm" href="${yvLink(nt.code, nt.ch)}" target="_blank" rel="noopener">YouVersion app</a>
     </div>
-    <div class="small" style="margin-top:8px">Go deeper: <a href="${yt("BibleProject " + nt.name + " overview")}" target="_blank" rel="noopener">▶ BibleProject overview of ${nt.name}</a></div>`}`;
+    <div class="small" style="margin-top:8px">Go deeper: <a href="${yt(ES_BIBLE() ? "BibleProject español " + I18N.T(nt.name) : "BibleProject " + nt.name + " overview")}" target="_blank" rel="noopener">▶ BibleProject overview of ${nt.name}</a></div>`}`;
 }
 $("bibleCard").addEventListener("click", e => {
   const b = settings.bible || (settings.bible = { ntDone: 0 });
@@ -1969,7 +2337,7 @@ $("logMore").onclick = () => { logDays += 14; renderHistory(); };
 /* =====================================================================
    12. SETTINGS: sync, reminders, JSON + CSV backup
    ===================================================================== */
-const fmtStamp = iso => iso ? new Date(iso).toLocaleString("en-US", { timeZone:TZ, month:"short", day:"numeric", hour:"numeric", minute:"2-digit" }) : "never";
+const fmtStamp = iso => iso ? new Date(iso).toLocaleString(I18N.loc, { timeZone:TZ, month:"short", day:"numeric", hour:"numeric", minute:"2-digit" }) : "never";
 function renderSettings(){
   if (document.activeElement !== $("sheetsUrl")) $("sheetsUrl").value = settings.sheetsUrl;
   $("syncStatus").innerHTML = settings.sheetsUrl
@@ -2131,6 +2499,7 @@ const SALTY = /jerky|tuna|rotisserie|chili|cottage|string cheese|taco/i;
 
 function aiOff(){ const t = mins(nyNow().time); return t >= 21*60 || t < 7*60; }
 async function askClaude(prompt){
+  if (I18N.lang === "es") prompt += "\n\nPor favor responde en español, sencillo y claro.";
   if (aiOff()) { toast("AI off from 9:00 pm to 7:00 am. Back in the morning."); return; }
   try { await navigator.clipboard.writeText(prompt); } catch(e){}
   window.open("https://claude.ai/new?q=" + encodeURIComponent(prompt), "_blank", "noopener");
@@ -2719,6 +3088,7 @@ function openSetup(){
   $("suTitle").textContent = settings.me ? "Change my answers" : `Hi ${PROFILE.name}! Let's make this app yours`;
   $("suCancel").hidden = !settings.me;
   $("suErr").textContent = "";
+  markLang();
   $("setup").hidden = false; $("setup").scrollTop = 0;
 }
 $("setup").addEventListener("click", e => {
@@ -2793,6 +3163,21 @@ else {
 
 $("profWho").textContent = "Signed in as " + NAME + ".";
 $("profLock").onclick = () => window.lockApp();
+/* Language · Idioma: saved per profile. Settings reloads in the new language;
+   the setup screen switches on the spot so answers typed so far are kept. */
+function markLang(){ ["langSeg","suLang"].forEach(id => $(id).querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === I18N.lang))); }
+markLang();
+$("langSeg").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b || b.dataset.v === I18N.lang) return;
+  I18N.save(PROFILE.id, b.dataset.v); location.reload();
+});
+$("suLang").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  I18N.save(PROFILE.id, b.dataset.v); I18N.set(b.dataset.v); markLang();
+});
+window.addEventListener("hp-lang", () => render());
+/* Other profiles: the Food tab's daily guide uses their own numbers, not Henry's */
+if (ME) { const nm = meNumbers(ME); $("dailyGuide").textContent = `Daily guide: ${PROTEIN_GOAL} g protein${nm.calories ? ` · about ${nm.calories.toLocaleString()} calories` : ""} · sodium under about 2,300 mg · water about 80 oz`; }
 $("profPin").onclick = () => window.changePin();
 
 pruneOld(); saveSettings();
@@ -2818,6 +3203,7 @@ const PROFILES = [
   { id:"henry",  name:"Henry" },
   { id:"willie", name:"W" },
   { id:"lupe",   name:"Lupe", startPin:"1111" },
+  { id:"mom",    name:"Mamá" },
 ];
 const PIN_KEY = "hp.pins.v1", FAIL_KEY = "hp.pinFails.v1", SESSION_KEY = "hp.session.v1";
 const STAY_MS = 183 * 24 * 60 * 60 * 1000;   // stay signed in for about 6 months
@@ -2849,6 +3235,7 @@ function dots(){ [...$("lkDots").children].forEach((d, i) => d.classList.toggle(
 
 function showPick(){
   mode = "pick"; who = null; entry = ""; resetFor = null;
+  I18N.set("en");
   $("lkTitle").textContent = "Who's using the app?"; msg("Pick your profile.");
   $("lkWho").hidden = false; $("lkPinBox").hidden = true;
 }
@@ -2860,6 +3247,7 @@ function showPin(m, title, text){
 }
 function pickProfile(id){
   who = id; const p = byId(id);
+  I18N.set(I18N.langFor(id));
   if (load(PIN_KEY)[id] || p.startPin) showPin("enter", "Hi " + p.name, "Enter your 4-digit PIN.");
   else showPin("create1", "Welcome, " + p.name, "Create a 4-digit PIN for your profile.");
 }
@@ -2946,7 +3334,7 @@ $("lkForgot").onclick = () => {
 function unlock(id, fromSession){
   if (!fromSession) save(SESSION_KEY, { id, until: Date.now() + STAY_MS });
   document.body.classList.remove("locked");
-  if (!started) { started = true; window.startApp(byId(id)); }
+  if (!started) { started = true; I18N.set(I18N.langFor(id)); window.startApp(byId(id)); }
   window.scrollTo(0, 0);
 }
 function closeLockOverlay(){ document.body.classList.remove("locked"); msg(""); $("lkBack").textContent = "← Switch profile"; }
