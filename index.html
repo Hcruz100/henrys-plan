@@ -89,8 +89,7 @@
     border-radius:16px;background:var(--green);color:#06210f;font-weight:800;font-size:17px;text-decoration:none}
   .btn.sec{background:var(--card2);color:var(--text);border:1px solid var(--line)}
   .btn.danger{background:transparent;color:var(--red);border:1px solid rgba(255,123,123,.5)}
-  .btn.sm{min-height:46px;font-size:15px;border-radius:12px}
-  .btn:active,.hab:active,.ev:active,.datenav button:active,.seg button:active{transform:scale(.98);opacity:.9}
+  .btn.sm{min-height:46px;font-size:15px;border-radius:12px}  .btn:active,.hab:active,.ev:active,.datenav button:active,.seg button:active{transform:scale(.98);opacity:.9}
 
   /* Switch */
   .switch{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;text-align:left}
@@ -204,11 +203,11 @@
   .logday ul{margin:4px 0 0;padding-left:18px;font-size:14px;color:var(--muted)}
 
   /* Tab bar */
-  nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(5,1fr);
+  nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(6,1fr);
     background:rgba(18,21,28,.97);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
     border-top:1px solid var(--line);padding-bottom:var(--safe-b)}
   nav.tabs button{height:var(--tab-h);display:flex;flex-direction:column;align-items:center;justify-content:center;
-    gap:2px;color:var(--dim);font-size:12px;font-weight:700}
+    gap:2px;color:var(--dim);font-size:11px;font-weight:700;min-width:0}
   nav.tabs button .e{font-size:22px;filter:grayscale(1);opacity:.75}
   nav.tabs button.active{color:var(--green)}
   nav.tabs button.active .e{filter:none;opacity:1}
@@ -224,12 +223,92 @@
     font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}
   .toast.show{opacity:1}
   .empty{color:var(--muted);padding:8px 0}
+
+  /* ---------- Food verdict + barcode scanner ---------- */
+  .verdict{display:inline-block;font-size:13px;font-weight:800;padding:3px 9px;border-radius:999px;margin:2px 0 6px;vertical-align:middle}
+  .verdict.good{background:rgba(74,222,128,.15);color:var(--green)}
+  .verdict.ok{background:rgba(251,191,36,.15);color:var(--amber)}
+  .verdict.bad{background:rgba(255,123,123,.15);color:var(--red)}
+  .scanbox{position:relative;border-radius:16px;overflow:hidden;background:#000;aspect-ratio:4/3}
+  .scanbox video{width:100%;height:100%;object-fit:cover}
+  .scanbox::after{content:"";position:absolute;left:12%;right:12%;top:42%;height:2px;background:var(--red);box-shadow:0 0 12px var(--red)}
+  /* ---------- Me tab: check-in, goals, book notes, memories, workouts ---------- */
+  .qa{margin-bottom:12px} .qa b{display:block;margin-bottom:6px}
+  .scale{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+  .scale button{min-height:48px;border-radius:12px;background:var(--card2);border:2px solid var(--line);font-weight:800;font-size:18px}
+  .scale button.on{border-color:var(--green);color:var(--green);background:rgba(74,222,128,.12)}
+  .herow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;padding:8px;border-radius:12px;background:var(--card2);border:1px solid var(--line)}
+  .herow input{min-height:44px;padding:8px 10px;font-size:16px}
+  .herow .ic{width:46px;flex:none;text-align:center}
+  .herow .nm{flex:1;min-width:0;width:calc(100% - 52px)}
+  .herow .btns{display:flex;gap:6px;width:100%;justify-content:flex-end}
+  .herow button{min-width:44px;padding:0 10px;height:40px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:14px;flex:none}
+  .goal{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px;background:var(--card2)}
+  .goal h4{margin:0 0 4px;font-size:17px;display:flex;gap:8px;align-items:center}
+  .step{display:flex;align-items:center;gap:10px;min-height:44px;width:100%;text-align:left;font-size:15px}
+  .step .bx{width:26px;height:26px;border-radius:7px;border:2px solid #4a5368;flex:none;display:grid;place-items:center;font-weight:900;color:#06210f}
+  .step.on .bx{background:var(--green);border-color:var(--green)} .step.on .bx::after{content:"✓"}
+  .step.on span{color:var(--dim);text-decoration:line-through}
+  .mem{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+  .mem .tile{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--card2);padding:0;width:100%}
+  .mem img,.mem video{width:100%;height:100%;object-fit:cover;display:block}
+  .mem .tile .vid{position:absolute;left:6px;bottom:6px;font-size:12px;background:rgba(0,0,0,.6);padding:2px 6px;border-radius:6px}
+  .viewer{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(var(--safe-t) + 10px) 10px calc(var(--safe-b) + 10px)}
+  .viewer[hidden]{display:none}
+  .viewer img,.viewer video{max-width:100%;max-height:70vh;border-radius:12px}
+  .viewer .cap{color:var(--muted);margin:10px 0;text-align:center}
+  /* ---------- First-time setup ---------- */
+  .setup{position:fixed;inset:0;z-index:25;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .setup[hidden]{display:none}
+  .setupin{max-width:680px;margin:0 auto;padding:calc(var(--safe-t) + 22px) 14px 0}
+  .setupin h1{font-size:26px;margin:0 0 6px;font-weight:800}
+  .setup .check[aria-checked=true]{border-color:var(--green);background:rgba(74,222,128,.10)}
+  .setup .check[aria-checked=true] .box{background:var(--green);border-color:var(--green);color:#06210f}
+  /* ---------- Profile lock screen ---------- */
+  body.locked > header, body.locked > main, body.locked > nav{display:none}
+  .lock{display:none;min-height:100vh;min-height:100dvh;padding:calc(var(--safe-t) + 36px) 22px calc(var(--safe-b) + 24px);
+    flex-direction:column;align-items:center;text-align:center}
+  body.locked .lock{display:flex}
+  .lock h1{font-size:26px;margin:10px 0 4px;font-weight:800}
+  .lock .logo{width:72px;height:72px;border-radius:20px;background:var(--card);border:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:900}
+  .lock .msg{color:var(--muted);min-height:24px;margin-bottom:12px}
+  .lock .msg.err{color:var(--red)}
+  .lock .who{display:grid;gap:12px;width:100%;max-width:340px;margin-top:10px}
+  .lock .who button{min-height:72px;border-radius:18px;background:var(--card);border:1px solid var(--line);
+    font-size:21px;font-weight:700;display:flex;align-items:center;gap:14px;padding:0 18px}
+  .lock .who .av{width:44px;height:44px;border-radius:50%;background:var(--card2);display:flex;align-items:center;justify-content:center;font-weight:900}
+  .lock .dots{display:flex;gap:18px;justify-content:center;margin:8px 0 22px}
+  .lock .dots span{width:16px;height:16px;border-radius:50%;border:2px solid var(--muted)}
+  .lock .dots span.on{background:var(--text);border-color:var(--text)}
+  .lock .pad{display:grid;grid-template-columns:repeat(3,78px);gap:14px;justify-content:center}
+  .lock .pad button{width:78px;height:78px;border-radius:50%;background:var(--card2);font-size:30px;font-weight:600}
+  .lock .pad button.ghost{background:none;font-size:22px}
+  .lock .pad button:active{background:var(--line)}
+  .lock .links{display:flex;gap:22px;justify-content:center;margin-top:22px}
+  .lock .links button{color:var(--blue);font-size:16px;min-height:44px}
 </style>
 </head>
-<body>
+<body class="locked">
+
+<!-- Profile + PIN lock (each profile's data is stored separately) -->
+<div class="lock" id="lock">
+  <div class="logo">H</div>
+  <h1 id="lkTitle">Who's using the app?</h1>
+  <div class="msg" id="lkMsg">Pick your profile.</div>
+  <div class="who" id="lkWho"></div>
+  <div id="lkPinBox" hidden>
+    <div class="dots" id="lkDots"><span></span><span></span><span></span><span></span></div>
+    <div class="pad" id="lkPad"></div>
+    <div class="links">
+      <button id="lkBack">← Switch profile</button>
+      <button id="lkForgot">Forgot PIN?</button>
+    </div>
+  </div>
+</div>
 
 <header>
-  <h1>Henry's Plan</h1>
+  <h1 id="appTitle">Henry's Plan</h1>
   <div class="sub" id="hdrSub"></div>
 </header>
 
@@ -245,16 +324,19 @@
         <button id="nextDay" aria-label="Next day">›</button>
       </div>
       <div class="stats">
-        <div class="stat"><b id="coreCount">0 of 5</b><span>Core 5</span></div>
+        <div class="stat"><b id="coreCount">0 of 5</b><span id="coreStatL">Core 5</span></div>
         <div class="stat"><b id="protSum">0 g of 155 g</b><span id="protLeftT">Protein</span>
           <div class="bar"><div id="protBarT" style="width:0%"></div></div></div>
       </div>
       <button class="btn sec sm ai" id="askDay" style="margin-top:10px">💬 Ask Claude: what should I focus on now?</button>
     </div>
 
+    <div class="card" id="checkinCard"></div>
+
     <div class="card">
-      <h2>Core 5</h2>
+      <h2 id="coreH">Core 5</h2>
       <div id="coreList"></div>
+      <div class="tiny dim" style="margin-top:8px">Change these in Settings → Edit my habits.</div>
     </div>
 
     <div class="card">
@@ -267,6 +349,8 @@
       <div class="evgrid" id="eventGrid"></div>
       <div class="tiny dim" style="margin-top:8px">Tap to stamp the time. Tap again to change it. Meals open the Food form.</div>
     </div>
+
+    <div class="card" id="bibleCard"></div>
 
     <div class="card" id="bookCard"></div>
 
@@ -309,6 +393,15 @@
       <h2 id="formTitle">Log food</h2>
       <form id="foodForm" autocomplete="off">
         <div class="seg" id="mealSeg"></div>
+        <div class="row2" style="margin-top:10px">
+          <button type="button" class="btn sec sm" id="scanBtn">📷 Scan barcode</button>
+          <button type="button" class="btn sec sm ai" id="photoAsk">📸 Photo → Claude</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <input type="text" id="barcodeIn" inputmode="numeric" placeholder="Or type the barcode number" style="flex:1">
+          <button type="button" class="iconbtn" id="barcodeGo" style="height:52px">Look up</button>
+        </div>
+        <div class="small muted" id="barcodeMsg" style="margin-top:6px"></div>
         <label class="f" for="fFood">Food</label>
         <input type="text" id="fFood" placeholder="e.g. Greek yogurt bowl" required enterkeyhint="next">
         <label class="f" for="fServing">Serving</label>
@@ -397,7 +490,125 @@
   </section>
 
   <!-- ============================ SETTINGS ============================ -->
+  <!-- ============================ ME ============================ -->
+  <section class="tab" id="tab-me">
+    <div class="card">
+      <h2>📊 My progress (last 14 days)</h2>
+      <div id="progressBox"></div>
+    </div>
+
+    <div class="card">
+      <h2>🎯 Goals for the year</h2>
+      <div class="small muted">Write each goal, why it matters, and the steps to get there. Check steps off as you go.</div>
+      <div id="goalList"></div>
+      <details id="goalAdd" style="margin-top:12px">
+        <summary>➕ Add a goal</summary>
+        <label class="f" for="gTitle">Goal</label>
+        <input type="text" id="gTitle" placeholder="e.g. Save $5,000 by December, Run a marathon">
+        <label class="f">Type</label>
+        <div class="seg" id="gCat" style="grid-template-columns:repeat(3,1fr)">
+          <button type="button" data-v="money" class="on">💰 Money</button><button type="button" data-v="fitness">💪 Fitness</button><button type="button" data-v="faith">🙏 Faith</button>
+          <button type="button" data-v="career">💼 Work</button><button type="button" data-v="mind">📚 Mind</button><button type="button" data-v="personal">🌱 Personal</button>
+        </div>
+        <label class="f" for="gWhy">Why does it matter to you?</label>
+        <input type="text" id="gWhy" placeholder="Optional">
+        <label class="f" for="gBy">Finish by</label>
+        <input type="text" id="gBy" placeholder="e.g. Dec 31, 2027">
+        <label class="f" for="gSteps">Steps to get there (one per line)</label>
+        <textarea id="gSteps" placeholder="Track spending for 30 days&#10;Set up automatic $100 a week to savings&#10;Cut 2 subscriptions"></textarea>
+        <div class="gap"></div>
+        <button class="btn sm" id="gSave">Save goal</button>
+      </details>
+    </div>
+
+    <div class="card">
+      <h2>📚 My book</h2>
+      <div id="bookMe"></div>
+    </div>
+
+    <div class="card">
+      <h2>🏃 Workouts (Garmin)</h2>
+      <div class="small muted">Log a run, walk, gym session or game. Attach a screenshot from your Garmin watch or app to keep it with the workout.</div>
+      <details id="woAdd" style="margin-top:10px">
+        <summary>➕ Log a workout</summary>
+        <label class="f">Type</label>
+        <div class="seg" id="woType">
+          <button type="button" data-v="Run" class="on">Run</button><button type="button" data-v="Walk">Walk</button><button type="button" data-v="Gym">Gym</button>
+          <button type="button" data-v="Soccer">Soccer</button><button type="button" data-v="Bike">Bike</button><button type="button" data-v="Other">Other</button>
+        </div>
+        <div class="grid3">
+          <div><label class="f" for="woDist">Miles</label><input type="number" id="woDist" inputmode="decimal" step="any"></div>
+          <div><label class="f" for="woMin">Minutes</label><input type="number" id="woMin" inputmode="decimal" step="any"></div>
+          <div><label class="f" for="woHr">Avg HR</label><input type="number" id="woHr" inputmode="numeric"></div>
+          <div><label class="f" for="woCal">Calories</label><input type="number" id="woCal" inputmode="numeric"></div>
+          <div><label class="f" for="woSteps">Steps</label><input type="number" id="woSteps" inputmode="numeric"></div>
+          <div><label class="f" for="woDate">Date</label><input type="text" id="woDate" placeholder="YYYY-MM-DD"></div>
+        </div>
+        <label class="f" for="woNotes">Notes</label>
+        <input type="text" id="woNotes" placeholder="How it felt, pace, etc.">
+        <label class="f" for="woPhoto">Garmin screenshot (optional)</label>
+        <input type="file" id="woPhoto" accept="image/*">
+        <div class="gap"></div>
+        <div class="row2">
+          <button class="btn sm" id="woSave">Save workout</button>
+          <button class="btn sec sm ai" id="woAsk">💬 Claude, read my Garmin photo</button>
+        </div>
+      </details>
+      <div id="woList"></div>
+    </div>
+
+    <div class="card">
+      <h2>🎞️ Memories</h2>
+      <div class="small muted">Save photos and short videos as daily memories. They're stored only on this phone, inside your profile. Keep the originals in your Photos app too, because iPhone can clear app storage.</div>
+      <div class="gap"></div>
+      <label class="btn sm" for="memFile">📷 Add photo or video</label>
+      <input type="file" id="memFile" accept="image/*,video/*" multiple hidden>
+      <input type="text" id="memCap" placeholder="Caption for the next one (optional)" style="margin-top:8px">
+      <div class="small muted" id="memMsg" style="margin-top:6px"></div>
+      <div id="memGrid"></div>
+    </div>
+  </section>
+
   <section class="tab" id="tab-settings">
+    <div class="card" id="myPlanCard" hidden>
+      <h2>My plan</h2>
+      <div class="small" id="myPlanSum"></div>
+      <div class="gap"></div>
+      <button class="btn sec sm" id="redoSetup">✏️ Change my answers</button>
+    </div>
+    <div class="card">
+      <h2>Edit my habits</h2>
+      <div class="small muted">Rename, reorder, move between core and extra, delete, or add new ones. Your past check-offs stay in History.</div>
+      <h3 style="margin:14px 0 4px;font-size:16px">⭐ Core (must-do every day)</h3>
+      <div id="heCore"></div>
+      <h3 style="margin:16px 0 4px;font-size:16px">➕ Extra credit</h3>
+      <div id="heBonus"></div>
+      <label class="f" for="heNew">Add a habit</label>
+      <div class="row">
+        <input type="text" id="heIcon" value="⭐" style="width:60px;flex:none;text-align:center" aria-label="Emoji">
+        <input type="text" id="heNew" placeholder="e.g. Creatine 5 g, Stretch 10 min" style="flex:1">
+      </div>
+      <div class="row2" style="margin-top:8px">
+        <button class="btn sec sm" id="heAddCore">Add to core</button>
+        <button class="btn sec sm" id="heAddBonus">Add to extra</button>
+      </div>
+      <div class="gap"></div>
+      <div class="row2">
+        <button class="btn sm" id="heSave">Save habits</button>
+        <button class="btn sec sm" id="heReset">Reset to default</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Profile</h2>
+      <div class="small" id="profWho"></div>
+      <div class="gap"></div>
+      <div class="row2">
+        <button class="btn sec sm" id="profLock">🔒 Sign out / switch</button>
+        <button class="btn sec sm" id="profPin">Change PIN</button>
+      </div>
+      <div class="small" style="margin-top:10px">Each profile keeps its own habits, food, settings and Sheets link. You stay signed in for 6 months on this phone. Tap Sign out / switch to change profiles; the next person needs their PIN.</div>
+    </div>
     <div class="card">
       <h2>Google Sheets sync (optional)</h2>
       <label class="f" for="sheetsUrl">Apps Script web app URL</label>
@@ -474,6 +685,7 @@
   <button data-tab="food"><span class="e">🍽️</span>Food</button>
   <button data-tab="schedule"><span class="e">🗓️</span>Schedule</button>
   <button data-tab="history"><span class="e">📈</span>History</button>
+  <button data-tab="me"><span class="e">🌱</span>Me</button>
   <button data-tab="settings"><span class="e">⚙️</span>Settings</button>
 </nav>
 
@@ -496,28 +708,135 @@
   </div>
 </div>
 
+<!-- Barcode scanner -->
+<div class="modal" id="scanModal">
+  <div class="sheet">
+    <h3>Scan a barcode</h3>
+    <div class="scanbox"><video id="scanVideo" playsinline muted></video></div>
+    <div class="small muted" id="scanMsg" style="margin-top:8px">Point the camera at the barcode.</div>
+    <div class="gap"></div>
+    <button class="btn sec" id="scanClose">Cancel</button>
+  </div>
+</div>
+
+<!-- Memory / photo viewer -->
+<div class="viewer" id="viewer" hidden>
+  <div id="viewerMedia"></div>
+  <div class="cap" id="viewerCap"></div>
+  <div class="row2" style="width:100%;max-width:420px">
+    <button class="btn sec sm" id="viewerSave">⬇️ Save / share</button>
+    <button class="btn danger sm" id="viewerDel">Delete</button>
+  </div>
+  <div class="gap"></div>
+  <button class="btn sec sm" id="viewerClose" style="max-width:420px">Close</button>
+</div>
+
+<!-- First-time setup for every profile except Henry's -->
+<div class="setup" id="setup" hidden>
+  <div class="setupin">
+    <h1 id="suTitle">Let's make this app yours</h1>
+    <p class="muted">A few quick questions. Your answers stay on this phone, in your profile only. You can change them any time in Settings → My plan.</p>
+
+    <div class="card">
+      <h2>About you</h2>
+      <label class="f" for="suName">What should the app call you?</label>
+      <input type="text" id="suName" autocomplete="off">
+      <div class="grid3">
+        <div><label class="f" for="suAge">Age</label><input type="number" id="suAge" inputmode="numeric" min="10" max="99"></div>
+        <div><label class="f" for="suFt">Height (ft)</label><input type="number" id="suFt" inputmode="numeric" min="3" max="7"></div>
+        <div><label class="f" for="suIn">Inches</label><input type="number" id="suIn" inputmode="numeric" min="0" max="11"></div>
+      </div>
+      <label class="f">For the calorie estimate</label>
+      <div class="seg" data-q="sex"><button type="button" data-v="female">Female</button><button type="button" data-v="male">Male</button><button type="button" data-v="skip">Skip</button></div>
+    </div>
+
+    <div class="card">
+      <h2>Weight and goal</h2>
+      <div class="row2">
+        <div><label class="f" for="suW">Weight now (lb)</label><input type="number" id="suW" inputmode="decimal"></div>
+        <div><label class="f" for="suGW">Goal weight (lb)</label><input type="number" id="suGW" inputmode="decimal"></div>
+      </div>
+      <label class="f">Main goal</label>
+      <div class="seg" data-q="goal"><button type="button" data-v="lose">Lose fat</button><button type="button" data-v="muscle">Build muscle</button><button type="button" data-v="maintain">Feel better</button></div>
+      <label class="f">How active are you on a normal day?</label>
+      <div class="seg" data-q="activity" style="grid-template-columns:1fr 1fr">
+        <button type="button" data-v="low">Mostly sitting</button><button type="button" data-v="light">On my feet some</button>
+        <button type="button" data-v="active">Active job or workouts</button><button type="button" data-v="very">Very active</button>
+      </div>
+      <label class="f" for="suProt">Daily protein goal in grams (leave blank and the app picks one)</label>
+      <input type="number" id="suProt" inputmode="numeric">
+    </div>
+
+    <div class="card">
+      <h2>Your day</h2>
+      <div class="row2">
+        <div><label class="f" for="suWake">Wake-up time</label><input type="time" id="suWake" value="07:00"></div>
+        <div><label class="f" for="suBed">Bedtime</label><input type="time" id="suBed" value="22:30"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Habits</h2>
+      <label class="f">Pick up to 5 <b>must-do</b> habits</label>
+      <div id="suCore"></div>
+      <label class="f" style="margin-top:16px">Pick any <b>extra-credit</b> habits</label>
+      <div id="suExtra"></div>
+      <label class="f" for="suCustom">Add your own (separate with commas)</label>
+      <input type="text" id="suCustom" placeholder="e.g. Take vitamins, Call mom">
+    </div>
+
+    <div class="card">
+      <h2>Faith and reading</h2>
+      <label class="f">Show the daily Bible reading (Proverbs + New Testament, NLT)?</label>
+      <div class="seg" data-q="bibleCard" style="grid-template-columns:1fr 1fr"><button type="button" data-v="yes">Yes</button><button type="button" data-v="no">No</button></div>
+      <label class="f" for="suBook">Book you're reading now (optional)</label>
+      <input type="text" id="suBook" placeholder="Title">
+      <label class="f" for="suBookCh">How many chapters?</label>
+      <input type="number" id="suBookCh" inputmode="numeric">
+    </div>
+
+    <div class="card">
+      <h2>Food</h2>
+      <label class="f" for="suAvoid">Foods you avoid, are allergic to, or don't like</label>
+      <input type="text" id="suAvoid" placeholder="e.g. dairy, shellfish, spicy food">
+      <label class="f" for="suNotes">Anything else the app should know?</label>
+      <textarea id="suNotes" placeholder="e.g. I work nights, I want more energy, I'm training for a 5K"></textarea>
+    </div>
+
+    <div class="small" id="suErr" style="color:var(--red);min-height:22px"></div>
+    <button class="btn" id="suSave">Save my plan</button>
+    <div class="gap"></div>
+    <button class="btn sec" id="suCancel" hidden>Cancel</button>
+    <div style="height:calc(var(--safe-b) + 30px)"></div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
-(() => {
+window.startApp = (PROFILE) => {
 "use strict";
+let NAME = PROFILE.name;
+let APPNAME = NAME + "'s Plan";
+document.title = APPNAME;
+document.getElementById("appTitle").textContent = APPNAME;
 
 /* =====================================================================
    1. HENRY'S DATA (from the build file, Part 2)
    ===================================================================== */
-const PROTEIN_GOAL = 155;
+let PROTEIN_GOAL = 155;                       // other profiles: replaced by their setup answers
 const SEASON_SWITCH = "2027-03-01";          // work blocks become real workdays from this date
 const POSTURE_URL = "https://youtu.be/RqcOCBb4arc";
 const TZ = "America/New_York";
 
-const CORE = [
+let CORE = [
   { id:"bible",              name:"Bible",                    icon:"📖", sub:"15–30 min · 7:15–7:45 am" },
   { id:"gym_or_walk",        name:"Gym or walk",              icon:"🏋️" },
   { id:"protein_every_meal", name:"Protein at every meal",    icon:"🍗" },
   { id:"phone_down",         name:"Phone down by 9:30 pm",    icon:"📵", sub:"Charge it outside the bedroom" },
   { id:"lights_out",         name:"Lights out by 11:00 pm",   icon:"🌙" },
 ];
-const BONUS = [
+let BONUS = [
   { id:"posture",       name:"Posture routine",    icon:"🧍", sub:"10 min · 7:45 am", video:true },
   { id:"reading",       name:"Reading",            icon:"📚", sub:"About 30 min at night" },
   { id:"photos_videos", name:"Photos and videos",  icon:"📸" },
@@ -745,7 +1064,9 @@ const SKIP = [
    - settings: app-only (Sheets URL, Saturday choice, Plan B days, book, reminders)
    - queue:    rows waiting to be sent to Google Sheets
    ===================================================================== */
-const KEYS = { habits:"hp.habits.v1", food:"hp.food.v1", settings:"hp.settings.v1", queue:"hp.syncQueue.v1" };
+/* Henry keeps the original keys, so his existing data stays put. Other profiles get their own prefix. */
+const KP = PROFILE.id === "henry" ? "hp." : "hp." + PROFILE.id + ".";
+const KEYS = { habits:KP+"habits.v1", food:KP+"food.v1", settings:KP+"settings.v1", queue:KP+"syncQueue.v1" };
 function loadJSON(k, fallback){ try { const v = JSON.parse(localStorage.getItem(k)); return v ?? fallback; } catch(e){ return fallback; } }
 function writeJSON(k, v){
   try { localStorage.setItem(k, JSON.stringify(v)); }
@@ -765,6 +1086,80 @@ const saveHabits   = () => writeJSON(KEYS.habits, habits);
 const saveFoods    = () => writeJSON(KEYS.food, foods);
 const saveSettings = () => writeJSON(KEYS.settings, settings);
 const saveQueue    = () => writeJSON(KEYS.queue, queue);
+
+/* =====================================================================
+   2b. PERSONAL SETUP (every profile except Henry)
+   The first time someone opens their profile they answer a few questions.
+   Their answers replace Henry's numbers: name, protein, calories, habits,
+   bedtime, Bible card, book, and the goals Ask Claude uses.
+   Henry's plan comes from his build file and is not touched.
+   ===================================================================== */
+const ME = PROFILE.id === "henry" ? null : (settings.me || null);
+const HABIT_CHOICES = [
+  { id:"bible",              name:"Bible / prayer",            icon:"📖" },
+  { id:"gym_or_walk",        name:"Workout or walk",           icon:"🏋️" },
+  { id:"protein_every_meal", name:"Protein at every meal",     icon:"🍗" },
+  { id:"phone_down",         name:"Phone down 1 hour before bed", icon:"📵" },
+  { id:"lights_out",         name:"In bed on time",            icon:"🌙" },
+  { id:"water",              name:"Drink enough water",        icon:"💧", sub:"About 80 oz" },
+  { id:"steps",              name:"8,000+ steps",              icon:"👟" },
+  { id:"veggies",            name:"Veggies or fruit with 2 meals", icon:"🥦" },
+  { id:"no_sugary_drinks",   name:"No sugary drinks",          icon:"🚫" },
+  { id:"stretch",            name:"Stretch 10 minutes",        icon:"🧘" },
+  { id:"reading",            name:"Read a book",               icon:"📚", sub:"About 20–30 min" },
+  { id:"journal",            name:"Gratitude or journal",      icon:"✍️" },
+  { id:"skincare",           name:"Skincare routine",          icon:"🧴" },
+  { id:"screen_time",        name:"Social media under 45 min", icon:"⏳" },
+];
+const t12 = t => { if (!t) return ""; let [h, m] = t.split(":").map(Number); const ap = h >= 12 ? "pm" : "am"; h = h % 12 || 12; return `${h}:${String(m).padStart(2,"0")} ${ap}`; };
+const minusMin = (t, mins) => { let [h, m] = t.split(":").map(Number); let x = (h * 60 + m - mins + 1440) % 1440; return `${String(Math.floor(x/60)).padStart(2,"0")}:${String(x%60).padStart(2,"0")}`; };
+/* Rough daily needs from the answers (Mifflin-St Jeor). Only an estimate. */
+function meNumbers(me){
+  const lb = +me.weight || 0, goal = +me.goalWeight || lb, inches = (+me.ft || 0) * 12 + (+me.inch || 0), age = +me.age || 0;
+  const perLb = me.goal === "muscle" ? 1.0 : me.goal === "lose" ? 0.9 : 0.8;
+  const protein = +me.protein > 0 ? Math.round(+me.protein) : goal ? Math.round(goal * perLb / 5) * 5 : 100;
+  let calories = 0;
+  if (lb && inches && age) {
+    const sexAdj = me.sex === "male" ? 5 : me.sex === "female" ? -161 : -78;
+    const bmr = 10 * lb * 0.4536 + 6.25 * inches * 2.54 - 5 * age + sexAdj;
+    const act = { low:1.2, light:1.375, active:1.55, very:1.725 }[me.activity] || 1.375;
+    const adj = me.goal === "lose" ? -400 : me.goal === "muscle" ? 250 : 0;
+    calories = Math.round((bmr * act + adj) / 50) * 50;
+  }
+  return { protein, calories };
+}
+function applyMe(me){
+  if (me.name) { NAME = me.name; APPNAME = NAME + "'s Plan"; document.title = APPNAME; document.getElementById("appTitle").textContent = APPNAME; }
+  PROTEIN_GOAL = meNumbers(me).protein;
+  const wake = me.wake || "07:00", bed = me.bed || "22:30";
+  const subFor = id => ({
+    bible: `15 min after you wake up (${t12(wake)})`,
+    phone_down: `By ${t12(minusMin(bed, 60))}`,
+    lights_out: `By ${t12(bed)}`,
+  })[id];
+  const mk = id => {
+    const c = HABIT_CHOICES.find(x => x.id === id);
+    if (c) return Object.assign({}, c, subFor(id) ? { sub: subFor(id) } : {});
+    return null;
+  };
+  CORE  = (me.core || []).map(mk).filter(Boolean);
+  BONUS = (me.extra || []).map(mk).filter(Boolean)
+    .concat((me.custom || []).map((name, i) => ({ id:"custom_" + (i + 1), name, icon:"⭐" })));
+  if (!CORE.length) CORE = [mk("protein_every_meal"), mk("lights_out")];
+}
+if (ME) applyMe(ME);
+/* Henry's own tweaks on top of his build-file plan (Settings → My plan) */
+if (PROFILE.id === "henry" && settings.henryPlan) {
+  if (+settings.henryPlan.protein > 0) PROTEIN_GOAL = Math.round(+settings.henryPlan.protein);
+  (settings.henryPlan.custom || []).forEach((name, i) => BONUS.push({ id:"custom_" + (i + 1), name, icon:"⭐" }));
+}
+/* Habit editor (Settings → Edit my habits): if someone edited their lists,
+   their version replaces the default core and extra habits. */
+if (settings.habitEdit && Array.isArray(settings.habitEdit.core) && settings.habitEdit.core.length) {
+  const clean = list => (list || []).filter(h => h && h.id && h.name).map(h => ({ id:h.id, name:String(h.name).slice(0, 60), icon:h.icon || "⭐", sub:h.sub || "", video:!!h.video }));
+  CORE = clean(settings.habitEdit.core);
+  BONUS = clean(settings.habitEdit.bonus);
+}
 
 function getHabit(date, id){ return habits.find(h => h.date === date && h.habit === id); }
 function isDone(date, id){ const h = getHabit(date, id); return !!h && h.done === "yes"; }
@@ -885,7 +1280,7 @@ let foodMeal = "breakfast";      // breakfast | midmorning | lunch | midafternoo
 let editingFood = null;
 let toggles = { sugar_alcohols:false, seed_oil:false };
 
-const SUBTITLE = { today:"", food:"Food", schedule:"Schedule · Eastern time", history:"History", settings:"Settings" };
+const SUBTITLE = { today:"", food:"Food", schedule:"Schedule · Eastern time", history:"History", me:"Goals, books, memories, workouts", settings:"Settings" };
 function setTab(t){
   curTab = t;
   document.querySelectorAll("section.tab").forEach(s => s.classList.toggle("active", s.id === "tab-" + t));
@@ -917,7 +1312,8 @@ function renderToday(){
   $("dateLbl").innerHTML = `${selDate === tk ? "Today" : selDate === addDays(tk,-1) ? "Yesterday" : DAYNAMES[d]}<small>${esc(fmtDate(selDate))}</small>`;
   $("nextDay").disabled = selDate >= tk;
   const cd = coreDone(selDate), prot = proteinFor(selDate);
-  $("coreCount").innerHTML = `${cd} of 5${cd === 5 ? " 🔥" : ""}`;
+  $("coreCount").innerHTML = `${cd} of ${CORE.length}${cd === CORE.length ? " 🔥" : ""}`;
+  $("coreH").textContent = $("coreStatL").textContent = `Core ${CORE.length}`;
   $("protSum").textContent = `${Math.round(prot)} g of ${PROTEIN_GOAL} g`;
   $("protLeftT").textContent = prot >= PROTEIN_GOAL ? "Protein goal hit" : `Protein · ${Math.round(PROTEIN_GOAL - prot)} g left`;
   $("protBarT").style.width = Math.min(100, prot / PROTEIN_GOAL * 100) + "%";
@@ -928,11 +1324,13 @@ function renderToday(){
   // Core 5 + Bonus
   $("coreList").innerHTML = CORE.map(h => {
     let sub = h.sub || "";
-    if (h.id === "gym_or_walk") sub = workoutLabel(selDate);
-    if (h.id === "phone_down" && d === 6) sub = "Saturday: phone down 9:45 pm";
+    if (h.id === "gym_or_walk" && !ME) sub = workoutLabel(selDate);
+    if (h.id === "phone_down" && d === 6 && !ME) sub = "Saturday: phone down 9:45 pm";
     return habitRow(h, selDate, sub);
   }).join("");
-  $("bonusList").innerHTML = BONUS.map(h => habitRow(h, selDate, h.id === "water" && d === 2 ? "80–100 oz, more today (soccer)" : h.sub)).join("");
+  $("bonusList").innerHTML = BONUS.length
+    ? BONUS.map(h => habitRow(h, selDate, h.id === "water" && d === 2 && !ME ? "80–100 oz, more today (soccer)" : h.sub)).join("")
+    : `<div class="empty">No extras picked. Add some in Settings → My plan.</div>`;
 
   // Log event buttons
   const evs = EVENTS.map(ev => {
@@ -946,11 +1344,25 @@ function renderToday(){
   });
   $("eventGrid").innerHTML = evs.concat(meals).join("");
 
+  // Daily check-in (different question each day)
+  renderCheckin();
+
+  // Bible: Proverbs of the day + New Testament plan (NLT)
+  $("bibleCard").hidden = !!(ME && ME.bibleCard === false);
+  if (!$("bibleCard").hidden) renderBible();
+  // Henry-only cards (his workout program, blocks, Plan B, January) are hidden for other profiles
+  if (ME) {
+    ["workoutCard", "januaryCard"].forEach(id => { $(id).hidden = true; });
+    $("planBSwitch").closest(".card").hidden = true;
+    $("timeline").closest(".card").hidden = true;
+  }
+  $("bookCard").hidden = !(settings.book && settings.book.title);
+
   // Book
   const bk = settings.book, done = bk.lastChapter >= bk.chapters;
   $("bookCard").innerHTML = `<h2>Book of the month</h2>
     <div style="font-weight:800;font-size:18px">${esc(bk.title)}</div>
-    <div class="muted small">${esc(bk.author)} · book 1 · ${bk.chapters} chapters · about one chapter a night</div>
+    <div class="muted small">${bk.author ? esc(bk.author) + " · " : ""}${bk.chapters} chapters · about one chapter a night · notes in the Me tab</div>
     <div class="row" style="margin-top:12px">
       <button class="iconbtn" id="chMinus" aria-label="Back one chapter" style="height:52px;font-size:22px">−</button>
       <div class="grow" style="text-align:center"><div class="tiny muted">Last chapter finished</div><b style="font-size:26px">${bk.lastChapter}</b> <span class="muted">of ${bk.chapters}</span></div>
@@ -1073,6 +1485,73 @@ $("eventGrid").addEventListener("click", e => {
     openFoodForm(meal);
   }
 });
+/* ---------- Bible reading (NLT) ----------
+   Proverbs: the chapter matching the day of the month (31 chapters, one a day).
+   New Testament: one chapter a day, starting with Acts, then Romans → Revelation,
+   then the four Gospels. Text isn't stored in the app; the buttons open the NLT. */
+const NT_PLAN = [
+  ["Acts","ACT",28],["Romans","ROM",16],["1 Corinthians","1CO",16],["2 Corinthians","2CO",13],
+  ["Galatians","GAL",6],["Ephesians","EPH",6],["Philippians","PHP",4],["Colossians","COL",4],
+  ["1 Thessalonians","1TH",5],["2 Thessalonians","2TH",3],["1 Timothy","1TI",6],["2 Timothy","2TI",4],
+  ["Titus","TIT",3],["Philemon","PHM",1],["Hebrews","HEB",13],["James","JAS",5],
+  ["1 Peter","1PE",5],["2 Peter","2PE",3],["1 John","1JN",5],["2 John","2JN",1],["3 John","3JN",1],
+  ["Jude","JUD",1],["Revelation","REV",22],
+  ["Matthew","MAT",28],["Mark","MRK",16],["Luke","LUK",24],["John","JHN",21],
+];
+const NT_TOTAL = NT_PLAN.reduce((a, b) => a + b[2], 0);   // 260 chapters
+function ntAt(step){            // step 0 = Acts 1
+  let s = Math.max(0, Math.min(step, NT_TOTAL - 1));
+  for (const [name, code, ch] of NT_PLAN) { if (s < ch) return { name, code, ch: s + 1, chapters: ch }; s -= ch; }
+}
+const bgLink = ref => "https://www.biblegateway.com/passage/?search=" + encodeURIComponent(ref) + "&version=NLT";
+const yvLink = (code, ch) => `https://www.bible.com/bible/116/${code}.${ch}.NLT`;
+function renderBible(){
+  if (!settings.bible) settings.bible = { ntDone: 0 };
+  const b = settings.bible, prov = Number(selDate.slice(8, 10));
+  const finished = b.ntDone >= NT_TOTAL, nt = ntAt(b.ntDone);
+  const provRead = (b.prov || {})[selDate];
+  $("bibleCard").innerHTML = `<h2>📖 Today's Bible reading (NLT)</h2>
+    <div class="row" style="align-items:center;gap:10px">
+      <div class="grow"><b style="font-size:18px">Proverbs ${prov}</b><div class="small muted">One chapter a day, matching the date</div></div>
+      <button class="btn ${provRead ? "" : "sec"} sm" id="provDone" style="width:auto;padding:0 16px">${provRead ? "✓ Read" : "Mark read"}</button>
+    </div>
+    <div class="row2" style="margin-top:8px">
+      <a class="btn sec sm" href="${bgLink("Proverbs " + prov)}" target="_blank" rel="noopener">Read (web)</a>
+      <a class="btn sec sm" href="${yvLink("PRO", prov)}" target="_blank" rel="noopener">YouVersion app</a>
+    </div>
+    <div class="gap"></div>
+    <div class="row" style="align-items:center;gap:10px">
+      <div class="grow"><b style="font-size:18px">${finished ? "New Testament finished! 🎉" : `${nt.name} ${nt.ch}`}</b>
+        <div class="small muted">New Testament · ${b.ntDone} of ${NT_TOTAL} chapters done</div></div>
+      <button class="iconbtn" id="ntMinus" aria-label="Back one chapter" style="height:52px;font-size:22px">−</button>
+      <button class="btn sm" id="ntDone" style="width:auto;padding:0 16px" ${finished ? "disabled" : ""}>Done ✓</button>
+    </div>
+    <div class="bar"><div style="width:${Math.min(100, b.ntDone / NT_TOTAL * 100)}%"></div></div>
+    ${finished ? "" : `<div class="row2" style="margin-top:8px">
+      <a class="btn sec sm" href="${bgLink(nt.name + " " + nt.ch)}" target="_blank" rel="noopener">Read (web)</a>
+      <a class="btn sec sm" href="${yvLink(nt.code, nt.ch)}" target="_blank" rel="noopener">YouVersion app</a>
+    </div>
+    <div class="small" style="margin-top:8px">Go deeper: <a href="${yt("BibleProject " + nt.name + " overview")}" target="_blank" rel="noopener">▶ BibleProject overview of ${nt.name}</a></div>`}`;
+}
+$("bibleCard").addEventListener("click", e => {
+  const b = settings.bible || (settings.bible = { ntDone: 0 });
+  if (e.target.closest("#provDone")) {
+    b.prov = b.prov || {};
+    if (b.prov[selDate]) delete b.prov[selDate]; else b.prov[selDate] = true;
+    // keep only the last 60 days of Proverbs ticks
+    const cutoff = addDays(today(), -60);
+    Object.keys(b.prov).forEach(d => { if (d < cutoff) delete b.prov[d]; });
+  } else if (e.target.closest("#ntDone")) {
+    if (b.ntDone >= NT_TOTAL) return;
+    const nt = ntAt(b.ntDone); b.ntDone++;
+    const r = getHabit(selDate, "bible");
+    if (r && r.done === "yes") upsertHabit(selDate, "bible", { notes: `Proverbs ${Number(selDate.slice(8,10))}; ${nt.name} ${nt.ch}` });
+  } else if (e.target.closest("#ntMinus")) {
+    if (b.ntDone > 0) b.ntDone--;
+  } else return;
+  saveSettings(); render();
+});
+
 $("bookCard").addEventListener("click", e => {
   const bk = settings.book;
   if (e.target.closest("#chPlus") && bk.lastChapter < bk.chapters) bk.lastChapter++;
@@ -1178,7 +1657,7 @@ function dueReminder(){
   return r;
 }
 function renderBanner(){
-  const tk = today(), r = selDate === tk ? dueReminder() : null;
+  const tk = today(), r = selDate === tk && !ME ? dueReminder() : null;   // reminders follow Henry's day, so only his profile gets them
   if (!r) { $("banner").innerHTML = ""; return; }
   const c = reminderContent(r.id, tk);
   $("banner").innerHTML = `<div class="banner"><h3>${r.title} · ${fmt12(r.at)}</h3>
@@ -1199,7 +1678,7 @@ $("banner").addEventListener("click", e => {
 });
 /* Notifications while the app is running (iPhone needs it added to the Home Screen, iOS 16.4+) */
 function checkNotify(){
-  if (!("Notification" in window) || Notification.permission !== "granted") return;
+  if (ME || !("Notification" in window) || Notification.permission !== "granted") return;
   const { date, time } = nyNow(), now = mins(time);
   for (const r of REMINDERS) {
     const t = mins(r.at);
@@ -1207,8 +1686,8 @@ function checkNotify(){
       settings.notified[date] = [...(settings.notified[date] || []), r.id]; saveSettings();
       const body = reminderContent(r.id, date).lines.map(l => l.replace(/<[^>]+>/g, "")).slice(0, 3).join(" ");
       if (navigator.serviceWorker && navigator.serviceWorker.controller) {
-        navigator.serviceWorker.ready.then(reg => reg.showNotification("Henry's Plan · " + r.title.replace(/^\S+\s/,""), { body, icon:"icon-192.png", tag:r.id })).catch(() => {});
-      } else { try { new Notification("Henry's Plan · " + r.title, { body, icon:"icon-192.png" }); } catch(e){} }
+        navigator.serviceWorker.ready.then(reg => reg.showNotification(APPNAME + " · " + r.title.replace(/^\S+\s/,""), { body, icon:"icon-192.png", tag:r.id })).catch(() => {});
+      } else { try { new Notification(APPNAME + " · " + r.title, { body, icon:"icon-192.png" }); } catch(e){} }
     }
   }
 }
@@ -1236,9 +1715,20 @@ function foodFlags(f){
   const name = String(f.food || "");
   for (const [re, why] of SKIP) if (re.test(name) && !(/milk/i.test(why))) { out.push(["amber", why]); break; }
   if (/\bmilk\b/i.test(name) && !/(almond|oat|soy|coconut)\s+milk/i.test(name)) out.push(["amber", "Lots of cow's milk may worsen acne for some"]);
+  if (/Has seed oil/i.test(f.notes || "")) out.push(["amber", "Made with seed oil (canola, soybean, sunflower…)"]);
+  if (/Sugar is a top ingredient/i.test(f.notes || "")) out.push(["amber", "Sugar is one of the first 3 ingredients"]);
   return out;
 }
 const flagsHTML = fl => fl.map(([c,t]) => `<div class="fl ${c}">${c === "red" ? "🚩" : "⚠️"} ${esc(t)}</div>`).join("");
+/* One-word verdict. Any red flag (too much sugar, sugar alcohols, seed-oil fried,
+   too much sodium) makes it BAD, no matter how much protein it has. */
+function foodVerdict(f){
+  const fl = foodFlags(f), hasNums = NUMF.some(([k]) => f[k] !== "" && f[k] !== undefined);
+  if (fl.some(x => x[0] === "red")) return ["bad", "❌ Bad"];
+  if (fl.length) return ["ok", "⚠️ Okay"];
+  return hasNums ? ["good", "✅ Good"] : null;
+}
+const verdictHTML = f => { const v = foodVerdict(f); return v ? `<span class="verdict ${v[0]}">${v[1]}</span>` : ""; };
 
 function formValues(){
   const f = { meal: foodMeal.startsWith("mid") ? "snack" : foodMeal, slot: SLOT_LABEL[foodMeal] || "",
@@ -1254,7 +1744,7 @@ function renderToggles(){
   $("tSugarAlc").setAttribute("aria-checked", toggles.sugar_alcohols);
   $("tSeedOil").setAttribute("aria-checked", toggles.seed_oil);
 }
-function renderLiveFlags(){ $("liveFlags").innerHTML = flagsHTML(foodFlags(formValues())); }
+function renderLiveFlags(){ const v = formValues(); $("liveFlags").innerHTML = verdictHTML(v) + flagsHTML(foodFlags(v)); }
 
 function renderFood(){
   const date = selDate, items = foods.filter(f => f.date === date).sort((a,b) => a.time.localeCompare(b.time));
@@ -1273,7 +1763,7 @@ function renderFood(){
 
   $("foodList").innerHTML = items.length ? items.map(f => {
     const fl = foodFlags(f), v = k => f[k] === "" || f[k] === undefined ? "–" : r1(n(f[k]));
-    return `<div class="food"><div class="top"><div class="nm">${esc(f.food)}
+    return `<div class="food"><div class="top"><div class="nm">${esc(f.food)} ${verdictHTML(f)}
         <div class="meta">${esc(f.slot || f.meal)} · ${fmt12(f.time)}${f.serving ? " · " + esc(f.serving) : ""}</div></div>
         <button class="iconbtn" data-askfood="${f.id}" aria-label="Ask Claude about this food">💬</button><button class="iconbtn" data-editfood="${f.id}">Edit</button><button class="iconbtn" data-delfood="${f.id}" aria-label="Delete">✕</button></div>
       <div class="meta">${v("calories")} cal · <b class="green">${v("protein_g")} g protein</b> · ${v("carbs_g")} g carbs · ${v("fat_g")} g fat ·
@@ -1359,7 +1849,9 @@ function foodPayload(f, edited){
    ===================================================================== */
 function renderSchedule(){
   const tk = today(), tdow = dowOf(tk);
-  $("seasonNote").innerHTML = tk < SEASON_SWITCH
+  $("seasonNote").innerHTML = ME
+    ? `<b>This is Henry's sample week, not yours yet.</b> Your day: up at ${t12(ME.wake || "07:00")}, in bed by ${t12(ME.bed || "22:30")}. Ask Henry to have Claude build a schedule just for you.`
+    : tk < SEASON_SWITCH
     ? "<b>Off-season plan, through March 1, 2027.</b> The work blocks are for organizing life and building the 2027 plan. From March 1, the clock times stay the same, but the work blocks become real workdays: estimates, crew scheduling, and clients. All times are Eastern."
     : "<b>Season plan (from March 1, 2027).</b> Same clock times as the off-season. Work blocks are real workdays: estimates, crew scheduling, and clients. All times are Eastern.";
   const order = [1,2,3,4,5,6,0], short = ["Su","M","Tu","W","Th","F","Sa"];
@@ -1414,7 +1906,7 @@ $("jumpToday").onclick = () => { schedDay = dowOf(today()); renderSchedule(); };
 /* =====================================================================
    11. HISTORY TAB
    ===================================================================== */
-const isWin = date => coreDone(date) === 5;
+const isWin = date => coreDone(date) === CORE.length;
 function currentStreak(){
   let k = today(), c = 0;
   if (!isWin(k)) k = addDays(k, -1);                         // today isn't over yet
@@ -1463,7 +1955,7 @@ function renderHistory(){
     const fs = foods.filter(f => f.date === d).sort((a,b) => a.time.localeCompare(b.time));
     const prot = fs.reduce((a,f) => a + n(f.protein_g), 0);
     return `<div class="logday"><h4><span>${esc(fmtDate(d, { weekday:"short", month:"short", day:"numeric" }))}</span>
-      <span class="${isWin(d) ? "green" : "muted"} small">Core ${coreDone(d)}/5 · ${Math.round(prot)} g protein</span></h4>
+      <span class="${isWin(d) ? "green" : "muted"} small">Core ${coreDone(d)}/${CORE.length} · ${Math.round(prot)} g protein</span></h4>
       ${hs.length ? `<ul>${hs.map(h => `<li>${fmt12(h.time)} · ${esc(HABIT_NAME[h.habit] || h.habit)}${h.notes ? " — " + esc(h.notes) : ""}</li>`).join("")}</ul>` : ""}
       ${fs.length ? `<ul>${fs.map(f => `<li>${fmt12(f.time)} · 🍽️ ${esc(f.food)} (${esc(f.slot || f.meal)}) · ${r1(n(f.protein_g))} g${foodFlags(f).some(x => x[0] === "red") ? " 🚩" : ""}</li>`).join("")}</ul>` : ""}
     </div>`;
@@ -1522,7 +2014,7 @@ async function saveFile(name, text, type){
 const readFile = f => f.text();
 
 /* JSON backup */
-$("jsonExport").onclick = () => saveFile(`henrys-plan-backup-${today()}.json`,
+$("jsonExport").onclick = () => saveFile(`${PROFILE.id}-plan-backup-${today()}.json`,
   JSON.stringify({ app:"henrys-plan", version:1, exportedAt:new Date().toISOString(), habits, food:foods, settings }, null, 2), "application/json");
 $("jsonImport").onclick = () => $("fileJson").click();
 $("fileJson").addEventListener("change", async e => {
@@ -1582,9 +2074,9 @@ function csvObjects(text, cols){
 function normTime(t){ const m = /^(\d{1,2}):(\d{2})/.exec(t || ""); return m ? `${pad(+m[1])}:${m[2]}` : ""; }
 function normDate(d){ const m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(d || ""); return m ? `${m[1]}-${pad(+m[2])}-${pad(+m[3])}` : ""; }
 
-$("csvExpH").onclick = () => saveFile(`habits-${today()}.csv`,
+$("csvExpH").onclick = () => saveFile(`${PROFILE.id}-habits-${today()}.csv`,
   toCSV(H_COLS, [...habits].sort((a,b) => (a.date + a.time).localeCompare(b.date + b.time))), "text/csv");
-$("csvExpF").onclick = () => saveFile(`food-${today()}.csv`,
+$("csvExpF").onclick = () => saveFile(`${PROFILE.id}-food-${today()}.csv`,
   toCSV(F_COLS, [...foods].sort((a,b) => (a.date + a.time).localeCompare(b.date + b.time)).map(f => ({ ...f, notes: exportNotes(f, false) }))), "text/csv");
 $("csvImpH").onclick = () => $("fileCsvH").click();
 $("csvImpF").onclick = () => $("fileCsvF").click();
@@ -1644,7 +2136,16 @@ async function askClaude(prompt){
   window.open("https://claude.ai/new?q=" + encodeURIComponent(prompt), "_blank", "noopener");
   toast("Opening Claude. Your question is also copied.");
 }
-const GOALS = "Goals: lean muscle at about 155 lb (slow gain), 155 g protein a day, about 2,400–2,600 calories, sodium cap about 2,300 mg, more energy, clear skin, less bloat. I avoid sugar alcohols (-itol), seed-oil fried food, and processed food. Meals should take about 10 minutes with a pan, microwave, sheet pan, or air fryer.";
+let GOALS = "Goals: lean muscle at about 155 lb (slow gain), 155 g protein a day, about 2,400–2,600 calories, sodium cap about 2,300 mg, more energy, clear skin, less bloat. I avoid sugar alcohols (-itol), seed-oil fried food, and processed food. Meals should take about 10 minutes with a pan, microwave, sheet pan, or air fryer.";
+if (ME) {
+  const nums = meNumbers(ME), goalWords = { lose:"lose fat", muscle:"build muscle", maintain:"stay at my weight and feel better" }[ME.goal] || "get healthier";
+  GOALS = `Goals: ${goalWords}. ` +
+    (ME.weight ? `I weigh about ${ME.weight} lb${ME.goalWeight ? `, goal ${ME.goalWeight} lb` : ""}. ` : "") +
+    `${PROTEIN_GOAL} g protein a day${nums.calories ? `, about ${nums.calories.toLocaleString()} calories` : ""}. ` +
+    (ME.avoid ? `Foods I avoid or can't eat: ${ME.avoid}. ` : "") +
+    (ME.notes ? `Also: ${ME.notes}. ` : "") +
+    "Keep meals simple and quick.";
+} else if (PROTEIN_GOAL !== 155) GOALS = GOALS.replace("155 g protein a day", `${PROTEIN_GOAL} g protein a day`);
 
 function mealWindow(date){
   const t = date === today() ? mins(nyNow().time) : 12*60;
@@ -1705,7 +2206,7 @@ function foodsText(date){
 }
 $("askFood").onclick = () => {
   const s = suggestions(selDate);
-  askClaude(`I'm Henry. It's ${fmt12(nyNow().time)} Eastern, time for my ${s.w.label.toLowerCase()}.
+  askClaude(`I'm ${NAME}. It's ${fmt12(nyNow().time)} Eastern, time for my ${s.w.label.toLowerCase()}.
 So far today: ${Math.round(s.tot.protein_g)} g protein (${Math.round(s.left)} g to go), ${s.tot.calories ? Math.round(s.tot.calories) + " calories" : "calories not logged"}, ${Math.round(s.tot.sodium_mg)} mg sodium, ${r1(s.tot.sugar_g)} g sugar.
 What I ate:
 ${foodsText(selDate)}
@@ -1725,7 +2226,7 @@ $("foodList").addEventListener("click", e => {
   const f = foods.find(x => x.id === b.dataset.askfood); if (!f) return;
   const v = k => f[k] === "" || f[k] === undefined ? "?" : r1(n(f[k]));
   const fl = foodFlags(f).map(x => x[1]).join("; ");
-  askClaude(`I'm Henry. Give me an honest, short opinion on this food for my goals, and 2 better swaps with similar protein if it's not a good pick.
+  askClaude(`I'm ${NAME}. Give me an honest, short opinion on this food for my goals, and 2 better swaps with similar protein if it's not a good pick.
 Food: ${f.food}${f.serving ? " (" + f.serving + ")" : ""}, ${f.slot || f.meal}.
 ${v("calories")} cal, ${v("protein_g")} g protein, ${v("carbs_g")} g carbs, ${v("fat_g")} g fat, ${v("sugar_g")} g sugar, ${v("sodium_mg")} mg sodium, ${v("fiber_g")} g fiber.${f.notes ? " Notes: " + f.notes + "." : ""}${fl ? " My app flagged: " + fl + "." : ""}
 ${GOALS}`);
@@ -1734,7 +2235,7 @@ $("askDay").onclick = () => {
   const d = selDate, tot = dayTotals(d), wk = getHabit(d, "wake");
   const core = CORE.map(h => `${h.name}: ${isDone(d, h.id) ? "done" : "not yet"}`).join(", ");
   const bonus = BONUS.filter(h => isDone(d, h.id)).map(h => h.name).join(", ") || "none yet";
-  askClaude(`I'm Henry. It's ${fmt12(nyNow().time)} Eastern on ${DAYNAMES[dowOf(d)]}.
+  askClaude(`I'm ${NAME}. It's ${fmt12(nyNow().time)} Eastern on ${DAYNAMES[dowOf(d)]}.
 Core 5: ${core}.
 Bonus done: ${bonus}.
 Woke up: ${wk && wk.done === "yes" ? fmt12(wk.time) : "not logged"} (goal 7:00 am).
@@ -1756,6 +2257,7 @@ function render(){
   else if (curTab === "food") { renderFood(); renderIdeas(); }
   else if (curTab === "schedule") renderSchedule();
   else if (curTab === "history") renderHistory();
+  else if (curTab === "me") renderMe();
   else renderSettings();
 }
 /* New day while the app is open: move along with it */
@@ -1775,10 +2277,693 @@ if ("serviceWorker" in navigator) {
 }
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
+/* =====================================================================
+   14. BARCODE SCAN → food form (Open Food Facts, free, no account)
+   ===================================================================== */
+let scanStream = null, scanReader = null, scanTimer = null;
+async function lookupBarcode(code){
+  code = String(code || "").replace(/\D/g, "");
+  if (code.length < 8) { $("barcodeMsg").textContent = "That barcode looks too short. Type all the numbers under the lines."; return; }
+  $("barcodeMsg").textContent = "Looking up " + code + "…";
+  try {
+    const r = await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=product_name,brands,serving_size,nutriments,ingredients_text`);
+    const j = await r.json();
+    if (!j || j.status !== 1 || !j.product) { $("barcodeMsg").textContent = "Not found in the free food database. Type the label in by hand, or use Photo → Claude."; return; }
+    fillFromProduct(j.product, code);
+  } catch (e) { $("barcodeMsg").textContent = "Couldn't reach the food database. Check your internet and try again."; }
+}
+function fillFromProduct(p, code){
+  const nm = p.nutriments || {};
+  const hasServ = nm.proteins_serving !== undefined || nm["energy-kcal_serving"] !== undefined;
+  const g = k => { const v = nm[k + (hasServ ? "_serving" : "_100g")]; const x = parseFloat(v); return isFinite(x) ? Math.round(x * 10) / 10 : ""; };
+  const brand = p.brands ? String(p.brands).split(",")[0].trim() : "";
+  $("fFood").value = [brand, p.product_name || "Scanned food"].filter(Boolean).join(" ");
+  $("fServing").value = hasServ ? (p.serving_size || "1 serving") : "100 g";
+  $("fCal").value = g("energy-kcal"); $("fP").value = g("proteins"); $("fC").value = g("carbohydrates");
+  $("fF").value = g("fat"); $("fS").value = g("sugars"); $("fFi").value = g("fiber");
+  const na = g("sodium"); $("fNa").value = na === "" ? "" : Math.round(na * 1000);   // database gives grams
+  const ing = String(p.ingredients_text || "").toLowerCase(), notes = [];
+  if (/\w+itol\b/.test(ing)) toggles.sugar_alcohols = true;
+  if (/(canola|soybean|soy bean|sunflower|safflower|cottonseed|corn|grapeseed|rice bran|vegetable)\s+oil/.test(ing)) notes.push("Has seed oil");
+  const first3 = ing.split(/,|\(/).slice(0, 3).join(" ");
+  if (/\bsugar\b|syrup|dextrose|\bcane\b|fructose/.test(first3)) notes.push("Sugar is a top ingredient");
+  notes.push("barcode " + code);
+  $("fNotes").value = notes.join(". ");
+  renderToggles(); renderLiveFlags();
+  const v = foodVerdict(formValues());
+  $("barcodeMsg").innerHTML = `Found it${hasServ ? "" : " (numbers are per 100 g, so change them if your serving is different)"}. ${v ? `<b>${v[1]}</b>. ` : ""}Check the numbers, then tap Save food.`;
+}
+function loadScript(src){ return new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
+async function openScanner(){
+  $("scanModal").classList.add("open"); $("scanMsg").textContent = "Starting the camera…";
+  const video = $("scanVideo");
+  try {
+    if ("BarcodeDetector" in window) {
+      scanStream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:"environment" }, audio:false });
+      video.srcObject = scanStream; await video.play();
+      const det = new BarcodeDetector({ formats:["ean_13", "ean_8", "upc_a", "upc_e"] });
+      $("scanMsg").textContent = "Point the camera at the barcode.";
+      scanTimer = setInterval(async () => { try { const r = await det.detect(video); if (r.length) gotCode(r[0].rawValue); } catch (e) {} }, 300);
+    } else {
+      if (!window.ZXing) await loadScript("https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js");
+      scanReader = new ZXing.BrowserMultiFormatReader();
+      $("scanMsg").textContent = "Point the camera at the barcode.";
+      await scanReader.decodeFromConstraints({ video:{ facingMode:"environment" } }, video, res => { if (res) gotCode(res.getText()); });
+    }
+  } catch (e) {
+    $("scanMsg").textContent = "Couldn't open the camera. Allow camera access (and internet the first time), or type the barcode number instead.";
+  }
+}
+function closeScanner(){
+  clearInterval(scanTimer); scanTimer = null;
+  try { if (scanReader) scanReader.reset(); } catch (e) {}
+  scanReader = null;
+  const v = $("scanVideo");
+  [scanStream, v.srcObject].forEach(s => { try { s && s.getTracks().forEach(t => t.stop()); } catch (e) {} });
+  scanStream = null; v.srcObject = null;
+  $("scanModal").classList.remove("open");
+}
+function gotCode(code){ closeScanner(); buzz(); $("barcodeIn").value = code; lookupBarcode(code); }
+$("scanBtn").onclick = openScanner;
+$("scanClose").onclick = closeScanner;
+$("barcodeGo").onclick = () => lookupBarcode($("barcodeIn").value);
+$("photoAsk").onclick = () => askClaude(`I'm ${NAME}. I'm going to attach a photo of something I ate (or its nutrition label). Tell me the calories, protein, carbs, fat, sugar, sodium and fiber for the serving, and give a one-word verdict: Good, Okay, or Bad. Mark it Bad if it has more than 10 g sugar, sugar alcohols (-itol), seed-oil frying, or over 600 mg sodium, even if it's high in protein.
+${GOALS}`);
+
+/* =====================================================================
+   15. DAILY CHECK-IN (different question each day) + PROGRESS
+   ===================================================================== */
+const SCALE_QS = [ ["sleep", "How did you sleep?", "😴", "😃"], ["energy", "Energy right now?", "🪫", "⚡"], ["mood", "How's your mood?", "😞", "😄"] ];
+const TEXT_QS = [
+  "What's one win from yesterday?",
+  "What's one thing you'll do today to get closer to a goal?",
+  "What are you grateful for today?",
+  "What was hardest yesterday, and what will you do differently?",
+  "Any cravings yesterday? What set them off?",
+  "Who can you encourage or help today?",
+  "What's something you learned this week?",
+  "What's one habit you want to tighten up this week?",
+  "What verse or idea has stuck with you lately?",
+  "What would make today a great day?",
+  "What are you proud of this month?",
+  "What's one thing you can skip buying this week?",
+];
+const dayNum = d => Math.round(keyUTC(d).getTime() / 864e5);
+function checkinQs(date){
+  const k = dayNum(date);
+  return { scales: [SCALE_QS[0], SCALE_QS[1 + (k % 2)]], text: TEXT_QS[k % TEXT_QS.length], weigh: dowOf(date) === 1 };
+}
+function renderCheckin(){
+  const ci = (settings.checkins = settings.checkins || {}), a = ci[selDate] || {}, q = checkinQs(selDate);
+  const done = q.scales.every(s => a[s[0]]) && !!(a.text || "").trim();
+  $("checkinCard").innerHTML = `<h2>🗒️ Daily check-in ${done ? '<span class="green">✓</span>' : ""}</h2>
+    ${q.scales.map(([k, label, lo, hi]) => `<div class="qa"><b>${label} <span class="muted small">${lo} 1–5 ${hi}</span></b>
+      <div class="scale" data-k="${k}">${[1,2,3,4,5].map(v => `<button type="button" data-v="${v}" class="${a[k] == v ? "on" : ""}">${v}</button>`).join("")}</div></div>`).join("")}
+    ${q.weigh ? `<div class="qa"><b>Monday weigh-in (lb, optional)</b><input type="number" inputmode="decimal" step="any" id="ciWeight" value="${a.weight || ""}"></div>` : ""}
+    <div class="qa"><b>${esc(q.text)}</b><input type="text" id="ciText" value="${esc(a.text || "")}" placeholder="Type a short answer"></div>
+    <button class="btn sec sm" id="ciSave">Save check-in</button>`;
+}
+$("checkinCard").addEventListener("click", e => {
+  const b = e.target.closest(".scale button");
+  if (b) {
+    const ci = settings.checkins, k = b.parentElement.dataset.k;
+    (ci[selDate] = ci[selDate] || {})[k] = +b.dataset.v; saveSettings();
+    b.parentElement.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+    return;
+  }
+  if (e.target.closest("#ciSave")) {
+    const ci = settings.checkins, a = (ci[selDate] = ci[selDate] || {});
+    a.q = checkinQs(selDate).text; a.text = $("ciText").value.trim();
+    if ($("ciWeight")) { const w = parseFloat($("ciWeight").value); if (w > 0) a.weight = w; else delete a.weight; }
+    saveSettings(); toast("Check-in saved"); render();
+  }
+});
+function renderProgress(){
+  const ci = settings.checkins || {}, tk = today(), days = [];
+  for (let i = 13; i >= 0; i--) days.push(addDays(tk, -i));
+  const avg = k => { const v = days.map(d => (ci[d] || {})[k]).filter(Boolean); return v.length ? (v.reduce((a, b) => a + b, 0) / v.length).toFixed(1) : "–"; };
+  const wins = days.filter(d => coreDone(d) === CORE.length).length;
+  const protDays = days.filter(d => proteinFor(d) >= PROTEIN_GOAL).length;
+  const wos = (settings.workouts || []).filter(w => w.date >= days[0]).length;
+  const weights = Object.keys(ci).sort().filter(d => ci[d].weight).slice(-6).map(d => `${fmtDate(d, { month:"short", day:"numeric" })}: <b>${ci[d].weight}</b>`);
+  const answers = days.slice().reverse().filter(d => ci[d] && ci[d].text).slice(0, 5)
+    .map(d => `<div class="small" style="margin-top:6px"><span class="muted">${fmtDate(d, { weekday:"short", month:"short", day:"numeric" })} · ${esc(ci[d].q || "")}</span><br>${esc(ci[d].text)}</div>`).join("");
+  $("progressBox").innerHTML = `<div class="tot">
+      <div class="stat"><b>${avg("sleep")}</b><span>Avg sleep</span></div>
+      <div class="stat"><b>${avg("energy")}</b><span>Avg energy</span></div>
+      <div class="stat"><b>${avg("mood")}</b><span>Avg mood</span></div>
+      <div class="stat"><b>${wins}/14</b><span>All core done</span></div>
+      <div class="stat"><b>${protDays}/14</b><span>Protein hit</span></div>
+      <div class="stat"><b>${wos}</b><span>Workouts</span></div></div>
+    ${weights.length ? `<div class="small" style="margin-top:10px">⚖️ Weigh-ins: ${weights.join(" · ")}</div>` : `<div class="small muted" style="margin-top:10px">Weigh in on Mondays in the daily check-in to see your trend here.</div>`}
+    ${answers ? `<div style="margin-top:8px"><b class="small">Recent answers</b>${answers}</div>` : ""}`;
+}
+
+/* =====================================================================
+   16. GOALS FOR THE YEAR (any kind, money included) with steps
+   ===================================================================== */
+const CAT = { money:"💰", fitness:"💪", faith:"🙏", career:"💼", mind:"📚", personal:"🌱" };
+function renderGoals(){
+  const gl = settings.goals || [];
+  $("goalList").innerHTML = gl.length ? gl.map(g => {
+    const done = g.steps.filter(s => s.done).length, pct = g.steps.length ? Math.round(done / g.steps.length * 100) : 0;
+    return `<div class="goal"><h4>${CAT[g.cat] || "🎯"} <span class="grow">${esc(g.title)}</span><button class="iconbtn" data-gdel="${g.id}" aria-label="Delete goal">✕</button></h4>
+      ${g.why ? `<div class="small muted">Why: ${esc(g.why)}</div>` : ""}${g.by ? `<div class="small muted">By ${esc(g.by)}</div>` : ""}
+      <div class="bar"><div style="width:${pct}%"></div></div>
+      <div class="tiny muted" style="margin:4px 0">${done} of ${g.steps.length} steps · ${pct}%</div>
+      ${g.steps.map((s, i) => `<button class="step ${s.done ? "on" : ""}" data-gs="${g.id}:${i}"><span class="bx"></span><span>${esc(s.t)}</span></button>`).join("")}
+      <div class="row" style="margin-top:6px"><input type="text" placeholder="Add a step" data-gnew="${g.id}" style="flex:1;min-height:44px"><button class="iconbtn" data-gaddstep="${g.id}">Add</button></div></div>`;
+  }).join("") : `<div class="empty">No goals yet. Add your first one below.</div>`;
+}
+$("gCat").addEventListener("click", e => { const b = e.target.closest("button"); if (b) $("gCat").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); });
+$("gSave").onclick = () => {
+  const title = $("gTitle").value.trim(); if (!title) { $("gTitle").focus(); return; }
+  const on = $("gCat").querySelector("button.on"), cat = on ? on.dataset.v : "personal";
+  const steps = $("gSteps").value.split("\n").map(s => s.trim()).filter(Boolean).map(t => ({ t, done:false }));
+  (settings.goals = settings.goals || []).push({ id:uid(), title, cat, why:$("gWhy").value.trim(), by:$("gBy").value.trim(), steps, created:today() });
+  saveSettings(); ["gTitle", "gWhy", "gBy", "gSteps"].forEach(id => { $(id).value = ""; });
+  $("goalAdd").open = false; toast("Goal saved"); render();
+};
+$("goalList").addEventListener("click", e => {
+  const gl = settings.goals || [], st = e.target.closest("[data-gs]"), del = e.target.closest("[data-gdel]"), add = e.target.closest("[data-gaddstep]");
+  if (st) { const [id, i] = st.dataset.gs.split(":"), g = gl.find(x => x.id === id); if (g && g.steps[i]) { g.steps[i].done = !g.steps[i].done; saveSettings(); render(); } }
+  else if (del) { if (confirm("Delete this goal?")) { settings.goals = gl.filter(x => x.id !== del.dataset.gdel); saveSettings(); render(); } }
+  else if (add) {
+    const id = add.dataset.gaddstep, inp = document.querySelector(`[data-gnew="${id}"]`), g = gl.find(x => x.id === id);
+    if (g && inp && inp.value.trim()) { g.steps.push({ t:inp.value.trim(), done:false }); saveSettings(); render(); }
+  }
+});
+
+/* =====================================================================
+   17. BOOK: where I left off, notes, up next
+   ===================================================================== */
+const BOOK_IDEAS = [
+  ["Catching Fire", "Suzanne Collins"], ["Atomic Habits", "James Clear"], ["Mockingjay", "Suzanne Collins"],
+  ["The Ballad of Songbirds and Snakes", "Suzanne Collins"], ["Red Rising", "Pierce Brown"], ["Born to Run", "Christopher McDougall"],
+  ["The Psychology of Money", "Morgan Housel"], ["Mere Christianity", "C.S. Lewis"],
+];
+function renderBookMe(){
+  const bk = settings.book || {};
+  if (settings.nextBooks === undefined) settings.nextBooks = PROFILE.id === "henry" ? BOOK_IDEAS.map(([title, author]) => ({ title, author, chapters:20 })) : [];
+  const notes = (settings.bookNotes || []).filter(x => x.book === bk.title).slice(-8).reverse();
+  const next = settings.nextBooks, done = settings.booksDone || [];
+  $("bookMe").innerHTML = `
+    <label class="f" for="bkTitle">Title</label><input type="text" id="bkTitle" value="${esc(bk.title || "")}" placeholder="What are you reading?">
+    <div class="grid3">
+      <div><label class="f" for="bkAuthor">Author</label><input type="text" id="bkAuthor" value="${esc(bk.author || "")}"></div>
+      <div><label class="f" for="bkCh">Chapters</label><input type="number" id="bkCh" inputmode="numeric" value="${bk.title ? bk.chapters || "" : ""}"></div>
+      <div><label class="f" for="bkAt">Left off at ch.</label><input type="number" id="bkAt" inputmode="numeric" value="${bk.lastChapter || 0}"></div>
+    </div>
+    <label class="f" for="bkNote">Note on this chapter (optional)</label>
+    <textarea id="bkNote" placeholder="What happened, a quote, what you think"></textarea>
+    <div class="gap"></div>
+    <div class="row2"><button class="btn sm" id="bkSave">Save</button><button class="btn sec sm" id="bkFinish">🎉 Finished it</button></div>
+    ${notes.length ? `<div style="margin-top:12px"><b class="small">My notes</b>${notes.map(x => `<div class="small" style="margin-top:6px"><span class="muted">Ch. ${x.ch} · ${fmtDate(x.date, { month:"short", day:"numeric" })}</span><br>${esc(x.text)}</div>`).join("")}</div>` : ""}
+    <div style="margin-top:14px"><b class="small">Up next</b>
+      ${next.length ? next.map((b, i) => `<div class="row" style="margin-top:6px"><span class="grow small"><b>${esc(b.title)}</b>${b.author ? ` · ${esc(b.author)}` : ""}</span><button class="iconbtn" data-bstart="${i}">Start</button><button class="iconbtn" data-bdrop="${i}" aria-label="Remove">✕</button></div>`).join("") : `<div class="small muted">Nothing queued.</div>`}
+      <div class="row" style="margin-top:8px"><input type="text" id="bkNext" placeholder="Add a book to read next" style="flex:1;min-height:44px"><button class="iconbtn" id="bkNextAdd">Add</button></div>
+      ${bk.title ? `<div class="small" style="margin-top:8px"><a href="${web("books like " + bk.title)}" target="_blank" rel="noopener">🔎 Find books like ${esc(bk.title)}</a></div>` : ""}
+    </div>
+    ${done.length ? `<div class="small muted" style="margin-top:10px">Finished: ${done.map(d => esc(d.title)).join(" · ")}</div>` : ""}`;
+}
+$("bookMe").addEventListener("click", e => {
+  const bk = settings.book || (settings.book = { title:"", author:"", chapters:1, lastChapter:0 });
+  if (e.target.closest("#bkSave")) {
+    bk.title = $("bkTitle").value.trim(); bk.author = $("bkAuthor").value.trim();
+    bk.chapters = Math.max(1, parseInt($("bkCh").value, 10) || bk.chapters || 1);
+    bk.lastChapter = Math.max(0, Math.min(bk.chapters, parseInt($("bkAt").value, 10) || 0));
+    const note = $("bkNote").value.trim();
+    if (note && bk.title) (settings.bookNotes = settings.bookNotes || []).push({ id:uid(), date:today(), book:bk.title, ch:bk.lastChapter, text:note });
+    saveSettings(); toast("Book saved"); render();
+  } else if (e.target.closest("#bkFinish")) {
+    if (!bk.title) return;
+    (settings.booksDone = settings.booksDone || []).push({ title:bk.title, finished:today() });
+    const nx = (settings.nextBooks || []).shift();
+    settings.book = nx ? { title:nx.title, author:nx.author || "", chapters:nx.chapters || 20, lastChapter:nx.lastChapter || 0 } : { title:"", author:"", chapters:1, lastChapter:0 };
+    saveSettings(); toast("Nice work! 🎉 Set the chapter count for the next book."); render();
+  } else if (e.target.closest("[data-bstart]")) {
+    const nx = settings.nextBooks.splice(+e.target.closest("[data-bstart]").dataset.bstart, 1)[0];
+    if (bk.title) settings.nextBooks.unshift({ title:bk.title, author:bk.author, chapters:bk.chapters, lastChapter:bk.lastChapter });
+    settings.book = { title:nx.title, author:nx.author || "", chapters:nx.chapters || 20, lastChapter:nx.lastChapter || 0 };
+    saveSettings(); render();
+  } else if (e.target.closest("[data-bdrop]")) {
+    settings.nextBooks.splice(+e.target.closest("[data-bdrop]").dataset.bdrop, 1); saveSettings(); render();
+  } else if (e.target.closest("#bkNextAdd")) {
+    const t = $("bkNext").value.trim(); if (t) { settings.nextBooks.push({ title:t, author:"", chapters:20 }); saveSettings(); render(); }
+  }
+});
+
+/* =====================================================================
+   18. PHOTOS + VIDEOS (memories, Garmin screenshots) in IndexedDB
+   Stored on this phone only, per profile. Not in backups or Sheets.
+   ===================================================================== */
+let mediaDb = null;
+function mediaDB(){
+  if (mediaDb) return Promise.resolve(mediaDb);
+  return new Promise((ok, no) => {
+    const r = indexedDB.open("hp-media", 1);
+    r.onupgradeneeded = () => { const s = r.result.createObjectStore("media", { keyPath:"id" }); s.createIndex("profile", "profile"); };
+    r.onsuccess = () => { mediaDb = r.result; ok(mediaDb); };
+    r.onerror = () => no(r.error);
+  });
+}
+async function mPut(rec){ const db = await mediaDB(); return new Promise((ok, no) => { const tx = db.transaction("media", "readwrite"); tx.objectStore("media").put(rec); tx.oncomplete = () => ok(); tx.onerror = () => no(tx.error); tx.onabort = () => no(tx.error); }); }
+async function mDel(id){ const db = await mediaDB(); return new Promise((ok, no) => { const tx = db.transaction("media", "readwrite"); tx.objectStore("media").delete(id); tx.oncomplete = () => ok(); tx.onerror = () => no(tx.error); }); }
+async function mGet(id){ const db = await mediaDB(); return new Promise((ok, no) => { const r = db.transaction("media").objectStore("media").get(id); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); }
+async function mList(kind){
+  const db = await mediaDB();
+  return new Promise((ok, no) => {
+    const r = db.transaction("media").objectStore("media").index("profile").getAll(PROFILE.id);
+    r.onsuccess = () => ok((r.result || []).filter(x => x.kind === kind).sort((a, b) => b.created - a.created));
+    r.onerror = () => no(r.error);
+  });
+}
+let memURLs = [];
+async function renderMemories(){
+  let list;
+  try { list = await mList("memory"); }
+  catch (e) { $("memGrid").innerHTML = `<div class="empty">This browser can't store memories.</div>`; return; }
+  memURLs.forEach(u => URL.revokeObjectURL(u)); memURLs = [];
+  if (!list.length) { $("memGrid").innerHTML = `<div class="empty" style="margin-top:8px">No memories yet.</div>`; return; }
+  const byMonth = {};
+  list.forEach(m => { const k = m.date.slice(0, 7); (byMonth[k] = byMonth[k] || []).push(m); });
+  $("memGrid").innerHTML = Object.keys(byMonth).sort().reverse().map(mo => `<div class="tiny muted" style="margin-top:12px">${fmtDate(mo + "-01", { month:"long", year:"numeric" })}</div>
+    <div class="mem">${byMonth[mo].map(m => {
+      const u = URL.createObjectURL(m.blob); memURLs.push(u);
+      return `<button class="tile" data-mem="${m.id}">${String(m.type).startsWith("video")
+        ? `<video src="${u}#t=0.1" muted playsinline preload="metadata"></video><span class="vid">▶ video</span>`
+        : `<img src="${u}" alt="">`}</button>`;
+    }).join("")}</div>`).join("");
+}
+$("memFile").addEventListener("change", async e => {
+  const files = [...e.target.files]; e.target.value = "";
+  if (!files.length) return;
+  $("memMsg").textContent = "Saving…";
+  const cap = $("memCap").value.trim(); let saved = 0;
+  try {
+    for (const f of files) {
+      if (f.size > 300 * 1024 * 1024) { toast("That video is over 300 MB. Trim it first."); continue; }
+      await mPut({ id:uid(), profile:PROFILE.id, kind:"memory", date:today(), created:Date.now(), type:f.type || "image/jpeg", name:f.name, caption:cap, blob:f });
+      saved++;
+    }
+    $("memCap").value = "";
+    $("memMsg").textContent = saved ? `Saved ${saved} memor${saved === 1 ? "y" : "ies"}.` : "";
+  } catch (err) { $("memMsg").textContent = "Couldn't save. The phone may be low on space."; }
+  renderMemories();
+});
+let viewing = null, viewURL = null;
+async function openViewer(id){
+  const m = await mGet(id).catch(() => null); if (!m) { toast("That photo is gone."); return; }
+  viewing = m; if (viewURL) URL.revokeObjectURL(viewURL); viewURL = URL.createObjectURL(m.blob);
+  $("viewerMedia").innerHTML = String(m.type).startsWith("video") ? `<video src="${viewURL}" controls playsinline autoplay></video>` : `<img src="${viewURL}" alt="">`;
+  $("viewerCap").textContent = [fmtDate(m.date), m.caption].filter(Boolean).join(" · ");
+  $("viewer").hidden = false;
+}
+function closeViewer(){ $("viewer").hidden = true; $("viewerMedia").innerHTML = ""; if (viewURL) { URL.revokeObjectURL(viewURL); viewURL = null; } viewing = null; }
+$("memGrid").addEventListener("click", e => { const t = e.target.closest("[data-mem]"); if (t) openViewer(t.dataset.mem); });
+$("viewerClose").onclick = closeViewer;
+$("viewerDel").onclick = async () => {
+  if (!viewing || !confirm("Delete this for good?")) return;
+  const m = viewing; await mDel(m.id).catch(() => {});
+  const w = (settings.workouts || []).find(x => x.photoId === m.id); if (w) { delete w.photoId; saveSettings(); }
+  closeViewer(); render();
+};
+$("viewerSave").onclick = async () => {
+  if (!viewing) return;
+  const m = viewing, ext = (String(m.type).split("/")[1] || "jpg").split(";")[0];
+  const file = new File([m.blob], m.name || `memory-${m.date}.${ext}`, { type:m.type });
+  try { if (navigator.canShare && navigator.canShare({ files:[file] })) { await navigator.share({ files:[file] }); return; } }
+  catch (e) { if (e && e.name === "AbortError") return; }
+  const a = document.createElement("a"); a.href = viewURL; a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
+};
+
+/* =====================================================================
+   19. WORKOUT LOG (with optional Garmin screenshot)
+   ===================================================================== */
+const pace = m => { let mm = Math.floor(m), ss = Math.round((m - mm) * 60); if (ss === 60) { mm++; ss = 0; } return `${mm}:${String(ss).padStart(2, "0")}`; };
+function renderWorkouts(){
+  const list = (settings.workouts || []).slice().sort((a, b) => b.date.localeCompare(a.date) || b.created - a.created).slice(0, 12);
+  $("woList").innerHTML = list.length ? list.map(w => {
+    const bits = [w.dist && `${w.dist} mi`, w.min && `${w.min} min`, w.dist && w.min && (w.type === "Run" || w.type === "Walk") && `${pace(w.min / w.dist)} /mi`,
+      w.hr && `${w.hr} bpm`, w.cal && `${w.cal} cal`, w.steps && `${Number(w.steps).toLocaleString()} steps`].filter(Boolean).join(" · ");
+    return `<div class="food"><div class="top"><div class="nm">${esc(w.type)} <span class="muted small">· ${fmtDate(w.date, { weekday:"short", month:"short", day:"numeric" })}</span>
+        <div class="meta">${bits || "No numbers"}</div>${w.notes ? `<div class="meta">📝 ${esc(w.notes)}</div>` : ""}</div>
+      ${w.photoId ? `<button class="iconbtn" data-wophoto="${w.photoId}" aria-label="Garmin photo">📷</button>` : ""}<button class="iconbtn" data-wodel="${w.id}" aria-label="Delete">✕</button></div></div>`;
+  }).join("") : `<div class="empty" style="margin-top:8px">No workouts logged yet.</div>`;
+}
+$("woType").addEventListener("click", e => { const b = e.target.closest("button"); if (b) $("woType").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); });
+$("woSave").onclick = async () => {
+  const num = id => { const v = parseFloat($(id).value); return v > 0 ? v : ""; };
+  const dIn = $("woDate").value.trim(), date = /^\d{4}-\d{2}-\d{2}$/.test(dIn) ? dIn : selDate;
+  const on = $("woType").querySelector("button.on");
+  const w = { id:uid(), created:Date.now(), date, type: on ? on.dataset.v : "Other",
+    dist:num("woDist"), min:num("woMin"), hr:num("woHr"), cal:num("woCal"), steps:num("woSteps"), notes:$("woNotes").value.trim() };
+  const f = $("woPhoto").files[0];
+  if (f) {
+    try { const pid = uid(); await mPut({ id:pid, profile:PROFILE.id, kind:"workout", date, created:Date.now(), type:f.type || "image/jpeg", name:f.name, caption:`${w.type} workout`, blob:f }); w.photoId = pid; }
+    catch (e) { toast("Workout saved, but the photo couldn't be stored."); }
+  }
+  (settings.workouts = settings.workouts || []).push(w); saveSettings();
+  ["woDist", "woMin", "woHr", "woCal", "woSteps", "woDate", "woNotes"].forEach(id => { $(id).value = ""; });
+  $("woPhoto").value = ""; $("woAdd").open = false; toast("Workout saved"); render();
+};
+$("woList").addEventListener("click", e => {
+  const ph = e.target.closest("[data-wophoto]"), del = e.target.closest("[data-wodel]");
+  if (ph) openViewer(ph.dataset.wophoto);
+  else if (del && confirm("Delete this workout?")) {
+    const w = (settings.workouts || []).find(x => x.id === del.dataset.wodel);
+    if (w && w.photoId) mDel(w.photoId).catch(() => {});
+    settings.workouts = (settings.workouts || []).filter(x => x.id !== del.dataset.wodel); saveSettings(); render();
+  }
+});
+$("woAsk").onclick = () => askClaude(`I'm ${NAME}. I'm going to attach a screenshot from my Garmin watch. Read it and give me the activity type, distance (miles), time (minutes), average pace, average heart rate, calories and steps as a short list I can type into my app. Then one sentence on how the workout went.`);
+
+function renderMe(){ renderProgress(); renderGoals(); renderBookMe(); renderWorkouts(); renderMemories(); }
+
+/* =====================================================================
+   20. HABIT EDITOR (Settings → Edit my habits)
+   Works on a copy; nothing changes until Save. Habit ids never change,
+   so past check-offs and History stay connected after a rename.
+   ===================================================================== */
+const heDraft = { core: CORE.map(h => ({ ...h })), bonus: BONUS.map(h => ({ ...h })) };
+function heRead(){        // copy what's typed in the boxes into the draft
+  ["core", "bonus"].forEach(list => {
+    document.querySelectorAll(`#he${list === "core" ? "Core" : "Bonus"} .herow`).forEach((row, i) => {
+      const h = heDraft[list][i]; if (!h) return;
+      h.icon = row.querySelector(".ic").value.trim() || "⭐";
+      h.name = row.querySelector(".nm").value.trim() || h.name;
+    });
+  });
+}
+function heRender(){
+  const rows = (list) => heDraft[list].length ? heDraft[list].map((h, i) => `<div class="herow" data-l="${list}" data-i="${i}">
+      <input class="ic" value="${esc(h.icon || "⭐")}" aria-label="Emoji">
+      <input class="nm" value="${esc(h.name)}" aria-label="Habit name">
+      <div class="btns"><button data-a="up" aria-label="Move up">↑</button><button data-a="down" aria-label="Move down">↓</button>
+      <button data-a="swap" aria-label="${list === "core" ? "Move to extra" : "Move to core"}">${list === "core" ? "Make extra" : "Make core"}</button>
+      <button data-a="del" aria-label="Delete">✕ Delete</button></div></div>`).join("")
+    : `<div class="empty">None yet.</div>`;
+  $("heCore").innerHTML = rows("core");
+  $("heBonus").innerHTML = rows("bonus");
+}
+function heClick(e){
+  const b = e.target.closest("button[data-a]"); if (!b) return;
+  heRead();
+  const row = b.closest(".herow"), list = row.dataset.l, i = +row.dataset.i, arr = heDraft[list];
+  if (b.dataset.a === "up" && i > 0) [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]];
+  else if (b.dataset.a === "down" && i < arr.length - 1) [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]];
+  else if (b.dataset.a === "swap") heDraft[list === "core" ? "bonus" : "core"].push(arr.splice(i, 1)[0]);
+  else if (b.dataset.a === "del") { if (!confirm(`Remove "${arr[i].name}"? Past check-offs stay in History.`)) return; arr.splice(i, 1); }
+  heRender();
+}
+$("heCore").addEventListener("click", heClick);
+$("heBonus").addEventListener("click", heClick);
+function heAdd(list){
+  heRead();
+  const name = $("heNew").value.trim(); if (!name) { $("heNew").focus(); return; }
+  heDraft[list].push({ id:"h_" + uid(), name:name.slice(0, 60), icon:$("heIcon").value.trim() || "⭐", sub:"" });
+  $("heNew").value = ""; heRender();
+}
+$("heAddCore").onclick = () => heAdd("core");
+$("heAddBonus").onclick = () => heAdd("bonus");
+$("heSave").onclick = () => {
+  heRead();
+  if (!heDraft.core.length) { toast("Keep at least one core habit."); return; }
+  settings.habitEdit = { core: heDraft.core, bonus: heDraft.bonus }; saveSettings();
+  toast("Habits saved"); setTimeout(() => location.reload(), 400);
+};
+$("heReset").onclick = () => {
+  if (!confirm("Go back to the default habits? Your check-offs stay in History.")) return;
+  delete settings.habitEdit; saveSettings(); location.reload();
+};
+heRender();
+
+/* ---------- First-time setup screen ---------- */
+function openSetup(){
+  const me = settings.me || {};
+  $("suName").value = me.name || PROFILE.name;
+  $("suAge").value = me.age || ""; $("suFt").value = me.ft || ""; $("suIn").value = me.inch ?? "";
+  $("suW").value = me.weight || ""; $("suGW").value = me.goalWeight || ""; $("suProt").value = me.protein || "";
+  $("suWake").value = me.wake || "07:00"; $("suBed").value = me.bed || "22:30";
+  $("suCustom").value = (me.custom || []).join(", ");
+  $("suBook").value = me.bookTitle || ""; $("suBookCh").value = me.bookChapters || "";
+  $("suAvoid").value = me.avoid || ""; $("suNotes").value = me.notes || "";
+  const segVals = { sex: me.sex || "", goal: me.goal || "", activity: me.activity || "", bibleCard: me.bibleCard === false ? "no" : "yes" };
+  document.querySelectorAll("#setup .seg").forEach(seg => {
+    seg.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === segVals[seg.dataset.q]));
+  });
+  const chk = (list, picked) => HABIT_CHOICES.map(h =>
+    `<button type="button" class="check" role="checkbox" data-h="${h.id}" aria-checked="${picked.includes(h.id)}"><span class="box"></span>${h.icon} ${esc(h.name)}</button>`).join("");
+  $("suCore").innerHTML = chk(HABIT_CHOICES, me.core || ["protein_every_meal", "gym_or_walk", "lights_out"]);
+  $("suExtra").innerHTML = chk(HABIT_CHOICES, me.extra || ["water"]);
+  $("suTitle").textContent = settings.me ? "Change my answers" : `Hi ${PROFILE.name}! Let's make this app yours`;
+  $("suCancel").hidden = !settings.me;
+  $("suErr").textContent = "";
+  $("setup").hidden = false; $("setup").scrollTop = 0;
+}
+$("setup").addEventListener("click", e => {
+  const sb = e.target.closest(".seg button");
+  if (sb) { sb.parentElement.querySelectorAll("button").forEach(b => b.classList.toggle("on", b === sb)); return; }
+  const c = e.target.closest(".check");
+  if (c) {
+    const on = c.getAttribute("aria-checked") !== "true";
+    if (on && c.parentElement.id === "suCore" && c.parentElement.querySelectorAll('[aria-checked="true"]').length >= 5) {
+      $("suErr").textContent = "Up to 5 must-do habits. Put the rest in extra credit."; return;
+    }
+    $("suErr").textContent = "";
+    c.setAttribute("aria-checked", on);
+    // a habit can't be both must-do and extra
+    if (on) { const twin = $(c.parentElement.id === "suCore" ? "suExtra" : "suCore").querySelector(`[data-h="${c.dataset.h}"]`); if (twin) twin.setAttribute("aria-checked", "false"); }
+  }
+});
+$("suCancel").onclick = () => { $("setup").hidden = true; };
+$("suSave").onclick = () => {
+  const seg = q => { const b = document.querySelector(`#setup .seg[data-q="${q}"] button.on`); return b ? b.dataset.v : ""; };
+  const picked = id => [...$(id).querySelectorAll('[aria-checked="true"]')].map(b => b.dataset.h);
+  const num = id => { const v = parseFloat($(id).value); return isFinite(v) && v > 0 ? v : ""; };
+  const me = {
+    name: $("suName").value.trim().slice(0, 30) || PROFILE.name,
+    age: num("suAge"), ft: num("suFt"), inch: $("suIn").value === "" ? "" : Math.max(0, Math.min(11, parseInt($("suIn").value, 10) || 0)),
+    sex: seg("sex"), weight: num("suW"), goalWeight: num("suGW"), goal: seg("goal"), activity: seg("activity"),
+    protein: num("suProt"), wake: $("suWake").value || "07:00", bed: $("suBed").value || "22:30",
+    core: picked("suCore"), extra: picked("suExtra"),
+    custom: $("suCustom").value.split(",").map(s => s.trim()).filter(Boolean).slice(0, 6),
+    bibleCard: seg("bibleCard") !== "no",
+    bookTitle: $("suBook").value.trim(), bookChapters: num("suBookCh"),
+    avoid: $("suAvoid").value.trim(), notes: $("suNotes").value.trim(),
+  };
+  if (!me.core.length) { $("suErr").textContent = "Pick at least one must-do habit."; return; }
+  if (!me.goal) { $("suErr").textContent = "Pick your main goal."; return; }
+  // book of the month follows their answer (keeps progress if the title didn't change)
+  if (me.bookTitle) {
+    const same = settings.book && settings.book.title === me.bookTitle && (settings.me || {}).bookTitle === me.bookTitle;
+    settings.book = { title: me.bookTitle, author: "", chapters: me.bookChapters || 20, lastChapter: same ? settings.book.lastChapter : 0 };
+  } else settings.book = { title: "", author: "", chapters: 1, lastChapter: 0 };
+  settings.me = me; delete settings.habitEdit;   // new answers rebuild the habit list
+  saveSettings();
+  location.reload();     // start fresh with the new answers (they stay signed in)
+};
+if (ME) {
+  const nums = meNumbers(ME);
+  $("myPlanCard").hidden = false;
+  $("myPlanSum").innerHTML = [
+    ME.weight ? `Weight ${esc(ME.weight)} lb${ME.goalWeight ? ` → goal ${esc(ME.goalWeight)} lb` : ""}` : "",
+    `Protein goal: <b>${PROTEIN_GOAL} g a day</b>`,
+    nums.calories ? `About <b>${nums.calories.toLocaleString()} calories</b> a day (an estimate; adjust if your weight isn't moving the way you want after 3–4 weeks)` : "Add your age, height and weight for a calorie estimate",
+    `Up at ${t12(ME.wake)}, in bed by ${t12(ME.bed)}`,
+    `${CORE.length} must-do habit${CORE.length === 1 ? "" : "s"}, ${BONUS.length} extra`,
+  ].filter(Boolean).join("<br>");
+}
+if (PROFILE.id !== "henry") $("redoSetup").onclick = openSetup;
+else {
+  // Henry: his plan comes from the build file; he can change his protein goal and add habits
+  const hp = settings.henryPlan || {};
+  $("myPlanCard").hidden = false;
+  $("myPlanSum").innerHTML = `Your plan comes from your build file. You can change these any time:
+    <label class="f" for="hpProt">Daily protein goal (g)</label>
+    <input type="number" id="hpProt" inputmode="numeric" value="${PROTEIN_GOAL}">
+    <div class="tiny muted" style="margin-top:6px">To change your habits, use "Edit my habits" below.</div>`;
+  $("redoSetup").textContent = "Save my changes";
+  $("redoSetup").onclick = () => {
+    const p = parseInt($("hpProt").value, 10);
+    settings.henryPlan = { protein: p > 0 ? p : 155, custom: hp.custom || [] };
+    saveSettings(); location.reload();
+  };
+}
+
+$("profWho").textContent = "Signed in as " + NAME + ".";
+$("profLock").onclick = () => window.lockApp();
+$("profPin").onclick = () => window.changePin();
+
 pruneOld(); saveSettings();
 render();
 flushQueue();
 checkNotify();
+if (PROFILE.id !== "henry" && !settings.me) openSetup();   // first visit: ask the setup questions
+};
+</script>
+
+<script>
+/* =====================================================================
+   PROFILES + PIN LOCK
+   Two profiles on one phone, each with its own data. The PIN is stored only
+   as a salted SHA-256 hash. This keeps people out of each other's profile on
+   a shared phone; it is not bank-grade security.
+   ===================================================================== */
+(() => {
+"use strict";
+/* id = where the data is stored (never change it); name = what's shown.
+   startPin = the PIN a profile uses until its owner changes it in Settings. */
+const PROFILES = [
+  { id:"henry",  name:"Henry" },
+  { id:"willie", name:"W" },
+  { id:"lupe",   name:"Lupe", startPin:"1111" },
+];
+const PIN_KEY = "hp.pins.v1", FAIL_KEY = "hp.pinFails.v1", SESSION_KEY = "hp.session.v1";
+const STAY_MS = 183 * 24 * 60 * 60 * 1000;   // stay signed in for about 6 months
+const $ = id => document.getElementById(id);
+const load = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch(e){ return {}; } };
+const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+async function hashPin(salt, pin){
+  const data = new TextEncoder().encode(salt + ":" + pin);
+  if (window.crypto && crypto.subtle) return hex(await crypto.subtle.digest("SHA-256", data));
+  let h = 5381; for (const c of data) h = ((h * 33) ^ c) >>> 0; return "djb" + h.toString(16);
+}
+async function setPin(id, pin){
+  const pins = load(PIN_KEY), salt = hex(crypto.getRandomValues(new Uint8Array(12)));
+  pins[id] = { salt, hash: await hashPin(salt, pin) }; save(PIN_KEY, pins);
+}
+async function checkPin(id, pin){
+  const p = load(PIN_KEY)[id];
+  if (!p) { const pr = PROFILES.find(x => x.id === id); return !!(pr && pr.startPin) && pin === pr.startPin; }
+  return p.hash === await hashPin(p.salt, pin);
+}
+
+let who = null, mode = "pick", entry = "", firstPin = "", resetFor = null, started = false;
+const byId = id => PROFILES.find(p => p.id === id);
+const other = id => PROFILES.find(p => p.id !== id);
+
+function msg(text, err){ $("lkMsg").textContent = text; $("lkMsg").className = "msg" + (err ? " err" : ""); }
+function dots(){ [...$("lkDots").children].forEach((d, i) => d.classList.toggle("on", i < entry.length)); }
+
+function showPick(){
+  mode = "pick"; who = null; entry = ""; resetFor = null;
+  $("lkTitle").textContent = "Who's using the app?"; msg("Pick your profile.");
+  $("lkWho").hidden = false; $("lkPinBox").hidden = true;
+}
+function showPin(m, title, text){
+  mode = m; entry = ""; dots();
+  $("lkTitle").textContent = title; msg(text);
+  $("lkWho").hidden = true; $("lkPinBox").hidden = false;
+  $("lkForgot").hidden = (m !== "enter");
+}
+function pickProfile(id){
+  who = id; const p = byId(id);
+  if (load(PIN_KEY)[id] || p.startPin) showPin("enter", "Hi " + p.name, "Enter your 4-digit PIN.");
+  else showPin("create1", "Welcome, " + p.name, "Create a 4-digit PIN for your profile.");
+}
+
+function lockedOutFor(id){
+  const f = load(FAIL_KEY)[id]; return f && f.until > Date.now() ? Math.ceil((f.until - Date.now()) / 1000) : 0;
+}
+function fail(id){
+  const all = load(FAIL_KEY), f = all[id] || { n:0, until:0 };
+  f.n++; if (f.n % 5 === 0) f.until = Date.now() + 30000 * (f.n / 5);
+  all[id] = f; save(FAIL_KEY, all);
+}
+function clearFails(id){ const all = load(FAIL_KEY); delete all[id]; save(FAIL_KEY, all); }
+
+async function complete(){
+  const pin = entry; entry = ""; dots();
+  if (mode === "enter") {
+    const wait = lockedOutFor(who);
+    if (wait) return msg("Too many tries. Wait " + wait + " seconds.", true);
+    if (await checkPin(who, pin)) {
+      clearFails(who);
+      if (!load(PIN_KEY)[who]) await setPin(who, pin);   // save a starting PIN as a hash
+      return unlock(who);
+    }
+    fail(who); const w2 = lockedOutFor(who);
+    return msg(w2 ? "Too many tries. Wait " + w2 + " seconds." : "Wrong PIN. Try again.", true);
+  }
+  if (mode === "create1" || mode === "change1") {
+    firstPin = pin; return showPin(mode === "create1" ? "create2" : "change2", $("lkTitle").textContent, "Type the same PIN again to confirm.");
+  }
+  if (mode === "create2" || mode === "change2") {
+    if (pin !== firstPin) return showPin(mode === "create2" ? "create1" : "change1", $("lkTitle").textContent, "The PINs didn't match. Start again.");
+    await setPin(who, pin); clearFails(who);
+    if (mode === "change2") { closeLockOverlay(); return; }
+    return unlock(who);
+  }
+  if (mode === "reset") {          // anyone else's PIN approves resetting this one
+    const key = "reset:" + who, wait = lockedOutFor(key);
+    if (wait) return msg("Too many tries. Wait " + wait + " seconds.", true);
+    for (const o of PROFILES) {
+      if (o.id !== who && load(PIN_KEY)[o.id] && await checkPin(o.id, pin)) {
+        clearFails(key); clearFails(who);
+        return showPin("create1", "New PIN for " + byId(who).name, "Create a new 4-digit PIN. Your data is kept.");
+      }
+    }
+    fail(key); return msg("That PIN didn't match anyone else's profile.", true);
+  }
+}
+function press(k){
+  if (k === "del") { entry = entry.slice(0, -1); return dots(); }
+  if (entry.length >= 4) return;
+  entry += k; dots();
+  if (entry.length === 4) setTimeout(complete, 120);
+}
+
+/* Build the profile buttons and the number pad */
+PROFILES.forEach(p => {
+  const b = document.createElement("button");
+  b.innerHTML = '<span class="av"></span><span></span>';
+  b.children[0].textContent = p.name[0]; b.children[1].textContent = p.name;
+  b.onclick = () => pickProfile(p.id); $("lkWho").appendChild(b);
+});
+["1","2","3","4","5","6","7","8","9","","0","del"].forEach(k => {
+  const b = document.createElement("button");
+  if (!k) { b.className = "ghost"; b.disabled = true; }
+  else if (k === "del") { b.className = "ghost"; b.textContent = "⌫"; b.setAttribute("aria-label", "Delete"); }
+  else b.textContent = k;
+  if (k) b.onclick = () => press(k);
+  $("lkPad").appendChild(b);
+});
+document.addEventListener("keydown", e => {
+  if (!document.body.classList.contains("locked") || mode === "pick") return;
+  if (/^[0-9]$/.test(e.key)) press(e.key); else if (e.key === "Backspace") press("del");
+});
+$("lkBack").onclick = () => { if (started) closeLockOverlay(); else showPick(); };
+$("lkForgot").onclick = () => {
+  const pins = load(PIN_KEY), helpers = PROFILES.filter(o => o.id !== who && pins[o.id]);
+  if (!helpers.length) return msg("Ask someone else to set up their profile first. Then their PIN can reset yours.", true);
+  resetFor = "any";
+  showPin("reset", "Reset " + byId(who).name + "'s PIN", helpers.map(o => o.name).join(" or ") + ": enter your PIN to approve the reset.");
+  $("lkForgot").hidden = true;
+};
+
+function unlock(id, fromSession){
+  if (!fromSession) save(SESSION_KEY, { id, until: Date.now() + STAY_MS });
+  document.body.classList.remove("locked");
+  if (!started) { started = true; window.startApp(byId(id)); }
+  window.scrollTo(0, 0);
+}
+function closeLockOverlay(){ document.body.classList.remove("locked"); msg(""); $("lkBack").textContent = "← Switch profile"; }
+
+/* Sign out / switch: forget the 6-month sign-in, then reload so the other
+   profile's data never sits in memory */
+window.lockApp = () => { localStorage.removeItem(SESSION_KEY); location.reload(); };
+window.changePin = () => {
+  document.body.classList.add("locked");
+  showPin("change1", "Change PIN", "Type a new 4-digit PIN.");
+  $("lkBack").textContent = "Cancel";
+};
+
+/* Still signed in (within 6 months)? Open straight into that profile. */
+const sess = load(SESSION_KEY);
+if (sess.id && byId(sess.id) && sess.until > Date.now() && load(PIN_KEY)[sess.id]) unlock(sess.id, true);
+else { localStorage.removeItem(SESSION_KEY); showPick(); }
 })();
 </script>
 </body>
