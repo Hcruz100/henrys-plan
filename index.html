@@ -1,0 +1,1785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E1116">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Henry's Plan">
+<title>Henry's Plan</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<style>
+  :root{
+    --bg:#0E1116; --card:#171B24; --card2:#212736; --line:#323A4D;
+    --text:#F5F7FA; --muted:#B8C0CF; --dim:#8E97AA;
+    --green:#4ADE80; --green2:#22C55E; --blue:#7DB8FF; --amber:#FBBF24; --red:#FF7B7B;
+    --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
+    --tab-h:66px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--text);
+    font:17px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;
+    -webkit-text-size-adjust:100%;overscroll-behavior-y:none}
+  button,input,textarea,select{font:inherit;color:inherit}
+  button{cursor:pointer;border:0;background:none;touch-action:manipulation}
+  a{color:var(--blue)}
+  main,.sheet{overflow-wrap:anywhere}
+  code{word-break:break-all;font-size:.9em;color:#d7defa}
+  header{position:sticky;top:0;z-index:5;background:rgba(14,17,22,.94);
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    padding:calc(var(--safe-t) + 10px) 16px 10px;border-bottom:1px solid var(--line)}
+  header h1{font-size:21px;margin:0;font-weight:800;letter-spacing:-.01em}
+  header .sub{color:var(--muted);font-size:14px}
+  main{padding:14px 14px calc(var(--tab-h) + var(--safe-b) + 28px);max-width:680px;margin:0 auto}
+  section.tab{display:none} section.tab.active{display:block}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:14px}
+  .card h2{font-size:14px;margin:0 0 10px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+  .muted{color:var(--muted)} .dim{color:var(--dim)} .red{color:var(--red)} .green{color:var(--green)} .amber{color:var(--amber)}
+  .small{font-size:14px} .tiny{font-size:13px}
+  .row{display:flex;align-items:center;gap:10px}
+  .grow{flex:1;min-width:0}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .gap{height:10px}
+
+  /* Summary / date nav */
+  .datenav{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+  .datenav button{width:48px;height:48px;border-radius:14px;background:var(--card2);font-size:22px;flex:none}
+  .datenav button:disabled{opacity:.3}
+  .datenav .lbl{flex:1;text-align:center;font-weight:700}
+  .datenav .lbl small{display:block;color:var(--muted);font-weight:500;font-size:13px}
+  .stats{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
+  .stat{background:var(--card2);border-radius:14px;padding:10px 12px}
+  .stat b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+  .stat span{font-size:13px;color:var(--muted)}
+  .bar{height:14px;border-radius:999px;background:#0b0e13;overflow:hidden;margin-top:6px}
+  .bar>div{height:100%;background:linear-gradient(90deg,var(--green2),var(--green));border-radius:999px;transition:width .3s}
+  .bar.big{height:20px}
+
+  /* Habit rows */
+  .hab{display:flex;align-items:center;gap:12px;width:100%;min-height:66px;padding:10px 12px;
+    background:var(--card2);border:1px solid var(--line);border-radius:16px;margin-bottom:8px;text-align:left;user-select:none}
+  .hab .ic{font-size:24px;width:32px;text-align:center;flex:none}
+  .hab .nm{flex:1;font-weight:700;min-width:0}
+  .hab .nm small{display:block;color:var(--muted);font-weight:500;font-size:14px}
+  .hab .chk{width:38px;height:38px;border-radius:50%;border:2.5px solid #4a5368;flex:none;
+    display:grid;place-items:center;font-size:20px;font-weight:900;color:#06210f}
+  .hab.done{border-color:rgba(74,222,128,.55);background:rgba(74,222,128,.10)}
+  .hab.done .chk{background:var(--green);border-color:var(--green)}
+  .hab.done .chk::after{content:"✓"}
+  .tchip{font-size:14px;padding:6px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line);
+    color:var(--green);white-space:nowrap;min-height:36px;flex:none}
+  .vid{font-size:14px;padding:8px 10px;border-radius:10px;background:var(--card);border:1px solid var(--line);
+    text-decoration:none;color:var(--blue);min-height:40px;display:inline-flex;align-items:center;flex:none}
+
+  /* Event buttons */
+  .evgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .ev{min-height:68px;border-radius:16px;background:var(--card2);border:1px solid var(--line);
+    display:flex;align-items:center;gap:10px;padding:10px 12px;text-align:left;font-weight:700}
+  .ev .ic{font-size:24px}
+  .ev small{display:block;font-weight:500;font-size:13px;color:var(--muted)}
+  .ev.done{border-color:rgba(74,222,128,.55);background:rgba(74,222,128,.10)}
+  .ev.done small{color:var(--green)}
+
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;padding:0 14px;
+    border-radius:16px;background:var(--green);color:#06210f;font-weight:800;font-size:17px;text-decoration:none}
+  .btn.sec{background:var(--card2);color:var(--text);border:1px solid var(--line)}
+  .btn.danger{background:transparent;color:var(--red);border:1px solid rgba(255,123,123,.5)}
+  .btn.sm{min-height:46px;font-size:15px;border-radius:12px}
+  .btn:active,.hab:active,.ev:active,.datenav button:active,.seg button:active{transform:scale(.98);opacity:.9}
+
+  /* Switch */
+  .switch{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;text-align:left}
+  .switch .knob{width:56px;height:34px;border-radius:999px;background:#3a4256;position:relative;flex:none;transition:background .2s}
+  .switch .knob::after{content:"";position:absolute;top:3px;left:3px;width:28px;height:28px;border-radius:50%;background:#fff;transition:left .2s}
+  .switch[aria-checked=true] .knob{background:var(--amber)}
+  .switch[aria-checked=true] .knob::after{left:25px}
+
+  /* Workout */
+  .wtitle{font-size:20px;font-weight:800;margin-bottom:6px}
+  .ex{list-style:none;margin:8px 0 0;padding:0}
+  .ex li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+  .ex li:last-child{border-bottom:0}
+  .ex li{align-items:center}
+  .ex li b{font-weight:600;flex:1} .ex li span{color:var(--blue);white-space:nowrap;font-variant-numeric:tabular-nums}
+  a.yt{flex:none;min-width:48px;min-height:40px;border-radius:10px;background:var(--card2);border:1px solid var(--line);
+    display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-size:13px;font-weight:700;color:#ff8a8a;padding:0 8px}
+  .sugg{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .sugg:last-child{border-bottom:0}
+  .sugg .nm{flex:1;font-weight:700} .sugg .nm small{display:block;font-weight:500;color:var(--muted);font-size:13px}
+  .links{list-style:none;margin:0;padding:0}
+  .links li a{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 0;text-decoration:none;border-bottom:1px solid var(--line);color:var(--text)}
+  .links li:last-child a{border-bottom:0}
+  .links li a i{font-style:normal;width:26px;text-align:center}
+  .links li a small{color:var(--muted)}
+  .btn.ai{background:linear-gradient(160deg,#2a2140,#1d1a2e);border-color:#4b3b73;color:#e6dcff}
+  details{background:var(--card2);border-radius:14px;padding:0 12px;margin-top:10px}
+  details summary{min-height:50px;display:flex;align-items:center;font-weight:700;cursor:pointer;list-style:none}
+  details summary::-webkit-details-marker{display:none}
+  details summary::after{content:"＋";margin-left:auto;color:var(--muted)}
+  details[open] summary::after{content:"－"}
+  details>div,details>ol,details>ul{padding-bottom:12px;margin-top:0}
+  ol.steps,ul.plain{margin:0;padding-left:22px} ol.steps li,ul.plain li{margin:4px 0}
+  .pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+  .pick button{min-height:54px;border-radius:14px;background:var(--card2);border:2px solid var(--line);font-weight:700}
+  .pick button.on{border-color:var(--green);background:rgba(74,222,128,.12);color:var(--green)}
+
+  /* Timeline */
+  .tl{list-style:none;margin:0;padding:0}
+  .tl li{display:flex;gap:10px;padding:10px 8px;border-radius:12px;align-items:flex-start}
+  .tl li+li{border-top:1px solid var(--line)}
+  .tl .tm{color:var(--blue);min-width:112px;font-size:14px;font-variant-numeric:tabular-nums;padding-top:2px}
+  .tl .tt{flex:1}
+  .tl li.past{opacity:.5}
+  .tl li.now{background:rgba(125,184,255,.12);border-top-color:transparent}
+  .tl li.next{background:rgba(74,222,128,.12);border-top-color:transparent}
+  .badge{font-size:11px;font-weight:800;padding:3px 7px;border-radius:999px;background:var(--blue);color:#081425;flex:none;margin-top:2px}
+  .tl li.next .badge{background:var(--green);color:#06210f}
+
+  /* Banner */
+  .banner{background:linear-gradient(160deg,#1d2a40,#172033);border:1px solid #3b5277;border-radius:18px;padding:14px;margin-bottom:14px}
+  .banner h3{margin:0 0 6px;font-size:18px}
+  .banner p{margin:6px 0}
+  .banner .acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+
+  /* Food */
+  .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .seg button{min-height:50px;border-radius:12px;background:var(--card2);border:2px solid var(--line);font-weight:700;font-size:15px}
+  .seg button.on{border-color:var(--green);color:var(--green);background:rgba(74,222,128,.12)}
+  label.f{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+  input[type=text],input[type=number],input[type=time],input[type=url],textarea{
+    width:100%;min-height:52px;padding:12px;border-radius:12px;border:1px solid var(--line);
+    background:#0b0e13;font-size:17px;-webkit-appearance:none;appearance:none}
+  textarea{min-height:70px;resize:vertical}
+  input:focus,textarea:focus{outline:2px solid var(--blue);outline-offset:0}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .grid3 label.f{margin-top:6px}
+  .check{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 12px;border-radius:14px;background:var(--card2);
+    border:1px solid var(--line);margin-top:8px;width:100%;text-align:left;font-weight:600}
+  .check .box{width:30px;height:30px;border-radius:8px;border:2.5px solid #4a5368;flex:none;display:grid;place-items:center;color:#2a0b0b;font-weight:900}
+  .check[aria-checked=true]{border-color:rgba(255,123,123,.6);background:rgba(255,123,123,.10)}
+  .check[aria-checked=true] .box{background:var(--red);border-color:var(--red)}
+  .check[aria-checked=true] .box::after{content:"✓"}
+  .flags{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+  .fl{border-radius:10px;padding:7px 10px;font-size:14px;font-weight:600}
+  .fl.red{background:rgba(255,123,123,.14);color:var(--red);border:1px solid rgba(255,123,123,.4)}
+  .fl.amber{background:rgba(251,191,36,.12);color:var(--amber);border:1px solid rgba(251,191,36,.35)}
+  .tot{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+  .tot .stat b{font-size:19px}
+  .food{padding:12px 0;border-bottom:1px solid var(--line)} .food:last-child{border-bottom:0}
+  .food .top{display:flex;gap:8px;align-items:flex-start}
+  .food .nm{flex:1;font-weight:700}
+  .food .meta{font-size:14px;color:var(--muted);margin-top:3px;line-height:1.6}
+  .iconbtn{min-width:48px;height:44px;border-radius:12px;background:var(--card2);border:1px solid var(--line);font-size:14px;padding:0 10px;flex:none}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:12px}
+  .chip{min-height:44px;padding:8px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:15px;text-align:left}
+  .chip span{color:var(--green);font-weight:700}
+
+  /* Schedule */
+  .daypick{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:10px}
+  .daypick button{min-height:50px;border-radius:12px;background:var(--card2);border:2px solid var(--line);font-weight:800}
+  .daypick button.on{border-color:var(--green);color:var(--green)}
+  .daypick button.today{box-shadow:inset 0 -3px 0 var(--blue)}
+  .wk{display:flex;gap:12px;width:100%;text-align:left;padding:12px 4px;border-bottom:1px solid var(--line);min-height:56px}
+  .wk:last-child{border-bottom:0}
+  .wk b{width:44px;flex:none}
+  .wk .tags{display:flex;flex-wrap:wrap;gap:6px}
+  .tag{font-size:13px;padding:3px 8px;border-radius:999px;background:var(--card2);color:var(--muted)}
+  .wk.today b{color:var(--green)}
+  .note{background:rgba(251,191,36,.10);border:1px solid rgba(251,191,36,.35);color:#ffe3a1;border-radius:14px;padding:10px 12px;font-size:15px}
+
+  /* History */
+  .weeklist{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px}
+  .weeklist div{text-align:center;border-radius:12px;padding:8px 0;background:var(--card2);font-size:13px}
+  .weeklist div b{display:block;font-size:20px;margin-top:2px}
+  .weeklist .win{background:rgba(74,222,128,.16);color:var(--green)}
+  .weeklist .miss{color:var(--red)}
+  .weeklist .fut{opacity:.4}
+  .logday{padding:12px 0;border-bottom:1px solid var(--line)} .logday:last-child{border-bottom:0}
+  .logday h4{margin:0 0 4px;font-size:16px;display:flex;justify-content:space-between}
+  .logday ul{margin:4px 0 0;padding-left:18px;font-size:14px;color:var(--muted)}
+
+  /* Tab bar */
+  nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(5,1fr);
+    background:rgba(18,21,28,.97);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    border-top:1px solid var(--line);padding-bottom:var(--safe-b)}
+  nav.tabs button{height:var(--tab-h);display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:2px;color:var(--dim);font-size:12px;font-weight:700}
+  nav.tabs button .e{font-size:22px;filter:grayscale(1);opacity:.75}
+  nav.tabs button.active{color:var(--green)}
+  nav.tabs button.active .e{filter:none;opacity:1}
+
+  /* Modal + toast */
+  .modal{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.65);display:none;align-items:flex-end;justify-content:center}
+  .modal.open{display:flex}
+  .sheet{width:100%;max-width:680px;background:var(--card);border-radius:22px 22px 0 0;
+    padding:18px 16px calc(18px + var(--safe-b));border-top:1px solid var(--line)}
+  .sheet h3{margin:0 0 6px;font-size:20px}
+  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--tab-h) + var(--safe-b) + 14px);
+    background:#2a3142;border:1px solid var(--line);padding:10px 16px;border-radius:999px;z-index:30;
+    font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}
+  .toast.show{opacity:1}
+  .empty{color:var(--muted);padding:8px 0}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Henry's Plan</h1>
+  <div class="sub" id="hdrSub"></div>
+</header>
+
+<main>
+  <!-- ============================ TODAY ============================ -->
+  <section class="tab active" id="tab-today">
+    <div id="banner"></div>
+
+    <div class="card">
+      <div class="datenav">
+        <button id="prevDay" aria-label="Previous day">‹</button>
+        <div class="lbl" id="dateLbl"></div>
+        <button id="nextDay" aria-label="Next day">›</button>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="coreCount">0 of 5</b><span>Core 5</span></div>
+        <div class="stat"><b id="protSum">0 g of 155 g</b><span id="protLeftT">Protein</span>
+          <div class="bar"><div id="protBarT" style="width:0%"></div></div></div>
+      </div>
+      <button class="btn sec sm ai" id="askDay" style="margin-top:10px">💬 Ask Claude: what should I focus on now?</button>
+    </div>
+
+    <div class="card">
+      <h2>Core 5</h2>
+      <div id="coreList"></div>
+    </div>
+
+    <div class="card">
+      <h2>Bonus (extra credit)</h2>
+      <div id="bonusList"></div>
+    </div>
+
+    <div class="card">
+      <h2>Log event</h2>
+      <div class="evgrid" id="eventGrid"></div>
+      <div class="tiny dim" style="margin-top:8px">Tap to stamp the time. Tap again to change it. Meals open the Food form.</div>
+    </div>
+
+    <div class="card" id="bookCard"></div>
+
+    <div class="card">
+      <button class="switch" id="planBSwitch" role="switch" aria-checked="false">
+        <span class="knob"></span>
+        <span class="grow"><b>Busy morning (Plan B)</b><small class="muted" style="display:block;font-size:14px">Grab-and-go breakfast, Bible later, gym 5:00–6:30 pm on weekdays</small></span>
+      </button>
+    </div>
+
+    <div class="card" id="workoutCard"></div>
+
+    <div class="card">
+      <h2>Today's blocks</h2>
+      <div id="planBNote"></div>
+      <ul class="tl" id="timeline"></ul>
+    </div>
+
+    <div id="januaryCard"></div>
+  </section>
+
+  <!-- ============================ FOOD ============================ -->
+  <section class="tab" id="tab-food">
+    <div class="card">
+      <h2>Protein · <span id="foodDay" style="text-transform:none"></span></h2>
+      <div class="row"><b id="protNum" style="font-size:28px" class="grow">0 g</b><span class="muted" id="protLeft"></span></div>
+      <div class="bar big"><div id="protBar" style="width:0%"></div></div>
+      <div class="tot" id="totals"></div>
+      <div class="tiny dim" style="margin-top:10px">Daily guide: 2,400–2,600 calories · sodium cap about 2,300 mg · water 80–100 oz · caffeine cutoff about 2:00 pm · creatine 5 g</div>
+    </div>
+
+    <div class="card" id="ideasCard">
+      <h2>Ideas for right now</h2>
+      <div id="ideas"></div>
+      <button class="btn sec sm ai" id="askFood" style="margin-top:10px">💬 Ask Claude for options and an honest opinion</button>
+      <details><summary>Read and watch</summary><ul class="links" id="readLinks"></ul></details>
+    </div>
+
+    <div class="card">
+      <h2 id="formTitle">Log food</h2>
+      <form id="foodForm" autocomplete="off">
+        <div class="seg" id="mealSeg"></div>
+        <label class="f" for="fFood">Food</label>
+        <input type="text" id="fFood" placeholder="e.g. Greek yogurt bowl" required enterkeyhint="next">
+        <label class="f" for="fServing">Serving</label>
+        <input type="text" id="fServing" placeholder="e.g. 1 bowl" enterkeyhint="next">
+        <div class="grid3">
+          <div><label class="f" for="fCal">Calories</label><input type="number" inputmode="decimal" step="any" min="0" id="fCal"></div>
+          <div><label class="f" for="fP">Protein g</label><input type="number" inputmode="decimal" step="any" min="0" id="fP"></div>
+          <div><label class="f" for="fC">Carbs g</label><input type="number" inputmode="decimal" step="any" min="0" id="fC"></div>
+          <div><label class="f" for="fF">Fat g</label><input type="number" inputmode="decimal" step="any" min="0" id="fF"></div>
+          <div><label class="f" for="fS">Sugar g</label><input type="number" inputmode="decimal" step="any" min="0" id="fS"></div>
+          <div><label class="f" for="fNa">Sodium mg</label><input type="number" inputmode="decimal" step="any" min="0" id="fNa"></div>
+          <div><label class="f" for="fFi">Fiber g</label><input type="number" inputmode="decimal" step="any" min="0" id="fFi"></div>
+        </div>
+        <button type="button" class="check" id="tSugarAlc" role="checkbox" aria-checked="false"><span class="box"></span>Has sugar alcohols (names ending in -itol)</button>
+        <button type="button" class="check" id="tSeedOil" role="checkbox" aria-checked="false"><span class="box"></span>Seed-oil fried</button>
+        <label class="f" for="fNotes">Notes</label>
+        <textarea id="fNotes" placeholder="Anything to remember"></textarea>
+        <div class="flags" id="liveFlags"></div>
+        <div class="gap"></div>
+        <button class="btn" type="submit" id="foodSave">Save food</button>
+        <button class="btn sec" type="button" id="foodCancel" style="margin-top:8px;display:none">Cancel edit</button>
+      </form>
+      <details id="quickAdd">
+        <summary>Quick add from your meal list</summary>
+        <div id="quickChips"></div>
+      </details>
+    </div>
+
+    <div class="card">
+      <h2>Eaten</h2>
+      <div id="foodList"></div>
+    </div>
+  </section>
+
+  <!-- ============================ SCHEDULE ============================ -->
+  <section class="tab" id="tab-schedule">
+    <div class="card">
+      <div class="note" id="seasonNote"></div>
+    </div>
+    <div class="card">
+      <div class="row" style="margin-bottom:10px"><h2 class="grow" style="margin:0">Day view</h2>
+        <button class="btn sec sm" style="width:auto" id="jumpToday">Today</button></div>
+      <div class="daypick" id="dayPick"></div>
+      <div class="wtitle" id="dayTitle"></div>
+      <div class="muted small" id="dayWorkout" style="margin-bottom:8px"></div>
+      <ul class="tl" id="dayBlocks"></ul>
+    </div>
+    <div class="card">
+      <h2>Week</h2>
+      <div id="weekView"></div>
+    </div>
+    <div class="card">
+      <h2>Rules that keep the day on track</h2>
+      <details><summary>Focus blocks</summary><ul class="plain" id="rulesFocus"></ul></details>
+      <details><summary>Screen time</summary><ul class="plain" id="rulesScreen"></ul></details>
+      <details><summary>Plan B for busy mornings</summary><ol class="steps" id="rulesPlanB"></ol></details>
+      <details><summary>Foods to skip and label checks</summary><div id="rulesFood"></div></details>
+    </div>
+  </section>
+
+  <!-- ============================ HISTORY ============================ -->
+  <section class="tab" id="tab-history">
+    <div class="card">
+      <h2>Core 5 streaks</h2>
+      <div class="row2" id="streaks"></div>
+    </div>
+    <div class="card">
+      <div class="row" style="margin-bottom:6px">
+        <button class="iconbtn" id="wkPrev" aria-label="Previous week">‹</button>
+        <h2 class="grow" style="margin:0;text-align:center" id="wkTitle">This week</h2>
+        <button class="iconbtn" id="wkNext" aria-label="Next week">›</button>
+      </div>
+      <div id="wkSummary"></div>
+      <div class="weeklist" id="weekList"></div>
+      <div class="tiny dim" style="margin-top:8px">Weeks run Monday–Sunday. A win = all 5 done that day. Target 80%: 6 of 7 days is a great week.</div>
+    </div>
+    <div class="card">
+      <h2>Average wake time</h2>
+      <div class="row2" id="wakeStats"></div>
+    </div>
+    <div class="card">
+      <h2>Log</h2>
+      <div id="logList"></div>
+      <button class="btn sec sm" id="logMore" style="margin-top:8px">Show more days</button>
+    </div>
+  </section>
+
+  <!-- ============================ SETTINGS ============================ -->
+  <section class="tab" id="tab-settings">
+    <div class="card">
+      <h2>Google Sheets sync (optional)</h2>
+      <label class="f" for="sheetsUrl">Apps Script web app URL</label>
+      <input type="url" id="sheetsUrl" placeholder="https://script.google.com/macros/s/…/exec" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <div class="gap"></div>
+      <div class="row2">
+        <button class="btn sm" id="saveUrl">Save</button>
+        <button class="btn sec sm" id="testUrl">Test</button>
+      </div>
+      <div class="small" style="margin-top:10px" id="syncStatus"></div>
+      <button class="btn sec sm" id="syncNow" style="margin-top:8px">Send waiting rows now</button>
+      <details>
+        <summary>How to connect Google Sheets</summary>
+        <ol class="steps small">
+          <li>Make a Google Sheet named <b>Henry Logs</b> with two tabs: <code>habits</code> and <code>food</code>.</li>
+          <li>Extensions → Apps Script. Paste the script from the README. Save. Run <code>setupSheets</code> once.</li>
+          <li>Deploy → New deployment → Web app. Execute as <b>Me</b>, access <b>Anyone</b>. Copy the URL.</li>
+          <li>Paste the URL above, tap Save, then Test.</li>
+        </ol>
+        <div class="small muted">Full steps and the script are in README.md. Each new or changed habit and food entry is sent. If you're offline, it waits on the phone and goes later. Only habit and food rows are ever sent.</div>
+      </details>
+    </div>
+
+    <div class="card">
+      <h2>Reminders</h2>
+      <div class="small muted">Kickoff 7:00 am · Midday 12:30 pm · Recap 8:45 pm (Eastern). When you open the app near those times, a check-in card shows on Today.</div>
+      <div class="gap"></div>
+      <button class="btn sec sm" id="notifBtn">Turn on notifications</button>
+      <div class="small muted" style="margin-top:8px" id="notifStatus"></div>
+      <div class="small muted" style="margin-top:8px">iPhone can't always fire these when the app is closed. To be safe, set three repeating iPhone alarms: <b>Kickoff</b> 7:00 am, <b>Midday</b> 12:30 pm, <b>Recap</b> 8:45 pm.</div>
+    </div>
+
+    <div class="card">
+      <h2>Backup (JSON)</h2>
+      <div class="row2">
+        <button class="btn sec sm" id="jsonExport">⬇︎ Export</button>
+        <button class="btn sec sm" id="jsonImport">⬆︎ Import</button>
+      </div>
+      <div class="small muted" style="margin-top:8px">One file with all habits, food, and settings. Save it to Files or iCloud Drive every week or so.</div>
+    </div>
+
+    <div class="card">
+      <h2>CSV</h2>
+      <div class="row2">
+        <button class="btn sec sm" id="csvExpH">⬇︎ Habits CSV</button>
+        <button class="btn sec sm" id="csvExpF">⬇︎ Food CSV</button>
+        <button class="btn sec sm" id="csvImpH">⬆︎ Import habits</button>
+        <button class="btn sec sm" id="csvImpF">⬆︎ Import food</button>
+      </div>
+      <div class="small muted" style="margin-top:8px">Same columns as the sheet. Habits: <code>date,time,habit,done,notes</code>. Food: <code>date,time,meal,food,serving,calories,protein_g,carbs_g,fat_g,sugar_g,sodium_mg,fiber_g,notes</code>. Imported rows are not sent to the sheet.</div>
+    </div>
+
+    <div class="card">
+      <h2>Suggestions and Ask Claude</h2>
+      <div class="small">Food ideas are built from your own meal list, today's protein, and the time of day. Video and article buttons open a fresh YouTube or Google search, so the results are always current. <b>Ask Claude</b> opens Claude with your numbers already filled in (they're also copied, so you can paste if the box is empty). It's off from 9:00 pm to 7:00 am, to match your AI-off rule.</div>
+    </div>
+    <div class="card">
+      <h2>Sharing with your assistant</h2>
+      <div class="small">To share logs with your assistant, publish only the habits and food sheet tabs as CSV and send those two links. Do not put money in this app.</div>
+    </div>
+
+    <div class="card">
+      <h2>About</h2>
+      <div class="small muted" id="aboutInfo"></div>
+    </div>
+    <input type="file" id="fileJson" accept="application/json,.json" hidden>
+    <input type="file" id="fileCsvH" accept=".csv,text/csv" hidden>
+    <input type="file" id="fileCsvF" accept=".csv,text/csv" hidden>
+  </section>
+</main>
+
+<nav class="tabs" id="tabs">
+  <button data-tab="today" class="active"><span class="e">✅</span>Today</button>
+  <button data-tab="food"><span class="e">🍽️</span>Food</button>
+  <button data-tab="schedule"><span class="e">🗓️</span>Schedule</button>
+  <button data-tab="history"><span class="e">📈</span>History</button>
+  <button data-tab="settings"><span class="e">⚙️</span>Settings</button>
+</nav>
+
+<!-- Edit a logged habit / event -->
+<div class="modal" id="editModal">
+  <div class="sheet">
+    <h3 id="editTitle">Edit</h3>
+    <div class="muted small" id="editSub"></div>
+    <label class="f" for="editTime">Time</label>
+    <input type="time" id="editTime">
+    <label class="f" for="editNotes">Notes</label>
+    <input type="text" id="editNotes" placeholder="Optional">
+    <div class="gap"></div>
+    <div class="row2">
+      <button class="btn danger" id="editUncheck">Uncheck</button>
+      <button class="btn" id="editSave">Save</button>
+    </div>
+    <div class="gap"></div>
+    <button class="btn sec" data-close>Cancel</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+"use strict";
+
+/* =====================================================================
+   1. HENRY'S DATA (from the build file, Part 2)
+   ===================================================================== */
+const PROTEIN_GOAL = 155;
+const SEASON_SWITCH = "2027-03-01";          // work blocks become real workdays from this date
+const POSTURE_URL = "https://youtu.be/RqcOCBb4arc";
+const TZ = "America/New_York";
+
+const CORE = [
+  { id:"bible",              name:"Bible",                    icon:"📖", sub:"15–30 min · 7:15–7:45 am" },
+  { id:"gym_or_walk",        name:"Gym or walk",              icon:"🏋️" },
+  { id:"protein_every_meal", name:"Protein at every meal",    icon:"🍗" },
+  { id:"phone_down",         name:"Phone down by 9:30 pm",    icon:"📵", sub:"Charge it outside the bedroom" },
+  { id:"lights_out",         name:"Lights out by 11:00 pm",   icon:"🌙" },
+];
+const BONUS = [
+  { id:"posture",       name:"Posture routine",    icon:"🧍", sub:"10 min · 7:45 am", video:true },
+  { id:"reading",       name:"Reading",            icon:"📚", sub:"About 30 min at night" },
+  { id:"photos_videos", name:"Photos and videos",  icon:"📸" },
+  { id:"water",         name:"Water",              icon:"💧", sub:"80–100 oz" },
+  { id:"screen_time",   name:"Screen-time limits", icon:"⏳", sub:"Social + YouTube 30–45 min total" },
+];
+const EVENTS = [
+  { id:"wake",      name:"Wake up",   icon:"☀️" },
+  { id:"shower",    name:"Shower",    icon:"🚿" },
+  { id:"gym_start", name:"Gym start", icon:"▶️" },
+  { id:"gym_end",   name:"Gym end",   icon:"⏹️" },
+];
+const MEAL_BTNS = [
+  { meal:"breakfast", name:"Breakfast", icon:"🍳" },
+  { meal:"lunch",     name:"Lunch",     icon:"🥗" },
+  { meal:"snack",     name:"Snack",     icon:"🍎" },
+  { meal:"dinner",    name:"Dinner",    icon:"🍽️" },
+];
+const HABIT_IDS = [...CORE, ...BONUS, ...EVENTS].map(h => h.id).concat(["saturday_training"]);
+const HABIT_NAME = Object.fromEntries([...CORE, ...BONUS, ...EVENTS].map(h => [h.id, h.name]).concat([["saturday_training","Saturday training"]]));
+
+/* Gym sessions */
+const SESSIONS = {
+  upper_push: { title:"Upper — chest, shoulders, triceps", short:"upper + abs", abs:true, ex:[
+    ["Bench press or dumbbell press","3–4 × 6–10"],["Incline dumbbell press","3 × 8–12"],["Overhead press","3 × 6–10"],
+    ["Lateral raises","3 × 12–15"],["Tricep pushdowns or dips","3 × 8–12"]] },
+  arms_core: { title:"Arms and core, about 45 minutes", short:"arms + core", abs:false, ex:[
+    ["Curls (keep it light)","3 × 8–12"],["Tricep isolation","3 × 10–12"],["Face pulls","3 × 12–15"],["Plank and dead bugs","2–3 rounds"]],
+    note:"No legs today, so they stay fresh for soccer." },
+  lower_wed: { title:"Lower body", short:"lower + abs", abs:true, ex:[
+    ["Squat or leg press","3–4 × 6–10"],["Romanian deadlift","3 × 8–10"],["Lunges or split squats","3 × 8 each"],
+    ["Leg curl","3 × 10–12"],["Calf raises","3 × 10–15"]],
+    note:"If Tuesday soccer left your legs cooked, go lighter today or use machines." },
+  lower_sat: { title:"Lower body", short:"lower", abs:false, ex:[
+    ["Squat or leg press","3–4 × 6–10"],["Romanian deadlift","3 × 8–10"],["Lunges or split squats","3 × 8 each"],
+    ["Leg curl","3 × 10–12"],["Calf raises","3 × 10–15"]],
+    note:"No extra abs on Saturday. You can swap the main lift with Wednesday if you like." },
+  upper_pull: { title:"Upper — back, biceps", short:"upper + abs", abs:true, ex:[
+    ["Lat pulldown or pull-ups","3–4 × 6–10"],["Barbell or chest-supported row","3–4 × 6–10"],["Seated or one-arm row","3 × 8–12"],
+    ["Face pulls","3 × 12–15"],["Bicep curls","3 × 8–12"]] },
+};
+const ABS_LINE = "About 10 minutes of abs: planks, dead bugs, hanging knee raises (at the end, before the walk)";
+const LEG_STRETCHES = ["Hip flexor lunge","Hamstrings","Quads","Figure-4 glute","Calves"];
+
+/* What today's training is, by weekday (0 = Sunday). Saturday depends on his choice. */
+function workoutFor(date){
+  const d = dowOf(date);
+  if (d === 1) return { kind:"gym", s:SESSIONS.upper_push };
+  if (d === 2) return { kind:"gym", s:SESSIONS.arms_core, evening:"Soccer tonight, 6:00–8:00 pm (use the real kickoff)." };
+  if (d === 3) return { kind:"gym", s:SESSIONS.lower_wed };
+  if (d === 4) return { kind:"rest", title:"Walk or full rest", note:"Bike rides come back in March or April 2027. Until then, Thursday is a walk or full rest." };
+  if (d === 5) return { kind:"gym", s:SESSIONS.upper_pull };
+  if (d === 6) {
+    const c = settings.satChoice[date];
+    if (c === "long_run") return { kind:"run", title:"Long run", choose:true };
+    if (c === "lower")    return { kind:"gym", s:SESSIONS.lower_sat, choose:true };
+    return { kind:"choose", title:"Lower body or a long run", choose:true };
+  }
+  return { kind:"rest", title:"Rest; optional walk, light gym, or church" };
+}
+function workoutLabel(date){
+  const w = workoutFor(date);
+  return w.kind === "gym" ? w.s.title : w.title;
+}
+
+/* ---------- Daily schedule (through March 1, 2027; same clock times after) ---------- */
+const B = (s, e, t, tag) => ({ s, e, t, tag });
+function morning(){ return [
+  B("07:00","07:15","Wake and drink water","morning"),
+  B("07:15","07:45","Bible reading, 15–30 minutes","morning"),
+  B("07:45","08:00","Posture routine, 10 minutes (Jeremy Ethier video)","morning"),
+  B("08:00","08:15","Light breakfast with protein, to fuel the 8:30 gym","morning"),
+]; }
+function blocksFor(date, opts = {}){
+  const d = dowOf(date);
+  const season = date >= SEASON_SWITCH;
+  const fb1 = season ? "Focus Block 1 (about 60 minutes): workday — estimates, crew scheduling, and clients. Most important task first"
+                     : "Focus Block 1 (about 60 minutes): plan the year, then the month, then the week. One task";
+  const fb2 = season ? "Focus Block 2 (about 75 minutes): workday — estimates, crew scheduling, and clients"
+                     : "Focus Block 2 (about 75 minutes): Cruz Concrete prep for spring";
+  let L = [];
+
+  if (d >= 1 && d <= 5) {                              // Monday – Friday
+    const gym = d === 4 ? B("08:30","09:15","Walk or full rest","gym")
+                        : B("08:30","09:50","Gym — " + workoutLabel(date),"gym");
+    L = [...morning(), gym,
+      B("09:50","10:15","Shower, snack, lunch prep. Phone in another room, Do Not Disturb on"),
+      B("10:15","11:15",fb1),
+      B("11:15","11:30","Break: walk, water, short prayer. No email or social"),
+      B("11:30","12:00","Client callbacks and messages (first batch, only in this window)"),
+      B("12:30","13:00","Lunch with protein, short midday prayer or gratitude"),
+      B("13:15","14:30",fb2),
+      B("14:30","14:45","Break and mid-afternoon snack"),
+    ];
+    if (d === 2) {                                     // Tuesday: soccer night
+      L.push(
+        B("14:45","15:30","Admin, email, and texts (Tuesday is not a marketing day)"),
+        B("15:30","16:00","Second callback window: texts, calls, and loose ends"),
+        B("16:00","16:45","Shutdown and tomorrow's top 3 (a little earlier)"),
+        B("17:00","17:30","Dinner, before soccer"),
+        B("18:00","20:00","Soccer ⚽ (suggested window; use the real kickoff)"),
+        B("19:00",null,"Clients off. Emergencies only, with a voicemail or text auto-reply"),
+        B("20:45","21:00","Nightly recap (food, stretches, reading)"),
+        B("21:00","21:15","AI off: no chats or check-ins after this"),
+        B("21:30","21:45","Phone down. Charge the phone outside the bedroom and leave it there"),
+        B("21:45","22:15","Read a book, 30 minutes (the wind-down, not another screen)"),
+        B("22:30","23:00","Lights out"),
+      );
+    } else {
+      L.push(
+        B("14:45","15:30", d === 4 ? "Email and admin" : "Marketing: plan and post job or gym photos and videos"),
+        B("15:30","16:00","Second callback window: texts, calls, and loose ends"),
+        B("17:00","17:45","Shutdown: review the day, write tomorrow's top 3, then stop"),
+        B("18:00","18:45","Dinner"),
+        B("19:00",null,"Clients off. Emergencies only, with a voicemail or text auto-reply"),
+        B("20:30","20:45","Games or a show"),
+        B("20:45","21:00","Nightly recap (food, stretches, reading)"),
+        B("21:00","21:15","AI off: no chats or check-ins after this"),
+        B("21:15","21:30","Games or a show, no AI"),
+        B("21:30","21:45","Phone down. Charge the phone outside the bedroom and leave it there"),
+        B("21:45","22:15","Read a book, 30 minutes (the wind-down, not another screen)"),
+        B("22:30","23:00","Lights out"),
+      );
+    }
+  } else if (d === 6) {                                // Saturday half day
+    const w = workoutFor(date);
+    const lastSat = addDays(date, 7).slice(5,7) !== date.slice(5,7);
+    L = [...morning(),
+      B("08:30","09:50", w.kind === "run" ? "Long run (skip Saturday legs)" : w.kind === "gym" ? "Gym — Lower body" : "Lower body or a long run (you choose)","gym"),
+      B("09:50","10:15","Shower, snack, lunch prep. Phone in another room, Do Not Disturb"),
+      B("10:15","11:15", season ? fb1 : "Focus Block 1: plan the year, then the month, then the week"),
+      B("11:15","11:30","Break: walk, water, short prayer"),
+      B("11:30","12:00","Client callbacks and messages"),
+      B("12:30","13:00","Lunch with protein, short midday prayer"),
+      B("13:15","14:30", season ? fb2 : "Focus Block 2: Cruz Concrete prep for spring"),
+      B("14:30","15:30","Marketing and optional light meal prep"),
+      B("15:30","17:00","Shutdown, next week's top 3, then off for the evening" + (lastSat ? ". Last Saturday of the month: monthly review before 5:00 pm" : "")),
+      B("18:00","20:30","Friends and family. Relax, not a party night"),
+      B("20:45","21:00","Nightly recap"),
+      B("21:00",null,"AI off: no AI or chat after 9:00 pm"),
+      B("21:15","21:45","Show or quiet time, no AI"),
+      B("21:45","22:00","Phone down (a little later on Saturday)"),
+      B("22:00","22:20","Read a book"),
+      B("22:30","23:00","Lights out"),
+    ];
+  } else {                                             // Sunday, fully off
+    L = [
+      ...morning().map(b => ({ ...b, t: b.t + (b.s === "07:00" ? " (a later start is OK on a rest day)" : "") })),
+      B("08:30","09:30","Optional walk or light gym","gym"),
+      B("09:30","11:00","Optional church or quiet rest (use the real service time)"),
+      B("11:15","11:30","Snack"),
+      B("12:30","13:00","Lunch with protein"),
+      B("13:30","17:00","Rest and relax"),
+      B("15:00","15:15","Snack"),
+      B("18:00","18:45","Dinner"),
+      B("19:00","19:15","Optional prayer and gratitude, 5 minutes. Nothing work-related"),
+      B("20:45","21:00","Nightly recap"),
+      B("21:00","21:15","AI off"),
+      B("21:30","21:45","Phone down"),
+      B("21:45","22:15","Read a book, 30 minutes"),
+      B("22:30","23:00","Lights out"),
+    ];
+  }
+
+  // Plan B: swap the morning; on weekdays the gym moves to 5:00–6:30 pm
+  if (opts.planB) {
+    L = L.filter(b => b.tag !== "morning");
+    L.unshift(B("07:00","07:15","Plan B: big glass of water, then grab-and-go breakfast — protein shake, Greek yogurt cup, or Saturday hard-boiled eggs","morning"));
+    if (d >= 1 && d <= 5) {
+      const gym = L.find(b => b.tag === "gym");
+      L = L.filter(b => b.tag !== "gym");
+      const what = d === 2 ? "arms and core only, so legs stay fresh for soccer" : d === 4 ? "walk or full rest" : workoutLabel(date);
+      L.push(B("17:00","18:30","Gym (Plan B) — same workout: " + what + ". If it runs late, shorten the afternoon focus block and still shut down on time","gym"));
+      void gym;
+    }
+  }
+  return L.sort((a,b) => a.s.localeCompare(b.s));
+}
+
+const WEEK_TAGS = {
+  1:["Gym: upper push + abs","Focus","Callbacks","Marketing","Shutdown 5:00"],
+  2:["Gym: arms + core","Focus","Admin","Shutdown 4:00","Soccer ⚽"],
+  3:["Gym: lower + abs","Focus","Callbacks","Marketing","Shutdown 5:00"],
+  4:["Walk or rest","Focus","Callbacks","Email + admin","Shutdown 5:00"],
+  5:["Gym: back + biceps + abs","Focus","Callbacks","Marketing","Shutdown 5:00"],
+  6:["Lower or long run","Half day","Shutdown 5:00","Friends + family"],
+  0:["Rest","Optional church","Fully off"],
+};
+
+/* ---------- Meals (quick add; protein from the list, other numbers left for you) ---------- */
+const QUICK = [
+  ["Breakfast", [
+    ["Overnight oats",20,"1 jar"],["Greek yogurt bowl",24,"1 bowl"],["Eggs and toast",20,"2–3 eggs + 1 toast"],
+    ["Banana and peanut butter toast + Greek yogurt cup",20,"1 serving"],["Protein smoothie",25,"1 smoothie"],
+    ["Cottage cheese and fruit",24,"1 cup"],["Hard-boiled eggs, apple, string cheese",20,"1 serving"],["Egg wrap",18,"1 wrap"]]],
+  ["Lunch and dinner", [
+    ["Sheet-pan chicken",42,"1 plate"],["Turkey taco bowl",40,"1 bowl"],["Salmon, rice, and salad",40,"1 plate"],
+    ["Quick stir-fry",35,"1 plate"],["Egg and veggie scramble",30,"1 plate"],["Chicken wrap",35,"1 wrap"],
+    ["Simple chili",35,"1 bowl"],["Rotisserie chicken kit",40,"1 kit"],["Tuna salad bowl",25,"1 bowl"],["Leftover chicken bowl",40,"1 bowl"]]],
+  ["Snacks", [
+    ["Plain Greek yogurt cup",15,"1 cup"],["String cheese, two sticks",14,"2 sticks"],["Two hard-boiled eggs",12,"2 eggs"],
+    ["Low-sodium beef jerky",10,"1 serving"],["Protein shake",20,"1 shake"],["Cottage cheese cup",13,"1 cup"],
+    ["Apple and 2 tbsp peanut butter",8,"1 apple + 2 tbsp"],["Tuna packet",16,"1 packet"],["Almonds, small handful",6,"1 oz"],
+    ["Edamame, shelled",18,"1 cup"],["Leftover chicken slices",15,"1 serving"],["Protein bar (low sugar, no -itol)",15,"1 bar"]]],
+];
+
+/* Foods to skip: a gentle heads-up when the name matches (Part 2, "Foods to skip") */
+const SKIP = [
+  [/\b(soda|pop|energy drink|red bull|monster|juice)\b/i, "Soda / energy drink / juice: sugar spike, then a crash"],
+  [/\bchips?\b/i, "Chips: a lot of salt, easy to overeat, no protein"],
+  [/\b(fries|fried)\b/i, "Fried food: salt, oil, bloat"],
+  [/\b(candy|chocolate|pastry|pastries|donut|doughnut|cookie|cake)\b/i, "Sweets: sugar, skin, energy crash"],
+  [/\b(fast food|mcdonald'?s|burger king|wendy'?s|taco bell|kfc)\b/i, "Fast food: sodium, fried, processed"],
+  [/\b(deli|hot ?dog|sausage|salami|pepperoni|bologna|ham)\b/i, "Processed meat: very salty, bloat"],
+  [/\b(white bread|cereal)\b/i, "Quick blood-sugar spike and crash"],
+  [/\b(beer|alcohol|wine|vodka|whiskey|tequila|liquor|seltzer)\b/i, "Alcohol hits sleep, skin, bloat, and recovery"],
+  [/\bgum\b/i, "Many sugar-free gums use sugar alcohols"],
+];
+
+/* =====================================================================
+   2. STORAGE  (localStorage; every save writes immediately)
+   - habits:   [{id,date,time,habit,done,notes,updated}]  one row per date+habit
+   - food:     [{id,date,time,meal,slot,food,serving,calories,protein_g,carbs_g,fat_g,
+                 sugar_g,sodium_mg,fiber_g,notes,sugar_alcohols,seed_oil,updated}]
+   - settings: app-only (Sheets URL, Saturday choice, Plan B days, book, reminders)
+   - queue:    rows waiting to be sent to Google Sheets
+   ===================================================================== */
+const KEYS = { habits:"hp.habits.v1", food:"hp.food.v1", settings:"hp.settings.v1", queue:"hp.syncQueue.v1" };
+function loadJSON(k, fallback){ try { const v = JSON.parse(localStorage.getItem(k)); return v ?? fallback; } catch(e){ return fallback; } }
+function writeJSON(k, v){
+  try { localStorage.setItem(k, JSON.stringify(v)); }
+  catch(e){ toast("⚠️ Couldn't save. Phone storage may be full. Export a backup."); }
+}
+function defaultSettings(){ return {
+  sheetsUrl:"", lastSync:null, lastSyncStatus:"", lastTest:"",
+  satChoice:{}, planB:{},
+  book:{ title:"The Hunger Games", author:"Suzanne Collins", chapters:27, lastChapter:2 },
+  dismissed:{}, notified:{},
+}; }
+let habits   = loadJSON(KEYS.habits, []);
+let foods    = loadJSON(KEYS.food, []);
+let settings = Object.assign(defaultSettings(), loadJSON(KEYS.settings, {}));
+let queue    = loadJSON(KEYS.queue, []);
+const saveHabits   = () => writeJSON(KEYS.habits, habits);
+const saveFoods    = () => writeJSON(KEYS.food, foods);
+const saveSettings = () => writeJSON(KEYS.settings, settings);
+const saveQueue    = () => writeJSON(KEYS.queue, queue);
+
+function getHabit(date, id){ return habits.find(h => h.date === date && h.habit === id); }
+function isDone(date, id){ const h = getHabit(date, id); return !!h && h.done === "yes"; }
+/* Create or update the one row for this date + habit, then queue it for the sheet. */
+function upsertHabit(date, id, patch, { sync = true } = {}){
+  let r = getHabit(date, id);
+  if (!r) { r = { id:uid(), date, habit:id, time:"", done:"no", notes:"" }; habits.push(r); }
+  Object.assign(r, patch, { updated: Date.now() });
+  saveHabits();
+  if (sync) enqueue({ type:"habit", date:r.date, time:r.time, habit:r.habit, done:r.done, notes:r.notes || "" });
+  return r;
+}
+
+/* =====================================================================
+   3. GOOGLE SHEETS SYNC (optional)
+   Each new/updated habit or food row is POSTed to the Apps Script web app as
+   text/plain JSON with mode "no-cors". If it fails (offline, bad URL) it stays
+   in the queue and is retried: on open, when back online, and every 2 minutes.
+   Nothing but habit and food rows is ever sent. Rows are only queued once a URL is saved.
+   ===================================================================== */
+let flushing = false;
+function enqueue(payload){
+  if (!settings.sheetsUrl) return;
+  queue.push({ ...payload, _q: uid() }); saveQueue();
+  flushQueue();
+}
+async function flushQueue(){
+  if (flushing || !settings.sheetsUrl || !queue.length) return;
+  flushing = true;
+  try {
+    while (queue.length) {
+      const { _q, ...body } = queue[0];
+      await fetch(settings.sheetsUrl, {
+        method:"POST", mode:"no-cors",
+        headers:{ "Content-Type":"text/plain;charset=utf-8" },
+        body: JSON.stringify(body),
+      });                                    // resolves = it reached Google; rejects = offline / bad host
+      queue.shift(); saveQueue();
+      settings.lastSync = new Date().toISOString();
+      settings.lastSyncStatus = "Sent";
+    }
+  } catch (e) {
+    settings.lastSyncStatus = "Couldn't send (offline or bad URL). Will retry.";
+  }
+  saveSettings(); flushing = false;
+  if (curTab === "settings") renderSettings();
+}
+async function testSheets(){
+  const url = settings.sheetsUrl;
+  if (!url) { settings.lastTest = "Paste and save the URL first."; return; }
+  try {
+    const r = await fetch(url, { method:"GET" });
+    const j = await r.json();
+    settings.lastTest = j && j.ok ? "✅ Connected: " + (j.message || "ok") : "Reached it, but the reply was unexpected. Check the script.";
+  } catch (e) {
+    try {
+      await fetch(url, { method:"GET", mode:"no-cors" });
+      settings.lastTest = "Request sent, no error. The browser can't read Google's reply, so log something and check the sheet.";
+    } catch (e2) {
+      settings.lastTest = "❌ Couldn't reach that URL. Check your internet and the URL.";
+    }
+  }
+  saveSettings();
+}
+window.addEventListener("online", flushQueue);
+setInterval(() => { if (queue.length) flushQueue(); }, 120000);
+
+/* =====================================================================
+   4. DATE + TIME (always America/New_York)
+   ===================================================================== */
+const pad = n => String(n).padStart(2,"0");
+const nyFmt = new Intl.DateTimeFormat("en-US", { timeZone:TZ, year:"numeric", month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit", hourCycle:"h23" });
+function nyNow(){
+  const p = {}; nyFmt.formatToParts(new Date()).forEach(x => p[x.type] = x.value);
+  const hh = p.hour === "24" ? "00" : p.hour;
+  return { date:`${p.year}-${p.month}-${p.day}`, time:`${hh}:${p.minute}` };
+}
+const today = () => nyNow().date;
+const keyUTC = k => { const [y,m,d] = k.split("-").map(Number); return new Date(Date.UTC(y, m-1, d)); };
+const addDays = (k, n) => { const d = keyUTC(k); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0,10); };
+const dowOf = k => keyUTC(k).getUTCDay();
+const mins = t => { const [h,m] = t.split(":").map(Number); return h*60 + m; };
+function fmt12(t){ if (!t) return ""; const [h,m] = t.split(":").map(Number); return `${h%12 || 12}:${pad(m)} ${h < 12 ? "am" : "pm"}`; }
+function fmtRange(s, e){
+  if (!e) return fmt12(s);
+  const sa = mins(s) < 720, ea = mins(e) < 720;
+  return sa === ea ? `${fmt12(s).replace(/ (am|pm)$/,"")}–${fmt12(e)}` : `${fmt12(s)}–${fmt12(e)}`;
+}
+const fmtDate = (k, o = { weekday:"long", month:"long", day:"numeric" }) => keyUTC(k).toLocaleDateString("en-US", { timeZone:"UTC", ...o });
+const DAYNAMES = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const minsToTime = m => `${pad(Math.floor(m/60))}:${pad(Math.round(m)%60)}`;
+
+/* =====================================================================
+   5. SMALL HELPERS
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const n = v => { const x = parseFloat(v); return isFinite(x) ? x : 0; };
+const numOrBlank = v => { if (v === "" || v === null || v === undefined) return ""; const x = parseFloat(v); return isFinite(x) && x >= 0 ? x : ""; };
+const r1 = x => Math.round(x * 10) / 10;
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+let toastT;
+function toast(msg){ const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2000); }
+function buzz(){ if (navigator.vibrate) navigator.vibrate(10); }
+/* Time to stamp on a new log: now (Eastern). On a past day, the same clock time; he can edit it. */
+const stampTime = () => nyNow().time;
+
+/* =====================================================================
+   6. APP STATE + TABS
+   ===================================================================== */
+let curTab = "today";
+let selDate = today();
+let schedDay = dowOf(today());
+let weekOffset = 0;
+let logDays = 14;
+let editing = null;              // { date, id }
+let foodMeal = "breakfast";      // breakfast | midmorning | lunch | midafternoon | dinner | snack
+let editingFood = null;
+let toggles = { sugar_alcohols:false, seed_oil:false };
+
+const SUBTITLE = { today:"", food:"Food", schedule:"Schedule · Eastern time", history:"History", settings:"Settings" };
+function setTab(t){
+  curTab = t;
+  document.querySelectorAll("section.tab").forEach(s => s.classList.toggle("active", s.id === "tab-" + t));
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("active", b.dataset.tab === t));
+  render(); window.scrollTo(0, 0);
+}
+$("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setTab(b.dataset.tab); });
+
+/* =====================================================================
+   7. TODAY TAB
+   ===================================================================== */
+function proteinFor(date){ return foods.filter(f => f.date === date).reduce((a,f) => a + n(f.protein_g), 0); }
+function coreDone(date){ return CORE.filter(h => isDone(date, h.id)).length; }
+
+function habitRow(h, date, sub){
+  const r = getHabit(date, h.id), done = r && r.done === "yes";
+  const video = h.video ? `<a class="vid" href="${POSTURE_URL}" target="_blank" rel="noopener">▶ Video</a>` : "";
+  return `<div class="hab ${done ? "done" : ""}" data-habit="${h.id}" role="button" tabindex="0">
+    <span class="ic">${h.icon}</span>
+    <span class="nm">${esc(h.name)}${sub ? `<small>${esc(sub)}</small>` : ""}</span>
+    ${video}
+    ${done ? `<span class="tchip">${fmt12(r.time)}</span>` : ""}
+    <span class="chk"></span></div>`;
+}
+
+function renderToday(){
+  const tk = today(), d = dowOf(selDate);
+  // date + stats
+  $("dateLbl").innerHTML = `${selDate === tk ? "Today" : selDate === addDays(tk,-1) ? "Yesterday" : DAYNAMES[d]}<small>${esc(fmtDate(selDate))}</small>`;
+  $("nextDay").disabled = selDate >= tk;
+  const cd = coreDone(selDate), prot = proteinFor(selDate);
+  $("coreCount").innerHTML = `${cd} of 5${cd === 5 ? " 🔥" : ""}`;
+  $("protSum").textContent = `${Math.round(prot)} g of ${PROTEIN_GOAL} g`;
+  $("protLeftT").textContent = prot >= PROTEIN_GOAL ? "Protein goal hit" : `Protein · ${Math.round(PROTEIN_GOAL - prot)} g left`;
+  $("protBarT").style.width = Math.min(100, prot / PROTEIN_GOAL * 100) + "%";
+
+  // banner (only on the real today)
+  renderBanner();
+
+  // Core 5 + Bonus
+  $("coreList").innerHTML = CORE.map(h => {
+    let sub = h.sub || "";
+    if (h.id === "gym_or_walk") sub = workoutLabel(selDate);
+    if (h.id === "phone_down" && d === 6) sub = "Saturday: phone down 9:45 pm";
+    return habitRow(h, selDate, sub);
+  }).join("");
+  $("bonusList").innerHTML = BONUS.map(h => habitRow(h, selDate, h.id === "water" && d === 2 ? "80–100 oz, more today (soccer)" : h.sub)).join("");
+
+  // Log event buttons
+  const evs = EVENTS.map(ev => {
+    const r = getHabit(selDate, ev.id), done = r && r.done === "yes";
+    return `<button class="ev ${done ? "done" : ""}" data-event="${ev.id}"><span class="ic">${ev.icon}</span><span>${ev.name}<small>${done ? fmt12(r.time) : "Tap to log"}</small></span></button>`;
+  });
+  const meals = MEAL_BTNS.map(m => {
+    const items = foods.filter(f => f.date === selDate && f.meal === m.meal);
+    const p = items.reduce((a,f) => a + n(f.protein_g), 0);
+    return `<button class="ev ${items.length ? "done" : ""}" data-meal="${m.meal}"><span class="ic">${m.icon}</span><span>${m.name}<small>${items.length ? `${items.length} logged · ${Math.round(p)} g protein` : "Log food"}</small></span></button>`;
+  });
+  $("eventGrid").innerHTML = evs.concat(meals).join("");
+
+  // Book
+  const bk = settings.book, done = bk.lastChapter >= bk.chapters;
+  $("bookCard").innerHTML = `<h2>Book of the month</h2>
+    <div style="font-weight:800;font-size:18px">${esc(bk.title)}</div>
+    <div class="muted small">${esc(bk.author)} · book 1 · ${bk.chapters} chapters · about one chapter a night</div>
+    <div class="row" style="margin-top:12px">
+      <button class="iconbtn" id="chMinus" aria-label="Back one chapter" style="height:52px;font-size:22px">−</button>
+      <div class="grow" style="text-align:center"><div class="tiny muted">Last chapter finished</div><b style="font-size:26px">${bk.lastChapter}</b> <span class="muted">of ${bk.chapters}</span></div>
+      <button class="iconbtn" id="chPlus" aria-label="Forward one chapter" style="height:52px;font-size:22px">＋</button>
+    </div>
+    <div class="bar"><div style="width:${Math.min(100, bk.lastChapter / bk.chapters * 100)}%"></div></div>
+    <div class="small muted" style="margin-top:6px">${done ? "Finished! 🎉" : `Tonight: chapter ${bk.lastChapter + 1}`}</div>`;
+
+  // Plan B
+  const pb = !!settings.planB[selDate];
+  $("planBSwitch").setAttribute("aria-checked", pb);
+
+  renderWorkout();
+  renderTimeline();
+
+  // January quit-smoking note (January 2027 only, not a daily nag in December)
+  const isJan = tk.slice(0,7) === "2027-01";
+  $("januaryCard").innerHTML = isJan ? `<div class="card"><h2>January focus: quitting smoking</h2>
+    <ul class="plain small">
+      <li>Pick a quit date and tell people.</li>
+      <li>Write down triggers (after meals, in the truck, stress) and a substitute for each.</li>
+      <li>Ask a doctor or the quitline about nicotine replacement.</li>
+      <li>Call <a href="tel:18007848669"><b>1-800-QUIT-NOW</b> (1-800-784-8669)</a>, the Indiana Tobacco Quitline, for free confidential coaching.</li>
+      <li>The gym, and running later, will help with cravings and stress.</li>
+      <li><a href="https://www.quitnowindiana.com/" target="_blank" rel="noopener">Quit Now Indiana</a></li>
+    </ul></div>` : "";
+}
+
+function renderWorkout(){
+  const date = selDate, w = workoutFor(date), d = dowOf(date), pb = !!settings.planB[date];
+  let h = `<h2>Today's workout · ${DAYNAMES[d]}</h2>`;
+  if (w.choose) {
+    const c = settings.satChoice[date];
+    h += `<div class="small muted">Saturday: you pick. On a long-run day, skip Saturday legs.</div>
+      <div class="pick"><button data-sat="lower" class="${c === "lower" ? "on" : ""}">🦵 Lower body</button>
+      <button data-sat="long_run" class="${c === "long_run" ? "on" : ""}">🏃 Long run</button></div>`;
+  }
+  h += `<div class="wtitle">${esc(w.kind === "gym" ? w.s.title : w.title)}</div>`;
+  if (pb && d >= 1 && d <= 5) h += `<div class="note" style="margin:6px 0 8px">Plan B: gym moves to about 5:00–6:30 pm. Same workout${d === 2 ? " — arms and core only, so legs stay fresh for soccer" : ""}.</div>`;
+  else if (w.kind === "gym" || w.kind === "run") h += `<div class="muted small">8:30–9:50 am</div>`;
+
+  if (w.kind === "gym") {
+    h += `<ul class="ex">${w.s.ex.map(([a,b]) => `<li><b>${esc(a)}</b><span>${esc(b)}</span>${ytLink(a + " proper form")}</li>`).join("")}
+      ${w.s.abs ? `<li><b>Abs: planks, dead bugs, hanging knee raises</b><span>~10 min</span>${ytLink("plank dead bug hanging knee raise form")}</li>` : ""}</ul>
+      <div class="tiny dim" style="margin-top:6px">▶ Form opens a YouTube search for that exercise.</div>`;
+    if (w.s.note) h += `<div class="small amber" style="margin-top:6px">${esc(w.s.note)}</div>`;
+    h += `<details><summary>How the session runs</summary><ol class="steps small">
+      <li>5 minutes — sauna warm-up</li>
+      <li>Dynamic warm-up: leg swings and arm circles (save long holds for after)</li>
+      <li>30–45 minutes — the workout</li>
+      ${w.s.abs ? `<li>${ABS_LINE}</li>` : ""}
+      <li>10–15 minutes — treadmill walk</li>
+      <li>5 minutes — leg stretches (do not skip)</li>
+      <li>15 minutes — optional finishing sauna</li></ol>
+      <div class="small muted">Drink 16–20 oz of water before and after the sauna. Skip the finishing sauna if you feel lightheaded or are under-slept. Stop a movement that causes sharp pain; a dull burn in the working muscle is normal.</div></details>`;
+  } else if (w.kind === "run") {
+    h += `<div class="row" style="margin-top:6px"><span class="small grow">Pacing, form, and warm-up tips</span>${ytLink("long run tips beginner marathon training")}</div>`;
+    h += `<ul class="plain small" style="margin-top:6px"><li>Skip the heavy leg work today.</li><li>No treadmill walk needed.</li><li>Do the 5-minute leg stretches after the run.</li></ul>`;
+  } else if (w.note) {
+    h += `<div class="small muted">${esc(w.note)}</div>`;
+  }
+  if (w.kind === "gym" || w.kind === "run") {
+    h += `<details><summary>Leg stretches · 5 min</summary><div class="small">Hold each 30–45 seconds per side:<ul class="ex">${LEG_STRETCHES.map(s => `<li><b>${s}</b>${ytLink(s + " stretch how to")}</li>`).join("")}</ul></div></details>`;
+  }
+  if (w.evening) h += `<div class="small" style="margin-top:10px">⚽ ${esc(w.evening)}</div>`;
+  $("workoutCard").innerHTML = h;
+}
+
+function renderTimeline(){
+  const date = selDate, pb = !!settings.planB[date];
+  const L = blocksFor(date, { planB: pb });
+  const isToday = date === today(), now = mins(nyNow().time);
+  let nextIdx = -1;
+  if (isToday) nextIdx = L.findIndex(b => mins(b.s) > now);
+  $("timeline").innerHTML = L.map((b, i) => {
+    let cls = "", badge = "";
+    if (isToday) {
+      const s = mins(b.s), e = b.e ? mins(b.e) : s + 1;
+      if (s <= now && now < e) { cls = "now"; badge = "NOW"; }
+      else if (i === nextIdx) { cls = "next"; badge = "NEXT"; }
+      else if (e <= now) cls = "past";
+    }
+    let t = esc(b.t);
+    if (/Posture routine/.test(b.t)) t += ` · <a href="${POSTURE_URL}" target="_blank" rel="noopener">video</a>`;
+    return `<li class="${cls}"><span class="tm">${fmtRange(b.s, b.e)}</span><span class="tt">${t}</span>${badge ? `<span class="badge">${badge}</span>` : ""}</li>`;
+  }).join("");
+  $("planBNote").innerHTML = pb ? `<div class="note" style="margin-bottom:8px">Plan B is on. Bible moves to lunch or the evening, still 15–30 minutes. The evening stays the same.</div>` : "";
+}
+
+/* Today: taps */
+$("coreList").addEventListener("click", onHabitTap);
+$("bonusList").addEventListener("click", onHabitTap);
+function onHabitTap(e){
+  if (e.target.closest("a")) return;                         // the posture video link
+  const row = e.target.closest("[data-habit]"); if (!row) return;
+  const id = row.dataset.habit;
+  if (isDone(selDate, id)) { openEdit(selDate, id); return; } // already checked → edit or uncheck
+  upsertHabit(selDate, id, { done:"yes", time: stampTime() });
+  buzz(); render();
+}
+$("eventGrid").addEventListener("click", e => {
+  const ev = e.target.closest("[data-event]");
+  if (ev) {
+    const id = ev.dataset.event;
+    if (isDone(selDate, id)) { openEdit(selDate, id); return; }
+    const prev = getHabit(selDate, id);
+    let notes = prev ? prev.notes : "";
+    if (id === "gym_start" && !notes) { const w = workoutFor(selDate); notes = w.kind === "gym" ? w.s.short : w.kind === "run" ? "long run" : "walk"; }
+    upsertHabit(selDate, id, { done:"yes", time: stampTime(), notes });
+    buzz(); toast(`${HABIT_NAME[id]} · ${fmt12(stampTime())}`); render();
+    return;
+  }
+  const m = e.target.closest("[data-meal]");
+  if (m) {
+    let meal = m.dataset.meal;
+    if (meal === "snack" && selDate === today()) {          // pick mid-morning / mid-afternoon by the clock
+      const t = mins(nyNow().time);
+      meal = t < 12*60 ? "midmorning" : t < 17*60 ? "midafternoon" : "snack";
+    }
+    openFoodForm(meal);
+  }
+});
+$("bookCard").addEventListener("click", e => {
+  const bk = settings.book;
+  if (e.target.closest("#chPlus") && bk.lastChapter < bk.chapters) bk.lastChapter++;
+  else if (e.target.closest("#chMinus") && bk.lastChapter > 0) bk.lastChapter--;
+  else return;
+  saveSettings();
+  // keep today's reading row's notes in step, if he already checked Reading
+  const r = getHabit(selDate, "reading");
+  if (r && r.done === "yes") upsertHabit(selDate, "reading", { notes: `through chapter ${bk.lastChapter}` });
+  render();
+});
+$("planBSwitch").onclick = () => {
+  if (settings.planB[selDate]) delete settings.planB[selDate]; else settings.planB[selDate] = true;
+  saveSettings(); render();
+};
+$("workoutCard").addEventListener("click", e => {
+  const b = e.target.closest("[data-sat]"); if (!b) return;
+  const c = b.dataset.sat;
+  settings.satChoice[selDate] = c; saveSettings();
+  upsertHabit(selDate, "saturday_training", { done:"yes", time: stampTime(), notes: c });
+  render();
+});
+$("prevDay").onclick = () => { selDate = addDays(selDate, -1); render(); };
+$("nextDay").onclick = () => { if (selDate < today()) { selDate = addDays(selDate, 1); render(); } };
+
+/* Edit sheet */
+function openEdit(date, id){
+  editing = { date, id };
+  const r = getHabit(date, id);
+  $("editTitle").textContent = HABIT_NAME[id] || id;
+  $("editSub").textContent = fmtDate(date);
+  $("editTime").value = r && r.time ? r.time : stampTime();
+  $("editNotes").value = r ? r.notes || "" : "";
+  $("editUncheck").textContent = EVENTS.some(x => x.id === id) ? "Remove" : "Uncheck";
+  $("editModal").classList.add("open");
+}
+function closeModal(){ $("editModal").classList.remove("open"); editing = null; }
+$("editModal").addEventListener("click", e => { if (e.target.id === "editModal" || e.target.closest("[data-close]")) closeModal(); });
+$("editSave").onclick = () => {
+  if (!editing) return;
+  const t = $("editTime").value || stampTime();
+  upsertHabit(editing.date, editing.id, { done:"yes", time:t, notes:$("editNotes").value.trim() });
+  closeModal(); render();
+};
+$("editUncheck").onclick = () => {
+  if (!editing) return;
+  upsertHabit(editing.date, editing.id, { done:"no", time: stampTime(), notes:$("editNotes").value.trim() });
+  closeModal(); render();
+};
+
+/* =====================================================================
+   8. CHECK-IN REMINDERS (7:00 am, 12:30 pm, 8:45 pm Eastern)
+   Shown as a card on Today when the app is open near or after the time.
+   If notifications are allowed, also shown as a notification while the app runs.
+   ===================================================================== */
+const REMINDERS = [
+  { id:"kickoff", at:"07:00", title:"☀️ Kickoff" },
+  { id:"midday",  at:"12:30", title:"🥗 Midday" },
+  { id:"recap",   at:"20:45", title:"🌙 Recap" },
+];
+function reminderContent(id, date){
+  const d = dowOf(date), w = workoutFor(date), L = [], acts = [];
+  if (id === "kickoff") {
+    L.push("Good morning. Drink water, then Bible for 15–30 minutes (7:15–7:45).");
+    L.push(`At 7:45, do the 10-minute posture video: <a href="${POSTURE_URL}" target="_blank" rel="noopener">${POSTURE_URL.replace("https://","")}</a>`);
+    if (d === 0) L.push("Light breakfast at 8:00. Today is fully off: rest; optional walk, light gym, or church. No work.");
+    else L.push(`Light breakfast at 8:00, ${d === 4 ? "walk or full rest at 8:30" : "gym at 8:30"}.`);
+    if (d === 6 && !settings.satChoice[date]) {
+      L.push("<b>Saturday: lower body or a long run?</b>");
+      acts.push(`<button class="btn sm" data-sat="lower">🦵 Lower body</button>`, `<button class="btn sm" data-sat="long_run">🏃 Long run</button>`);
+    } else if (d !== 0) {
+      L.push(`Today's session: <b>${esc(workoutLabel(date))}</b>.`);
+    }
+    if (d !== 0) L.push(date < SEASON_SWITCH
+      ? "Until March 1, Focus Block 1 (10:15–11:15) is plan the year, then the month, then the week."
+      : "Focus Block 1 (10:15–11:15): most important workday task first.");
+    L.push(`Core 5 today: Bible, gym or walk, protein at every meal, phone down by ${d === 6 ? "9:45 (Saturday)" : "9:30"}, lights out by 11.`);
+    L.push("Bonus: posture routine, reading, photos and videos, water (80–100 oz), screen-time limits.");
+  } else if (id === "midday") {
+    const p = proteinFor(date);
+    L.push("Lunch with protein, and a short midday prayer.");
+    L.push(`Protein so far: <b>${Math.round(p)} g of ${PROTEIN_GOAL} g</b>${p < PROTEIN_GOAL ? ` (${Math.round(PROTEIN_GOAL - p)} g to go)` : " — goal hit"}.`);
+    if (d >= 1 && d <= 5) L.push("Client calls already had their 11:30 window; the next one is 3:30. Phone stays out of reach during focus blocks.");
+    else if (d === 6) L.push("Client calls had their 11:30 window. Phone stays out of reach during Focus Block 2.");
+    acts.push(`<button class="btn sm" data-openfood="lunch">Log lunch</button>`);
+  } else {
+    const bk = settings.book;
+    L.push("Did you do the 5-minute leg stretches?");
+    L.push(`Core 5: <b>${coreDone(date)} of 5</b> done. Check off any that are left.`);
+    L.push("Log dinner if you haven't.");
+    L.push(bk.lastChapter >= bk.chapters ? `You finished ${esc(bk.title)}. 🎉` : `Read the next chapter of ${esc(bk.title)} — chapter ${bk.lastChapter + 1} (30 minutes after the phone goes down).`);
+    L.push(`AI off at 9:00. Phone down at ${d === 6 ? "9:45" : "9:30"}, charged outside the bedroom. Lights out by 11:00.`);
+    acts.push(`<button class="btn sm" data-openfood="dinner">Log dinner</button>`);
+  }
+  return { lines:L, acts };
+}
+function dueReminder(){
+  const { date, time } = nyNow(), now = mins(time);
+  const due = REMINDERS.filter(r => mins(r.at) <= now);
+  if (!due.length) return null;
+  const r = due[due.length - 1];                               // the latest one that has come up today
+  if ((settings.dismissed[date] || []).includes(r.id)) return null;
+  return r;
+}
+function renderBanner(){
+  const tk = today(), r = selDate === tk ? dueReminder() : null;
+  if (!r) { $("banner").innerHTML = ""; return; }
+  const c = reminderContent(r.id, tk);
+  $("banner").innerHTML = `<div class="banner"><h3>${r.title} · ${fmt12(r.at)}</h3>
+    ${c.lines.map(l => `<p>${l}</p>`).join("")}
+    <div class="acts">${c.acts.join("")}<button class="btn sec sm" data-dismiss="${r.id}">Got it</button></div></div>`;
+}
+$("banner").addEventListener("click", e => {
+  const dm = e.target.closest("[data-dismiss]");
+  if (dm) {
+    const tk = today(), ids = REMINDERS.filter(r => mins(r.at) <= mins(REMINDERS.find(x => x.id === dm.dataset.dismiss).at)).map(r => r.id);
+    settings.dismissed[tk] = Array.from(new Set([...(settings.dismissed[tk] || []), ...ids]));
+    saveSettings(); render(); return;
+  }
+  const s = e.target.closest("[data-sat]");
+  if (s) { settings.satChoice[today()] = s.dataset.sat; saveSettings(); upsertHabit(today(), "saturday_training", { done:"yes", time:stampTime(), notes:s.dataset.sat }); render(); return; }
+  const f = e.target.closest("[data-openfood]");
+  if (f) openFoodForm(f.dataset.openfood);
+});
+/* Notifications while the app is running (iPhone needs it added to the Home Screen, iOS 16.4+) */
+function checkNotify(){
+  if (!("Notification" in window) || Notification.permission !== "granted") return;
+  const { date, time } = nyNow(), now = mins(time);
+  for (const r of REMINDERS) {
+    const t = mins(r.at);
+    if (now >= t && now < t + 60 && !(settings.notified[date] || []).includes(r.id)) {
+      settings.notified[date] = [...(settings.notified[date] || []), r.id]; saveSettings();
+      const body = reminderContent(r.id, date).lines.map(l => l.replace(/<[^>]+>/g, "")).slice(0, 3).join(" ");
+      if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+        navigator.serviceWorker.ready.then(reg => reg.showNotification("Henry's Plan · " + r.title.replace(/^\S+\s/,""), { body, icon:"icon-192.png", tag:r.id })).catch(() => {});
+      } else { try { new Notification("Henry's Plan · " + r.title, { body, icon:"icon-192.png" }); } catch(e){} }
+    }
+  }
+}
+function pruneOld(){                                         // keep reminder bookkeeping small
+  const cut = addDays(today(), -10);
+  for (const k of ["dismissed","notified"]) for (const d of Object.keys(settings[k])) if (d < cut) delete settings[k][d];
+}
+
+/* =====================================================================
+   9. FOOD TAB
+   ===================================================================== */
+const MEALS = [["breakfast","Breakfast"],["midmorning","Mid-morning"],["lunch","Lunch"],["midafternoon","Mid-afternoon"],["dinner","Dinner"],["snack","Snack"]];
+const SLOT_LABEL = { midmorning:"mid-morning", midafternoon:"mid-afternoon" };
+const NUMF = [["calories","fCal"],["protein_g","fP"],["carbs_g","fC"],["fat_g","fF"],["sugar_g","fS"],["sodium_mg","fNa"],["fiber_g","fFi"]];
+
+/* Red flags (red) and heads-ups (amber) for one item. Direct, not scolding. */
+function foodFlags(f){
+  const out = [];
+  if (n(f.sugar_g) > 10) out.push(["red", `Sugar ${r1(n(f.sugar_g))} g — over 10 g on this item`]);
+  if (n(f.sodium_mg) > 600) out.push(["red", `Sodium ${Math.round(n(f.sodium_mg))} mg — over 600 mg on this item`]);
+  else if (f.meal === "snack" && n(f.sodium_mg) > 200) out.push(["amber", `Sodium ${Math.round(n(f.sodium_mg))} mg — a snack is better under about 200 mg`]);
+  const itol = /\w+itol\b/i.test(`${f.food} ${f.notes}`);
+  if (f.sugar_alcohols || itol) out.push(["red", "Sugar alcohols (-itol) — they often cause bloat"]);
+  if (f.seed_oil) out.push(["red", "Seed-oil fried"]);
+  const name = String(f.food || "");
+  for (const [re, why] of SKIP) if (re.test(name) && !(/milk/i.test(why))) { out.push(["amber", why]); break; }
+  if (/\bmilk\b/i.test(name) && !/(almond|oat|soy|coconut)\s+milk/i.test(name)) out.push(["amber", "Lots of cow's milk may worsen acne for some"]);
+  return out;
+}
+const flagsHTML = fl => fl.map(([c,t]) => `<div class="fl ${c}">${c === "red" ? "🚩" : "⚠️"} ${esc(t)}</div>`).join("");
+
+function formValues(){
+  const f = { meal: foodMeal.startsWith("mid") ? "snack" : foodMeal, slot: SLOT_LABEL[foodMeal] || "",
+    food: $("fFood").value.trim(), serving: $("fServing").value.trim(), notes: $("fNotes").value.trim(),
+    sugar_alcohols: toggles.sugar_alcohols, seed_oil: toggles.seed_oil };
+  NUMF.forEach(([k,id]) => f[k] = numOrBlank($(id).value));
+  return f;
+}
+function renderMealSeg(){
+  $("mealSeg").innerHTML = MEALS.map(([k,l]) => `<button type="button" data-m="${k}" class="${foodMeal === k ? "on" : ""}">${l}</button>`).join("");
+}
+function renderToggles(){
+  $("tSugarAlc").setAttribute("aria-checked", toggles.sugar_alcohols);
+  $("tSeedOil").setAttribute("aria-checked", toggles.seed_oil);
+}
+function renderLiveFlags(){ $("liveFlags").innerHTML = flagsHTML(foodFlags(formValues())); }
+
+function renderFood(){
+  const date = selDate, items = foods.filter(f => f.date === date).sort((a,b) => a.time.localeCompare(b.time));
+  const tot = { calories:0, protein_g:0, carbs_g:0, fat_g:0, sugar_g:0, sodium_mg:0, fiber_g:0 };
+  items.forEach(f => Object.keys(tot).forEach(k => tot[k] += n(f[k])));
+  $("foodDay").textContent = date === today() ? "today" : fmtDate(date, { weekday:"short", month:"short", day:"numeric" });
+  $("protNum").textContent = `${r1(tot.protein_g)} g of ${PROTEIN_GOAL} g`;
+  $("protLeft").innerHTML = tot.protein_g >= PROTEIN_GOAL ? `<span class="green">Goal hit 🎯</span>` : `${r1(PROTEIN_GOAL - tot.protein_g)} g left`;
+  $("protBar").style.width = Math.min(100, tot.protein_g / PROTEIN_GOAL * 100) + "%";
+  $("totals").innerHTML = [
+    [Math.round(tot.calories), "Calories", ""], [r1(tot.carbs_g), "Carbs g", ""], [r1(tot.fat_g), "Fat g", ""],
+    [r1(tot.sugar_g), "Sugar g", ""], [Math.round(tot.sodium_mg), "Sodium mg", tot.sodium_mg > 2300 ? "red" : ""], [r1(tot.fiber_g), "Fiber g", ""],
+  ].map(([v,l,c]) => `<div class="stat"><b class="${c}">${v}</b><span>${l}${c ? " · over 2,300" : ""}</span></div>`).join("");
+
+  renderMealSeg(); renderToggles(); renderLiveFlags();
+
+  $("foodList").innerHTML = items.length ? items.map(f => {
+    const fl = foodFlags(f), v = k => f[k] === "" || f[k] === undefined ? "–" : r1(n(f[k]));
+    return `<div class="food"><div class="top"><div class="nm">${esc(f.food)}
+        <div class="meta">${esc(f.slot || f.meal)} · ${fmt12(f.time)}${f.serving ? " · " + esc(f.serving) : ""}</div></div>
+        <button class="iconbtn" data-askfood="${f.id}" aria-label="Ask Claude about this food">💬</button><button class="iconbtn" data-editfood="${f.id}">Edit</button><button class="iconbtn" data-delfood="${f.id}" aria-label="Delete">✕</button></div>
+      <div class="meta">${v("calories")} cal · <b class="green">${v("protein_g")} g protein</b> · ${v("carbs_g")} g carbs · ${v("fat_g")} g fat ·
+        <span class="${n(f.sugar_g) > 10 ? "red" : ""}">${v("sugar_g")} g sugar</span> · <span class="${n(f.sodium_mg) > 600 ? "red" : ""}">${v("sodium_mg")} mg sodium</span> · ${v("fiber_g")} g fiber</div>
+      ${f.notes ? `<div class="meta">📝 ${esc(f.notes)}</div>` : ""}
+      ${fl.length ? `<div class="flags">${flagsHTML(fl)}</div>` : ""}</div>`;
+  }).join("") : `<div class="empty">Nothing logged yet.</div>`;
+
+  $("quickChips").innerHTML = QUICK.map(([g, list], gi) => `<div class="tiny muted" style="margin:4px 0 6px">${g}</div>
+    <div class="chips">${list.map(([nm,p], i) => `<button type="button" class="chip" data-q="${gi}.${i}">${esc(nm)} <span>${p} g</span></button>`).join("")}</div>`).join("");
+}
+function clearForm(){
+  $("foodForm").reset(); toggles = { sugar_alcohols:false, seed_oil:false }; editingFood = null;
+  $("formTitle").textContent = "Log food"; $("foodSave").textContent = "Save food"; $("foodCancel").style.display = "none";
+}
+function openFoodForm(meal){
+  clearForm(); foodMeal = meal; setTab("food");
+  setTimeout(() => { $("formTitle").scrollIntoView({ behavior:"smooth", block:"start" }); $("fFood").focus({ preventScroll:true }); }, 80);
+}
+$("mealSeg").addEventListener("click", e => { const b = e.target.closest("[data-m]"); if (b) { foodMeal = b.dataset.m; renderMealSeg(); renderLiveFlags(); } });
+$("tSugarAlc").onclick = () => { toggles.sugar_alcohols = !toggles.sugar_alcohols; renderToggles(); renderLiveFlags(); };
+$("tSeedOil").onclick  = () => { toggles.seed_oil = !toggles.seed_oil; renderToggles(); renderLiveFlags(); };
+$("foodForm").addEventListener("input", renderLiveFlags);
+$("foodForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const v = formValues(); if (!v.food) { $("fFood").focus(); return; }
+  let f, edited = false;
+  if (editingFood && (f = foods.find(x => x.id === editingFood))) { Object.assign(f, v, { updated:Date.now() }); edited = true; }
+  else { f = { id:uid(), date:selDate, time:stampTime(), ...v, updated:Date.now() }; foods.push(f); }
+  saveFoods();
+  enqueue(foodPayload(f, edited));
+  const fl = foodFlags(f).filter(x => x[0] === "red");
+  clearForm(); document.activeElement && document.activeElement.blur();
+  render(); toast(fl.length ? `Saved · 🚩 ${fl.length} flag${fl.length > 1 ? "s" : ""}` : `Saved ${f.food}`);
+});
+$("foodCancel").onclick = () => { clearForm(); render(); };
+$("foodList").addEventListener("click", e => {
+  const ed = e.target.closest("[data-editfood]"), del = e.target.closest("[data-delfood]");
+  if (ed) {
+    const f = foods.find(x => x.id === ed.dataset.editfood); if (!f) return;
+    editingFood = f.id;
+    foodMeal = f.slot === "mid-morning" ? "midmorning" : f.slot === "mid-afternoon" ? "midafternoon" : f.meal;
+    $("fFood").value = f.food; $("fServing").value = f.serving || ""; $("fNotes").value = f.notes || "";
+    NUMF.forEach(([k,id]) => $(id).value = f[k] === "" || f[k] === undefined ? "" : f[k]);
+    toggles = { sugar_alcohols: !!f.sugar_alcohols, seed_oil: !!f.seed_oil };
+    $("formTitle").textContent = "Edit food"; $("foodSave").textContent = "Save changes"; $("foodCancel").style.display = "";
+    renderMealSeg(); renderToggles(); renderLiveFlags();
+    $("formTitle").scrollIntoView({ behavior:"smooth", block:"start" });
+  } else if (del) {
+    if (!confirm("Delete this food?")) return;
+    foods = foods.filter(x => x.id !== del.dataset.delfood); saveFoods(); render();
+  }
+});
+$("quickChips").addEventListener("click", e => {
+  const b = e.target.closest("[data-q]"); if (!b) return;
+  const [g, i] = b.dataset.q.split(".").map(Number), [nm, p, serving] = QUICK[g][1][i];
+  $("fFood").value = nm; $("fP").value = p; $("fServing").value = serving;
+  if (g === 2 && !foodMeal.startsWith("mid") && foodMeal !== "snack") { foodMeal = "snack"; renderMealSeg(); }
+  renderLiveFlags(); $("quickAdd").open = false;
+  $("formTitle").scrollIntoView({ behavior:"smooth", block:"start" });
+  toast("Filled in. Add the other numbers if you have them, then Save.");
+});
+
+/* Notes as they go to the sheet / CSV: slot + his notes + flags, so nothing is lost */
+function exportNotes(f, edited){
+  const parts = [];
+  if (f.slot) parts.push(f.slot);
+  if (f.notes) parts.push(f.notes);
+  if (f.sugar_alcohols) parts.push("has sugar alcohols");
+  if (f.seed_oil) parts.push("seed-oil fried");
+  if (edited) parts.push("edited");
+  return parts.join("; ");
+}
+function foodPayload(f, edited){
+  const p = { type:"food", date:f.date, time:f.time, meal:f.meal, food:f.food, serving:f.serving || "" };
+  NUMF.forEach(([k]) => p[k] = f[k] === undefined ? "" : f[k]);
+  p.notes = exportNotes(f, edited);
+  return p;
+}
+
+/* =====================================================================
+   10. SCHEDULE TAB
+   ===================================================================== */
+function renderSchedule(){
+  const tk = today(), tdow = dowOf(tk);
+  $("seasonNote").innerHTML = tk < SEASON_SWITCH
+    ? "<b>Off-season plan, through March 1, 2027.</b> The work blocks are for organizing life and building the 2027 plan. From March 1, the clock times stay the same, but the work blocks become real workdays: estimates, crew scheduling, and clients. All times are Eastern."
+    : "<b>Season plan (from March 1, 2027).</b> Same clock times as the off-season. Work blocks are real workdays: estimates, crew scheduling, and clients. All times are Eastern.";
+  const order = [1,2,3,4,5,6,0], short = ["Su","M","Tu","W","Th","F","Sa"];
+  $("dayPick").innerHTML = order.map(d => `<button data-d="${d}" class="${d === schedDay ? "on" : ""} ${d === tdow ? "today" : ""}">${short[d]}</button>`).join("");
+  // the date of the chosen weekday in the current week (Mon–Sun)
+  const monday = addDays(tk, -((tdow + 6) % 7)), date = addDays(monday, (schedDay + 6) % 7);
+  $("dayTitle").textContent = DAYNAMES[schedDay] + (date === tk ? " · today" : "");
+  const w = workoutFor(date);
+  $("dayWorkout").textContent = "Training: " + (schedDay === 6 && !settings.satChoice[date] ? "Lower body or a long run (you choose)" : workoutLabel(date)) + (w.evening ? " · Soccer in the evening" : "");
+  $("dayBlocks").innerHTML = blocksFor(date, { planB: !!settings.planB[date] }).map(b =>
+    `<li><span class="tm">${fmtRange(b.s, b.e)}</span><span class="tt">${esc(b.t)}${/Posture routine/.test(b.t) ? ` · <a href="${POSTURE_URL}" target="_blank" rel="noopener">video</a>` : ""}</span></li>`).join("");
+  $("weekView").innerHTML = order.map(d => `<button class="wk ${d === tdow ? "today" : ""}" data-d="${d}"><b>${DAYNAMES[d].slice(0,3)}</b>
+    <span class="tags">${WEEK_TAGS[d].map(t => `<span class="tag">${esc(t)}</span>`).join("")}</span></button>`).join("");
+
+  $("rulesFocus").innerHTML = [
+    "60–90 minutes on, then a real 10–15 minute break. Use a 25-minute burst only if you're stuck starting.",
+    "One task per focus block. Most important task first, in Block 1.",
+    "Phone out of reach, Do Not Disturb on, during focus blocks.",
+    "Calls, email, and texts only in the 11:30 am and 3:30 pm windows.",
+    "Breaks are a walk, water, or a short prayer — not the inbox.",
+    "Shut down by 5:00–6:00 pm on weekdays, by 5:00 pm on Saturday.",
+    "Shoot gym or job content when you can; post it in the marketing block (Mon, Wed, Fri afternoons; Saturday if needed).",
+    "Light meal prep is optional on Saturday afternoon, about an hour.",
+    "Monthly review on the last Saturday, before 5:00 pm.",
+    "Faith in the workday: short prayer on breaks, prayer or gratitude at lunch, optional short evening reflection. Sunday stays rest.",
+  ].map(x => `<li>${esc(x)}</li>`).join("");
+  $("rulesScreen").innerHTML = [
+    "Social media and YouTube: 30–45 minutes a day total, at lunch or after dinner, not during focus blocks.",
+    "None in the first hour after waking, and none in the last hour before bed.",
+    "Movies and TV are fine.",
+    "Video games: 8:30–9:30 pm on weeknights, more open on Friday.",
+    "Saturday evening is first for friends and family. No AI or chat after 9:00 pm.",
+  ].map(x => `<li>${esc(x)}</li>`).join("");
+  $("rulesPlanB").innerHTML = [
+    "Water and a grab-and-go breakfast: a big glass of water, then a protein shake, a Greek yogurt cup, or hard-boiled eggs prepped on Saturday.",
+    "Move Bible reading to lunch or the evening, still 15–30 minutes.",
+    "Gym later, around 5:00–6:30 pm. Same workout. Tuesday is still arms and core only. If it runs late, shorten the afternoon focus block and still shut down on time.",
+  ].map(x => `<li>${esc(x)}</li>`).join("") + `<li class="dim">Turn it on with the "Busy morning (Plan B)" switch on Today.</li>`;
+  $("rulesFood").innerHTML = `<ul class="plain small">
+    <li>Sodas, energy drinks, juice — sugar spike, then a crash</li><li>Chips — a lot of salt, no protein</li>
+    <li>Fries and fried food — salt, oil, bloat</li><li>Candy, chocolate, pastries — sugar, skin, crash</li>
+    <li>Fast food — sodium, fried, processed</li><li>Deli meat, hot dogs, sausage — very salty, bloat</li>
+    <li>White bread, sugary cereal — quick spike and crash</li><li>Protein bars with -itol sugars — bloat</li>
+    <li>Alcohol and beer — sleep, skin, bloat, recovery</li><li>A lot of gum — often sugar alcohols</li>
+    <li>Lots of cow's milk — may worsen acne for some</li></ul>
+    <div class="small muted" style="margin-top:6px"><b>Label check:</b> sodium under about 600 mg per meal and 200 mg per snack (about 2,300 mg a day) · added sugar under about 10 g · protein that counts · no -itol sugar alcohols · check the serving size · shorter ingredient list is usually better.</div>`;
+}
+$("dayPick").addEventListener("click", e => { const b = e.target.closest("[data-d]"); if (b) { schedDay = +b.dataset.d; renderSchedule(); } });
+$("weekView").addEventListener("click", e => { const b = e.target.closest("[data-d]"); if (b) { schedDay = +b.dataset.d; renderSchedule(); $("dayTitle").scrollIntoView({ behavior:"smooth", block:"center" }); } });
+$("jumpToday").onclick = () => { schedDay = dowOf(today()); renderSchedule(); };
+
+/* =====================================================================
+   11. HISTORY TAB
+   ===================================================================== */
+const isWin = date => coreDone(date) === 5;
+function currentStreak(){
+  let k = today(), c = 0;
+  if (!isWin(k)) k = addDays(k, -1);                         // today isn't over yet
+  while (isWin(k)) { c++; k = addDays(k, -1); }
+  return c;
+}
+function longestStreak(){
+  const dates = habits.map(h => h.date).sort(); if (!dates.length) return 0;
+  let k = dates[0], end = today(), best = 0, cur = 0;
+  while (k <= end) { if (isWin(k)) { cur++; best = Math.max(best, cur); } else cur = 0; k = addDays(k, 1); }
+  return best;
+}
+function avgWake(days){
+  const tk = today(), from = addDays(tk, -(days - 1));
+  const ts = habits.filter(h => h.habit === "wake" && h.done === "yes" && h.date >= from && h.date <= tk && h.time).map(h => mins(h.time));
+  return ts.length ? { t: minsToTime(ts.reduce((a,b) => a + b, 0) / ts.length), count: ts.length } : null;
+}
+function renderHistory(){
+  const tk = today();
+  $("streaks").innerHTML = `<div class="stat"><b>${currentStreak()} 🔥</b><span>Current streak (days)</span></div>
+    <div class="stat"><b>${longestStreak()}</b><span>Longest streak</span></div>`;
+
+  const monday = addDays(addDays(tk, -((dowOf(tk) + 6) % 7)), weekOffset * 7);
+  const days = [...Array(7)].map((_, i) => addDays(monday, i));
+  const past = days.filter(d => d <= tk), wins = past.filter(isWin).length;
+  const pct = past.length ? Math.round(wins / past.length * 100) : 0;
+  $("wkTitle").textContent = weekOffset === 0 ? "This week" : `Week of ${fmtDate(monday, { month:"short", day:"numeric" })}`;
+  $("wkNext").disabled = weekOffset >= 0; $("wkNext").style.opacity = weekOffset >= 0 ? .3 : 1;
+  const great = wins >= 6;
+  $("wkSummary").innerHTML = `<div class="row"><b style="font-size:28px" class="${pct >= 80 ? "green" : ""}">${pct}%</b>
+    <span class="muted small grow">Core 5 wins: ${wins} of ${past.length} day${past.length === 1 ? "" : "s"} so far · target 80%</span></div>
+    ${great ? `<div class="green small" style="margin-top:4px">Great week! 🎉</div>` : past.length === 7 ? "" : `<div class="small muted" style="margin-top:4px">${Math.max(0, 6 - wins)} more win${6 - wins === 1 ? "" : "s"} for a great week (6 of 7).</div>`}`;
+  $("weekList").innerHTML = days.map(d => {
+    const fut = d > tk, w = isWin(d), c = coreDone(d);
+    return `<div class="${fut ? "fut" : w ? "win" : d < tk ? "miss" : ""}">${DAYNAMES[dowOf(d)].slice(0,3)}<b>${fut ? "·" : w ? "✓" : c + "/5"}</b></div>`;
+  }).join("");
+
+  const w7 = avgWake(7), w30 = avgWake(30);
+  $("wakeStats").innerHTML = [[w7, "Last 7 days"], [w30, "Last 30 days"]].map(([w, l]) =>
+    `<div class="stat"><b class="${w ? (mins(w.t) <= 7*60 + 10 ? "green" : "amber") : ""}">${w ? fmt12(w.t) : "–"}</b><span>${l}${w ? ` · ${w.count} day${w.count === 1 ? "" : "s"}` : ""}</span></div>`).join("");
+
+  // Log: habits and foods by date
+  const dates = Array.from(new Set([...habits.filter(h => h.done === "yes").map(h => h.date), ...foods.map(f => f.date)])).sort().reverse();
+  $("logList").innerHTML = dates.length ? dates.slice(0, logDays).map(d => {
+    const hs = habits.filter(h => h.date === d && h.done === "yes").sort((a,b) => a.time.localeCompare(b.time));
+    const fs = foods.filter(f => f.date === d).sort((a,b) => a.time.localeCompare(b.time));
+    const prot = fs.reduce((a,f) => a + n(f.protein_g), 0);
+    return `<div class="logday"><h4><span>${esc(fmtDate(d, { weekday:"short", month:"short", day:"numeric" }))}</span>
+      <span class="${isWin(d) ? "green" : "muted"} small">Core ${coreDone(d)}/5 · ${Math.round(prot)} g protein</span></h4>
+      ${hs.length ? `<ul>${hs.map(h => `<li>${fmt12(h.time)} · ${esc(HABIT_NAME[h.habit] || h.habit)}${h.notes ? " — " + esc(h.notes) : ""}</li>`).join("")}</ul>` : ""}
+      ${fs.length ? `<ul>${fs.map(f => `<li>${fmt12(f.time)} · 🍽️ ${esc(f.food)} (${esc(f.slot || f.meal)}) · ${r1(n(f.protein_g))} g${foodFlags(f).some(x => x[0] === "red") ? " 🚩" : ""}</li>`).join("")}</ul>` : ""}
+    </div>`;
+  }).join("") : `<div class="empty">Nothing logged yet.</div>`;
+  $("logMore").style.display = dates.length > logDays ? "" : "none";
+}
+$("wkPrev").onclick = () => { weekOffset--; renderHistory(); };
+$("wkNext").onclick = () => { if (weekOffset < 0) { weekOffset++; renderHistory(); } };
+$("logMore").onclick = () => { logDays += 14; renderHistory(); };
+
+/* =====================================================================
+   12. SETTINGS: sync, reminders, JSON + CSV backup
+   ===================================================================== */
+const fmtStamp = iso => iso ? new Date(iso).toLocaleString("en-US", { timeZone:TZ, month:"short", day:"numeric", hour:"numeric", minute:"2-digit" }) : "never";
+function renderSettings(){
+  if (document.activeElement !== $("sheetsUrl")) $("sheetsUrl").value = settings.sheetsUrl;
+  $("syncStatus").innerHTML = settings.sheetsUrl
+    ? `Last sent: <b>${fmtStamp(settings.lastSync)}</b>${settings.lastSyncStatus ? " · " + esc(settings.lastSyncStatus) : ""}<br>Waiting to send: <b>${queue.length}</b>${settings.lastTest ? `<br>Test: ${esc(settings.lastTest)}` : ""}`
+    : `<span class="muted">Not connected. The app works fully without it.</span>${settings.lastTest ? `<br>${esc(settings.lastTest)}` : ""}`;
+  $("syncNow").style.display = queue.length ? "" : "none";
+  const np = "Notification" in window ? Notification.permission : "unsupported";
+  $("notifStatus").textContent = np === "granted" ? "Notifications are on. They show when the app is open or recently used."
+    : np === "denied" ? "Notifications are blocked. Turn them on in iPhone Settings → Notifications → Henry's Plan."
+    : np === "unsupported" ? "This browser can't show notifications. On iPhone, add the app to the Home Screen first (iOS 16.4 or newer)."
+    : "Notifications are off.";
+  $("notifBtn").style.display = np === "default" ? "" : "none";
+  $("aboutInfo").innerHTML = `Time zone: America/New_York (fixed).<br>${habits.length} habit rows · ${foods.length} food rows on this phone.<br>Data is saved only on this phone. Export a backup now and then.`;
+}
+$("saveUrl").onclick = () => {
+  const u = $("sheetsUrl").value.trim();
+  if (u && !/^https:\/\/script\.google(usercontent)?\.com\//.test(u)) { alert("That doesn't look like an Apps Script web app URL. It should start with https://script.google.com/"); return; }
+  settings.sheetsUrl = u; settings.lastTest = ""; saveSettings();
+  if (!u) { queue = []; saveQueue(); }
+  toast(u ? "Saved. New entries will sync." : "Sync turned off."); renderSettings(); flushQueue();
+};
+$("testUrl").onclick = async () => {
+  const u = $("sheetsUrl").value.trim();
+  if (u && u !== settings.sheetsUrl) { settings.sheetsUrl = u; saveSettings(); }
+  settings.lastTest = "Testing…"; renderSettings();
+  await testSheets(); renderSettings();
+};
+$("syncNow").onclick = () => flushQueue();
+$("notifBtn").onclick = async () => {
+  try { await Notification.requestPermission(); } catch(e){}
+  renderSettings(); checkNotify();
+};
+
+/* File helpers. On iPhone the share sheet lets him "Save to Files". */
+async function saveFile(name, text, type){
+  const file = new File([text], name, { type });
+  try { if (navigator.canShare && navigator.canShare({ files:[file] })) { await navigator.share({ files:[file], title:name }); return; } }
+  catch (e) { if (e && e.name === "AbortError") return; }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+const readFile = f => f.text();
+
+/* JSON backup */
+$("jsonExport").onclick = () => saveFile(`henrys-plan-backup-${today()}.json`,
+  JSON.stringify({ app:"henrys-plan", version:1, exportedAt:new Date().toISOString(), habits, food:foods, settings }, null, 2), "application/json");
+$("jsonImport").onclick = () => $("fileJson").click();
+$("fileJson").addEventListener("change", async e => {
+  const file = e.target.files[0]; e.target.value = ""; if (!file) return;
+  try {
+    const o = JSON.parse(await readFile(file));
+    if (!o || !Array.isArray(o.habits) || !Array.isArray(o.food)) throw new Error("This isn't a Henry's Plan backup.");
+    const H = o.habits.map(cleanHabit).filter(Boolean), F = o.food.map(cleanFood).filter(Boolean);
+    if (!confirm(`Restore ${H.length} habit rows and ${F.length} food rows?\n\nThis REPLACES what's on this phone now.`)) return;
+    habits = H; foods = F;
+    if (o.settings && typeof o.settings === "object") settings = Object.assign(defaultSettings(), o.settings);
+    saveHabits(); saveFoods(); saveSettings(); render(); toast("Backup restored");
+  } catch (err) { alert("Import failed: " + err.message); }
+});
+function cleanHabit(h){
+  if (!h || !/^\d{4}-\d{2}-\d{2}$/.test(h.date) || !HABIT_IDS.includes(h.habit)) return null;
+  return { id:String(h.id || uid()), date:h.date, time:/^\d{2}:\d{2}$/.test(h.time) ? h.time : "", habit:h.habit,
+    done: String(h.done).toLowerCase() === "yes" ? "yes" : "no", notes:String(h.notes ?? ""), updated:h.updated || Date.now() };
+}
+function cleanFood(f){
+  if (!f || !/^\d{4}-\d{2}-\d{2}$/.test(f.date) || !f.food) return null;
+  const meal = ["breakfast","lunch","dinner","snack"].includes(f.meal) ? f.meal : "snack";
+  const o = { id:String(f.id || uid()), date:f.date, time:/^\d{2}:\d{2}$/.test(f.time) ? f.time : "12:00", meal,
+    slot: ["mid-morning","mid-afternoon"].includes(f.slot) ? f.slot : "", food:String(f.food), serving:String(f.serving ?? ""),
+    notes:String(f.notes ?? ""), sugar_alcohols:!!f.sugar_alcohols, seed_oil:!!f.seed_oil, updated:f.updated || Date.now() };
+  NUMF.forEach(([k]) => o[k] = numOrBlank(f[k]));
+  return o;
+}
+
+/* CSV (exact sheet columns) */
+const H_COLS = ["date","time","habit","done","notes"];
+const F_COLS = ["date","time","meal","food","serving","calories","protein_g","carbs_g","fat_g","sugar_g","sodium_mg","fiber_g","notes"];
+const csvCell = v => { const s = String(v ?? ""); return /[",\n\r]/.test(s) ? `"${s.replace(/"/g,'""')}"` : s; };
+const toCSV = (cols, rows) => [cols.join(","), ...rows.map(r => cols.map(c => csvCell(r[c])).join(","))].join("\n") + "\n";
+function parseCSV(text){
+  const rows = []; let row = [], cell = "", q = false;
+  text = text.replace(/^﻿/, "");
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i+1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+    else if (c === '"') q = true;
+    else if (c === ",") { row.push(cell); cell = ""; }
+    else if (c === "\n" || c === "\r") { if (c === "\r" && text[i+1] === "\n") i++; row.push(cell); rows.push(row); row = []; cell = ""; }
+    else cell += c;
+  }
+  if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
+  return rows.filter(r => r.some(x => x.trim() !== ""));
+}
+/* Map rows to objects by header (if the first row is a header), otherwise by the exact column order. Unknown columns are ignored. */
+function csvObjects(text, cols){
+  const rows = parseCSV(text); if (!rows.length) return [];
+  const first = rows[0].map(x => x.trim().toLowerCase());
+  let idx = cols.map((c, i) => i), body = rows;
+  if (cols.every(c => first.includes(c))) { idx = cols.map(c => first.indexOf(c)); body = rows.slice(1); }
+  return body.map(r => Object.fromEntries(cols.map((c, i) => [c, (r[idx[i]] ?? "").trim()])));
+}
+function normTime(t){ const m = /^(\d{1,2}):(\d{2})/.exec(t || ""); return m ? `${pad(+m[1])}:${m[2]}` : ""; }
+function normDate(d){ const m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(d || ""); return m ? `${m[1]}-${pad(+m[2])}-${pad(+m[3])}` : ""; }
+
+$("csvExpH").onclick = () => saveFile(`habits-${today()}.csv`,
+  toCSV(H_COLS, [...habits].sort((a,b) => (a.date + a.time).localeCompare(b.date + b.time))), "text/csv");
+$("csvExpF").onclick = () => saveFile(`food-${today()}.csv`,
+  toCSV(F_COLS, [...foods].sort((a,b) => (a.date + a.time).localeCompare(b.date + b.time)).map(f => ({ ...f, notes: exportNotes(f, false) }))), "text/csv");
+$("csvImpH").onclick = () => $("fileCsvH").click();
+$("csvImpF").onclick = () => $("fileCsvF").click();
+$("fileCsvH").addEventListener("change", async e => {
+  const file = e.target.files[0]; e.target.value = ""; if (!file) return;
+  const objs = csvObjects(await readFile(file), H_COLS);
+  let ok = 0, skip = 0;
+  for (const o of objs) {
+    const date = normDate(o.date), habit = o.habit.toLowerCase();
+    if (!date || !HABIT_IDS.includes(habit)) { skip++; continue; }
+    upsertHabit(date, habit, { time: normTime(o.time), done: o.done.toLowerCase() === "yes" ? "yes" : "no", notes: o.notes }, { sync:false });
+    if (habit === "saturday_training" && ["lower","long_run"].includes(o.notes)) settings.satChoice[date] = o.notes;
+    ok++;
+  }
+  saveSettings(); render(); alert(`Imported ${ok} habit row${ok === 1 ? "" : "s"}.${skip ? ` Skipped ${skip} that didn't match.` : ""}`);
+});
+$("fileCsvF").addEventListener("change", async e => {
+  const file = e.target.files[0]; e.target.value = ""; if (!file) return;
+  const objs = csvObjects(await readFile(file), F_COLS);
+  let ok = 0, skip = 0, dup = 0;
+  for (const o of objs) {
+    const date = normDate(o.date), meal = o.meal.toLowerCase();
+    if (!date || !o.food || !["breakfast","lunch","dinner","snack"].includes(meal)) { skip++; continue; }
+    // pull the slot and flags back out of notes
+    let tokens = o.notes ? o.notes.split(";").map(s => s.trim()).filter(Boolean) : [];
+    const slot = tokens.find(t => t === "mid-morning" || t === "mid-afternoon") || "";
+    const f = { id:uid(), date, time: normTime(o.time) || "12:00", meal, slot, food:o.food, serving:o.serving,
+      sugar_alcohols: tokens.includes("has sugar alcohols"), seed_oil: tokens.includes("seed-oil fried"), updated:Date.now() };
+    tokens = tokens.filter(t => !["mid-morning","mid-afternoon","has sugar alcohols","seed-oil fried","edited"].includes(t));
+    f.notes = tokens.join("; ");
+    NUMF.forEach(([k]) => f[k] = numOrBlank(o[k]));
+    if (foods.some(x => x.date === f.date && x.time === f.time && x.food === f.food && x.meal === f.meal)) { dup++; continue; }
+    foods.push(f); ok++;
+  }
+  saveFoods(); render(); alert(`Imported ${ok} food row${ok === 1 ? "" : "s"}.${dup ? ` ${dup} already here.` : ""}${skip ? ` Skipped ${skip} that didn't match.` : ""}`);
+});
+
+/* =====================================================================
+   13. RENDER + START
+   ===================================================================== */
+/* =====================================================================
+   12b. SUGGESTIONS, LINKS, AND ASK CLAUDE
+   - Food ideas: from his meal list, today's protein and sodium, and the clock.
+   - Links: fresh YouTube / Google searches (never go stale).
+   - Ask Claude: opens claude.ai with today's numbers filled in (also copied).
+     Off from 9:00 pm to 7:00 am, matching "AI off at 9:00".
+   ===================================================================== */
+const yt = q => "https://www.youtube.com/results?search_query=" + encodeURIComponent(q);
+const web = q => "https://www.google.com/search?q=" + encodeURIComponent(q);
+const ytLink = (q, label = "▶ Form") => `<a class="yt" href="${yt(q)}" target="_blank" rel="noopener">${label}</a>`;
+const SALTY = /jerky|tuna|rotisserie|chili|cottage|string cheese|taco/i;
+
+function aiOff(){ const t = mins(nyNow().time); return t >= 21*60 || t < 7*60; }
+async function askClaude(prompt){
+  if (aiOff()) { toast("AI off from 9:00 pm to 7:00 am. Back in the morning."); return; }
+  try { await navigator.clipboard.writeText(prompt); } catch(e){}
+  window.open("https://claude.ai/new?q=" + encodeURIComponent(prompt), "_blank", "noopener");
+  toast("Opening Claude. Your question is also copied.");
+}
+const GOALS = "Goals: lean muscle at about 155 lb (slow gain), 155 g protein a day, about 2,400–2,600 calories, sodium cap about 2,300 mg, more energy, clear skin, less bloat. I avoid sugar alcohols (-itol), seed-oil fried food, and processed food. Meals should take about 10 minutes with a pan, microwave, sheet pan, or air fryer.";
+
+function mealWindow(date){
+  const t = date === today() ? mins(nyNow().time) : 12*60;
+  if (t < 10*60)       return { g:0, label:"Breakfast",          meal:"breakfast" };
+  if (t < 12*60)       return { g:2, label:"Mid-morning snack",  meal:"midmorning" };
+  if (t < 14*60 + 30)  return { g:1, label:"Lunch",              meal:"lunch" };
+  if (t < 17*60 + 30)  return { g:2, label:"Mid-afternoon snack", meal:"midafternoon" };
+  if (t < 20*60 + 30)  return { g:1, label:"Dinner",             meal:"dinner" };
+  return { g:2, label:"Evening snack", meal:"snack" };
+}
+function dayTotals(date){
+  const t = { calories:0, protein_g:0, sugar_g:0, sodium_mg:0 };
+  foods.filter(f => f.date === date).forEach(f => Object.keys(t).forEach(k => t[k] += n(f[k])));
+  return t;
+}
+function suggestions(date){
+  const w = mealWindow(date), tot = dayTotals(date), left = Math.max(0, PROTEIN_GOAL - tot.protein_g);
+  const eaten = new Set(foods.filter(f => f.date === date).map(f => f.food.toLowerCase()));
+  const saltHeavy = tot.sodium_mg > 1500;
+  let pool = QUICK[w.g][1].map(([nm, p, serving], i) => ({ nm, p, serving, i, salty: SALTY.test(nm) }))
+    .filter(x => !eaten.has(x.nm.toLowerCase()));
+  pool.sort((a, b) => {
+    if (saltHeavy && a.salty !== b.salty) return a.salty ? 1 : -1;     // lean lower-salt when sodium is already high
+    if (left <= 0) return a.p - b.p;                                    // goal hit: keep it light
+    const fa = a.p <= left + 10, fb = b.p <= left + 10;                 // fits what's left
+    if (fa !== fb) return fa ? -1 : 1;
+    return b.p - a.p;
+  });
+  return { w, tot, left, saltHeavy, list: pool.slice(0, 3) };
+}
+function renderIdeas(){
+  const s = suggestions(selDate);
+  let head = s.left > 0
+    ? `<b>${s.w.label}</b> · <span class="green">${Math.round(s.left)} g protein to go</span>`
+    : `<b>${s.w.label}</b> · <span class="green">protein goal hit</span>, keep it light`;
+  if (s.saltHeavy) head += `<div class="small amber">Sodium is already ${Math.round(s.tot.sodium_mg)} mg, so these lean lower-salt.</div>`;
+  $("ideas").innerHTML = `<div class="small" style="margin-bottom:4px">${head}</div>` + (s.list.length ? s.list.map(x =>
+    `<div class="sugg"><span class="nm">${esc(x.nm)}<small>${x.p} g protein · ${esc(x.serving)}</small></span>
+      ${ytLink(x.nm + " easy high protein recipe", "▶ How")}
+      <button class="iconbtn" data-use="${s.w.g}.${x.i}" data-usemeal="${s.w.meal}">Use</button></div>`).join("")
+    : `<div class="empty">You've had everything on the list for this meal today. Ask Claude for something new.</div>`);
+  $("askFood").disabled = aiOff(); $("askFood").style.opacity = aiOff() ? .5 : 1;
+  $("askFood").textContent = aiOff() ? "💬 Ask Claude (AI off until 7:00 am)" : "💬 Ask Claude for options and an honest opinion";
+  $("readLinks").innerHTML = [
+    ["▶", yt("high protein meal prep 1 hour chicken rice eggs"), "Saturday meal prep, 1 hour", "YouTube"],
+    ["▶", yt("air fryer chicken breast juicy"), "Air fryer chicken breast", "YouTube"],
+    ["▶", yt("high protein low sodium snacks"), "High-protein, low-sodium snacks", "YouTube"],
+    ["📖", web("creatine monohydrate 5g daily research summary"), "Creatine monohydrate: what the research says", "Google"],
+    ["📖", web("sugar alcohols erythritol maltitol bloating"), "Sugar alcohols and bloating", "Google"],
+    ["📖", web("diet and acne high glycemic dairy research"), "Diet and skin: sugar, dairy, acne", "Google"],
+    ["📖", web("how to read a nutrition label sodium added sugar"), "Reading a nutrition label", "Google"],
+    ["📖", web("how much water per day active adult oz"), "Water: how much you need", "Google"],
+  ].map(([i, href, t, src]) => `<li><a href="${href}" target="_blank" rel="noopener"><i>${i}</i><span class="grow">${t}</span><small>${src}</small></a></li>`).join("");
+}
+function foodsText(date){
+  const fs = foods.filter(f => f.date === date).sort((a,b) => a.time.localeCompare(b.time));
+  return fs.length ? fs.map(f => `- ${fmt12(f.time)} ${f.slot || f.meal}: ${f.food}${f.serving ? " (" + f.serving + ")" : ""}, ${r1(n(f.protein_g))} g protein${f.sodium_mg !== "" ? ", " + Math.round(n(f.sodium_mg)) + " mg sodium" : ""}${f.sugar_g !== "" ? ", " + r1(n(f.sugar_g)) + " g sugar" : ""}`).join("\n") : "- nothing logged yet";
+}
+$("askFood").onclick = () => {
+  const s = suggestions(selDate);
+  askClaude(`I'm Henry. It's ${fmt12(nyNow().time)} Eastern, time for my ${s.w.label.toLowerCase()}.
+So far today: ${Math.round(s.tot.protein_g)} g protein (${Math.round(s.left)} g to go), ${s.tot.calories ? Math.round(s.tot.calories) + " calories" : "calories not logged"}, ${Math.round(s.tot.sodium_mg)} mg sodium, ${r1(s.tot.sugar_g)} g sugar.
+What I ate:
+${foodsText(selDate)}
+${GOALS}
+Give me 3 quick options for this meal that fit what's left, with rough protein and sodium for each. Then give me an honest, short opinion on how today's eating is going. Keep it brief.`);
+};
+$("ideas").addEventListener("click", e => {
+  const b = e.target.closest("[data-use]"); if (!b) return;
+  const [g, i] = b.dataset.use.split(".").map(Number), [nm, p, serving] = QUICK[g][1][i];
+  clearForm(); foodMeal = b.dataset.usemeal; renderMealSeg();
+  $("fFood").value = nm; $("fP").value = p; $("fServing").value = serving; renderLiveFlags();
+  $("formTitle").scrollIntoView({ behavior:"smooth", block:"start" });
+  toast("Filled in. Add the other numbers if you have them, then Save.");
+});
+$("foodList").addEventListener("click", e => {
+  const b = e.target.closest("[data-askfood]"); if (!b) return;
+  const f = foods.find(x => x.id === b.dataset.askfood); if (!f) return;
+  const v = k => f[k] === "" || f[k] === undefined ? "?" : r1(n(f[k]));
+  const fl = foodFlags(f).map(x => x[1]).join("; ");
+  askClaude(`I'm Henry. Give me an honest, short opinion on this food for my goals, and 2 better swaps with similar protein if it's not a good pick.
+Food: ${f.food}${f.serving ? " (" + f.serving + ")" : ""}, ${f.slot || f.meal}.
+${v("calories")} cal, ${v("protein_g")} g protein, ${v("carbs_g")} g carbs, ${v("fat_g")} g fat, ${v("sugar_g")} g sugar, ${v("sodium_mg")} mg sodium, ${v("fiber_g")} g fiber.${f.notes ? " Notes: " + f.notes + "." : ""}${fl ? " My app flagged: " + fl + "." : ""}
+${GOALS}`);
+});
+$("askDay").onclick = () => {
+  const d = selDate, tot = dayTotals(d), wk = getHabit(d, "wake");
+  const core = CORE.map(h => `${h.name}: ${isDone(d, h.id) ? "done" : "not yet"}`).join(", ");
+  const bonus = BONUS.filter(h => isDone(d, h.id)).map(h => h.name).join(", ") || "none yet";
+  askClaude(`I'm Henry. It's ${fmt12(nyNow().time)} Eastern on ${DAYNAMES[dowOf(d)]}.
+Core 5: ${core}.
+Bonus done: ${bonus}.
+Woke up: ${wk && wk.done === "yes" ? fmt12(wk.time) : "not logged"} (goal 7:00 am).
+Today's training: ${workoutLabel(d)}.
+Food so far: ${Math.round(tot.protein_g)} of 155 g protein, ${tot.calories ? Math.round(tot.calories) + " calories" : "calories not logged"}, ${Math.round(tot.sodium_mg)} mg sodium.
+${foodsText(d)}
+${GOALS}
+What should I focus on for the rest of today? Give me 3 short, practical suggestions and an honest one-line take on how the day is going. No lecture.`);
+};
+function renderAskDay(){
+  const off = aiOff();
+  $("askDay").disabled = off; $("askDay").style.opacity = off ? .5 : 1;
+  $("askDay").textContent = off ? "💬 Ask Claude (AI off until 7:00 am)" : "💬 Ask Claude: what should I focus on now?";
+}
+
+function render(){
+  $("hdrSub").textContent = curTab === "today" ? fmtDate(today()) + " · Eastern" : SUBTITLE[curTab];
+  if (curTab === "today") { renderToday(); renderAskDay(); }
+  else if (curTab === "food") { renderFood(); renderIdeas(); }
+  else if (curTab === "schedule") renderSchedule();
+  else if (curTab === "history") renderHistory();
+  else renderSettings();
+}
+/* New day while the app is open: move along with it */
+let lastToday = today();
+function tick(){
+  const tk = today();
+  if (tk !== lastToday) { if (selDate === lastToday) selDate = tk; lastToday = tk; }
+  checkNotify();
+  if (curTab === "today" && !document.querySelector(".modal.open") && !document.activeElement.matches("input,textarea")) render();
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { tick(); flushQueue(); } });
+setInterval(tick, 60000);
+
+/* Offline: register the service worker (caches the app files) */
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+}
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+pruneOld(); saveSettings();
+render();
+flushQueue();
+checkNotify();
+})();
+</script>
+</body>
+</html>
