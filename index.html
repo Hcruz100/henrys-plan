@@ -370,6 +370,15 @@
     </div>
 
     <div id="januaryCard"></div>
+
+    <div class="card">
+      <h2>📓 Notion</h2>
+      <div class="small muted">At night, send your day to Notion. It copies a summary, then opens Notion so you can paste it into your Daily log.</div>
+      <div class="row2" style="margin-top:10px">
+        <button class="btn sm" id="nSendDay">📤 Send today to Notion</button>
+        <button class="btn sec sm" id="nOpenT">📓 Open my Notion</button>
+      </div>
+    </div>
   </section>
 
   <!-- ============================ FOOD ============================ -->
@@ -492,6 +501,7 @@
   <!-- ============================ SETTINGS ============================ -->
   <!-- ============================ ME ============================ -->
   <section class="tab" id="tab-me">
+    <button class="btn sec sm" id="nOpenM" style="margin-bottom:12px">📓 Open my Notion</button>
     <div class="card">
       <h2>📊 My progress (last 14 days)</h2>
       <div id="progressBox"></div>
@@ -596,6 +606,16 @@
       <div class="row2">
         <button class="btn sm" id="heSave">Save habits</button>
         <button class="btn sec sm" id="heReset">Reset to default</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📓 My Notion</h2>
+      <div class="small muted">Paste the link to your own Notion page. In Notion, tap ••• then Copy link. It stays on this phone only.</div>
+      <input type="url" id="notionUrl" placeholder="https://www.notion.so/..." autocomplete="off">
+      <div class="row2" style="margin-top:8px">
+        <button class="btn sm" id="notionSave">Save link</button>
+        <button class="btn sec sm" id="nOpenS">📓 Open my Notion</button>
       </div>
     </div>
 
@@ -844,7 +864,13 @@ const ES = {
   "That PIN didn't match anyone else's profile.":"Ese PIN no es de ningún otro perfil.",
   "Ask someone else to set up their profile first. Then their PIN can reset yours.":"Pide a otra persona que configure su perfil primero. Con su PIN se puede restablecer el tuyo.",
   "Change PIN":"Cambiar PIN", "Type a new 4-digit PIN.":"Escribe un PIN nuevo de 4 dígitos.", "Delete":"Borrar", "Cancel":"Cancelar",
-  "Profile":"Perfil", "🔒 Sign out / switch":"🔒 Salir / cambiar",
+  "Profile":"Perfil",
+  "📓 Notion":"📓 Notion", "📤 Send today to Notion":"📤 Enviar hoy a Notion", "📓 Open my Notion":"📓 Abrir mi Notion", "📓 My Notion":"📓 Mi Notion",
+  "At night, send your day to Notion. It copies a summary, then opens Notion so you can paste it into your Daily log.":"En la noche, envía tu día a Notion. Copia un resumen y abre Notion para que lo pegues en tu registro diario.",
+  "Paste the link to your own Notion page. In Notion, tap ••• then Copy link. It stays on this phone only.":"Pega el enlace de tu propia página de Notion. En Notion, toca ••• y luego Copiar enlace. Solo se guarda en este teléfono.",
+  "Save link":"Guardar enlace", "Notion link saved":"Enlace de Notion guardado", "Notion link removed":"Enlace de Notion borrado", "That isn't a Notion link.":"Ese no es un enlace de Notion.",
+  "Copied. Paste it into today's Daily log.":"Copiado. Pégalo en el registro de hoy.", "Couldn't copy. Try again.":"No se pudo copiar. Intenta otra vez.",
+  "Core done":"Hábitos principales", "Extras":"Extras", "Food":"Comida", "Weight":"Peso", "Reading":"Leyendo", "Note":"Nota", "🔒 Sign out / switch":"🔒 Salir / cambiar",
   "Each profile keeps its own habits, food, settings and Sheets link. You stay signed in for 6 months on this phone. Tap Sign out / switch to change profiles; the next person needs their PIN.":"Cada perfil tiene sus propios hábitos, comidas, ajustes y enlace de Sheets. La sesión dura 6 meses en este teléfono. Toca Salir / cambiar para cambiar de perfil; la otra persona necesita su PIN.",
   /* ---- tabs + headings ---- */
   "Today":"Hoy", "Food":"Comida", "Schedule":"Horario", "History":"Historial", "Me":"Yo", "Settings":"Ajustes",
@@ -2767,6 +2793,46 @@ $("checkinCard").addEventListener("click", e => {
     saveSettings(); toast("Check-in saved"); render();
   }
 });
+// ---- Notion (no keys: copy + open; each profile saves its own link) ----
+const NOTION_RE = /^https:\/\/([a-z0-9-]+\.)*notion\.(so|site|com)\//i;
+function notionLink(){ const u = (settings.notionUrl || "").trim(); return NOTION_RE.test(u) ? u : "https://www.notion.so/"; }
+function openNotion(){ window.open(notionLink(), "_blank", "noopener"); }
+function daySummary(date){
+  const T = I18N.T, L = [];
+  L.push(fmtDate(date));
+  const core = CORE.filter(h => isDone(date, h.id)).length;
+  L.push(`${T("Core done")}: ${core}/${CORE.length}${core === CORE.length ? " ✅" : ""}`);
+  CORE.forEach(h => L.push(`${isDone(date, h.id) ? "☑" : "☐"} ${T(h.name)}`));
+  const extra = BONUS.filter(h => isDone(date, h.id)).map(h => T(h.name));
+  if (extra.length) L.push(`${T("Extras")}: ${extra.join(", ")}`);
+  const fs = foods.filter(f => f.date === date);
+  L.push(`${T("Protein")}: ${Math.round(proteinFor(date))} g / ${PROTEIN_GOAL} g`);
+  if (fs.length) L.push(`${T("Food")}: ${fs.map(f => f.food).join(", ")}`);
+  const a = (settings.checkins || {})[date] || {};
+  SCALE_QS.forEach(([k, label]) => { if (a[k]) L.push(`${T(label)} ${a[k]}/5`); });
+  if (a.weight) L.push(`${T("Weight")}: ${a.weight} lb`);
+  if ((a.text || "").trim()) L.push(`${T(a.q || "Note")} ${a.text.trim()}`);
+  (settings.bookNotes || []).filter(x => x.date === date).forEach(x => L.push(`📖 ${x.book} · ${x.ch}: ${x.text}`));
+  if (settings.book && settings.book.title) L.push(`📖 ${T("Reading")}: ${settings.book.title} (${settings.book.lastChapter}/${settings.book.chapters})`);
+  (settings.workouts || []).filter(w => w.date === date).forEach(w =>
+    L.push(`🏃 ${T(w.type)}${w.dist ? ` · ${w.dist} mi` : ""}${w.min ? ` · ${w.min} min` : ""}${w.hr ? ` · HR ${w.hr}` : ""}${w.notes ? ` · ${w.notes}` : ""}`));
+  return L.join("\n");
+}
+async function sendDayToNotion(){
+  let ok = true;
+  try { await navigator.clipboard.writeText(daySummary(selDate)); } catch(e){ ok = false; }
+  openNotion();
+  toast(ok ? "Copied. Paste it into today's Daily log." : "Couldn't copy. Try again.");
+}
+["nOpenT", "nOpenM", "nOpenS"].forEach(id => $(id).addEventListener("click", openNotion));
+$("nSendDay").addEventListener("click", sendDayToNotion);
+$("notionSave").addEventListener("click", () => {
+  const u = $("notionUrl").value.trim();
+  if (u && !NOTION_RE.test(u)) { toast("That isn't a Notion link."); return; }
+  settings.notionUrl = u; saveSettings(); toast(u ? "Notion link saved" : "Notion link removed");
+});
+$("notionUrl").value = settings.notionUrl || "";
+
 function renderProgress(){
   const ci = settings.checkins || {}, tk = today(), days = [];
   for (let i = 13; i >= 0; i--) days.push(addDays(tk, -i));
