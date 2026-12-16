@@ -850,6 +850,12 @@
       </div>
     </div>
 
+    <div class="card" data-sec="settings-my-ai">
+      <h2>🤖 My AI helper</h2>
+      <div class="small muted">Every 💬 Ask button opens this AI with your question already typed in (and copied, in case the box is empty). Sign in to it once in your browser.</div>
+      <div class="seg" id="aiSeg" data-noi18n style="margin-top:8px"><button type="button" data-v="claude">Claude</button><button type="button" data-v="grok">Grok</button><button type="button" data-v="chatgpt">ChatGPT</button></div>
+    </div>
+
     <div class="card" data-sec="settings-my-notion">
       <h2>📓 My Notion</h2>
       <div class="small muted">Paste the link to your own Notion page. In Notion, tap ••• then Copy link. It stays on this phone only.</div>
@@ -1122,6 +1128,7 @@ const ES = {
   "🤖 Assistant":"🤖 Asistente",
   "Go":"Ir",
   "💬 Ask Claude":"💬 Preguntar a Claude",
+  "🤖 My AI helper":"🤖 Mi asistente de IA", "Every 💬 Ask button opens this AI with your question already typed in (and copied, in case the box is empty). Sign in to it once in your browser.":"Cada botón 💬 Preguntar abre esta IA con tu pregunta ya escrita (y copiada, por si el cuadro sale vacío). Inicia sesión una vez en tu navegador.",
   "What can I say?":"¿Qué puedo decir?",
   "Call mom tomorrow 6pm · spent 20 on gas · what's next?":"Llamar a Juan mañana 6pm · gasté 20 en gasolina · ¿qué sigue?",
   "✅ My tasks":"✅ Mis tareas",
@@ -1543,7 +1550,7 @@ const ES = {
   "High-protein, low-sodium snacks":"Meriendas altas en proteína y bajas en sodio",
   "You've had everything on the list for this meal today. Ask Claude for something new.":"Ya comiste todo lo de la lista para esta comida hoy. Pide a Claude algo nuevo.",
   "Food ideas are built from your own meal list, today's protein, and the time of day. Video and article buttons open a fresh YouTube or Google search, so the results are always current.":"Las ideas salen de tu lista de comidas, la proteína de hoy y la hora. Los botones de video y artículo abren una búsqueda nueva en YouTube o Google, así que siempre están al día.",
-  "Opening Claude. Your question is also copied.":"Abriendo Claude. Tu pregunta también está copiada.", "AI off from 9:00 pm to 7:00 am. Back in the morning.":"IA apagada de 9:00 pm a 7:00 am. Vuelve en la mañana.",
+  "Opening Claude. Your question is also copied.":"Abriendo Claude. Tu pregunta también está copiada.", "Opening Grok. Your question is also copied.":"Abriendo Grok. Tu pregunta también está copiada.", "Opening ChatGPT. Your question is also copied.":"Abriendo ChatGPT. Tu pregunta también está copiada.", "💬 Ask buttons now open Claude":"💬 Los botones Preguntar ahora abren Claude", "💬 Ask buttons now open Grok":"💬 Los botones Preguntar ahora abren Grok", "💬 Ask buttons now open ChatGPT":"💬 Los botones Preguntar ahora abren ChatGPT", "AI off from 9:00 pm to 7:00 am. Back in the morning.":"IA apagada de 9:00 pm a 7:00 am. Vuelve en la mañana.",
   "Soda / energy drink / juice: sugar spike, then a crash":"Refresco / bebida energética / jugo: sube el azúcar y luego baja de golpe",
   "Chips: a lot of salt, easy to overeat, no protein":"Papitas: mucha sal, fácil comer de más, sin proteína", "Fried food: salt, oil, bloat":"Fritos: sal, aceite, hinchazón",
   "Sweets: sugar, skin, energy crash":"Dulces: azúcar, piel, bajón de energía", "Fast food: sodium, fried, processed":"Comida rápida: sodio, frita, procesada",
@@ -1719,7 +1726,9 @@ function T(s){
   const out = tr(core);
   return out == null ? s : m[1] + out + m[3];
 }
-const I = window.I18N = { lang:"en", loc:"en-US", T };
+const I = window.I18N = { lang:"en", loc:"en-US", T, ai:"Claude" };
+const aiName = s => (s && I.ai !== "Claude" && typeof s === "string") ? s.replace(/Claude/g, I.ai) : s;
+I.setAI = name => { I.ai = name; walk(document.body); };
 const KEY = id => "hp.lang." + id;
 I.langFor = id => localStorage.getItem(KEY(id)) || (id === "mom" ? "es" : "en");
 I.save = (id, lang) => localStorage.setItem(KEY(id), lang);
@@ -1731,14 +1740,14 @@ const skip = el => !el || el.closest("script,style,textarea,[data-noi18n]");
 function doText(n){
   if (skip(n.parentElement)) return;
   const r = src.get(n), from = r && r[1] === n.data ? r[0] : n.data;
-  const out = T(from);
+  const out = aiName(T(from));
   src.set(n, [from, out]);
   if (out !== n.data) n.data = out;
 }
 function doAttr(el, a){
   if (!el || el.closest("script,style,[data-noi18n]") || !el.hasAttribute(a)) return;
   const all = src.get(el) || {}, cur = el.getAttribute(a), r = all[a];
-  const from = r && r[1] === cur ? r[0] : cur, out = T(from);
+  const from = r && r[1] === cur ? r[0] : cur, out = aiName(T(from));
   all[a] = [from, out]; src.set(el, all);
   if (out !== cur) el.setAttribute(a, out);
 }
@@ -3090,13 +3099,19 @@ const web = q => "https://www.google.com/search?q=" + encodeURIComponent(q);
 const ytLink = (q, label = "▶ Form") => `<a class="yt" href="${yt(q)}" target="_blank" rel="noopener">${label}</a>`;
 const SALTY = /jerky|tuna|rotisserie|chili|cottage|string cheese|taco/i;
 
+const AIS = {
+  claude:  { name:"Claude",  url:"https://claude.ai/new?q=" },
+  grok:    { name:"Grok",    url:"https://grok.com/?q=" },
+  chatgpt: { name:"ChatGPT", url:"https://chatgpt.com/?q=" }
+};
 function aiOff(){ const t = mins(nyNow().time); return t >= 21*60 || t < 7*60; }
 async function askClaude(prompt){
   if (I18N.lang === "es") prompt += "\n\nPor favor responde en español, sencillo y claro.";
   if (aiOff()) { toast("AI off from 9:00 pm to 7:00 am. Back in the morning."); return; }
   try { await navigator.clipboard.writeText(prompt); } catch(e){}
-  window.open("https://claude.ai/new?q=" + encodeURIComponent(prompt), "_blank", "noopener");
-  toast("Opening Claude. Your question is also copied.");
+  const a = AIS[settings.ai] || AIS.claude;
+  window.open(a.url + encodeURIComponent(prompt), "_blank", "noopener");
+  toast(`Opening ${a.name}. Your question is also copied.`);
 }
 let GOALS = "Goals: lean muscle at about 155 lb (slow gain), 155 g protein a day, about 2,400–2,600 calories, sodium cap about 2,300 mg, more energy, clear skin, less bloat. I avoid sugar alcohols (-itol), seed-oil fried food, and processed food. Meals should take about 10 minutes with a pan, microwave, sheet pan, or air fryer.";
 if (ME) {
@@ -4328,6 +4343,12 @@ $("notionSave").addEventListener("click", () => {
   settings.notionUrl = u; saveSettings(); toast(u ? "Notion link saved" : "Notion link removed");
 });
 $("notionUrl").value = settings.notionUrl || "";
+function markAI(){ const k = AIS[settings.ai] ? settings.ai : "claude"; $("aiSeg").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === k)); I18N.setAI(AIS[k].name); }
+$("aiSeg").addEventListener("click", e => {
+  const b = e.target.closest("button[data-v]"); if (!b) return;
+  settings.ai = b.dataset.v; saveSettings(); markAI(); toast(`💬 Ask buttons now open ${AIS[b.dataset.v].name}`);
+});
+markAI();
 
 function renderProgress(){
   const ci = settings.checkins || {}, tk = today(), days = [];
