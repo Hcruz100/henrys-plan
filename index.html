@@ -76,6 +76,51 @@
   .vid{font-size:14px;padding:8px 10px;border-radius:10px;background:var(--card);border:1px solid var(--line);
     text-decoration:none;color:var(--blue);min-height:40px;display:inline-flex;align-items:center;flex:none}
 
+  /* Layout: shortcuts, collapsible sections, edit mode */
+  header{display:block}
+  .hdrrow{display:flex;align-items:center;gap:10px}
+  .hdrrow .t{flex:1;min-width:0}
+  #editBtn{flex:none;min-height:40px;padding:0 12px;border-radius:12px;background:var(--card2);border:1px solid var(--line);font-weight:700;font-size:14px}
+  body.editing #editBtn{background:var(--green);color:#06210f;border-color:var(--green)}
+  #toc{display:flex;gap:6px;overflow-x:auto;margin:8px -16px -4px;padding:0 16px 4px;scrollbar-width:none}
+  #toc::-webkit-scrollbar{display:none}
+  #toc button{flex:none;min-height:34px;padding:0 12px;border-radius:999px;background:var(--card2);border:1px solid var(--line);font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap}
+  #toc:empty{display:none}
+  .card{scroll-margin-top:130px}
+  .card[data-sec]>h2.ch{cursor:pointer;display:flex;align-items:center;gap:6px}
+  .card[data-sec]>h2.ch::after{content:"⌄";margin-left:auto;color:var(--dim);font-size:18px;transition:transform .2s}
+  .card.collapsed>h2.ch::after{transform:rotate(-90deg)}
+  .card.collapsed>h2.ch{margin-bottom:0}
+  .card.collapsed>*:not(h2):not(.secbar){display:none!important}
+  .card.sec-off{display:none!important}
+  body.editing .card.sec-off{display:block!important;opacity:.45}
+  body.editing .card.sec-off>*:not(.secbar){display:none!important}
+  .secbar{display:none}
+  body.editing .card[data-sec]{border:2px dashed #4b5a78}
+  body.editing .secbar{display:flex;align-items:center;gap:6px;margin:-4px -4px 10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+  .secbar .nm{flex:1;min-width:0;font-size:13px;font-weight:800;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .secbar button{flex:none;min-width:40px;min-height:38px;padding:0 8px;border-radius:10px;background:var(--card2);border:1px solid var(--line);font-size:14px;font-weight:700}
+  .edbanner{display:none}
+  body.editing .edbanner{display:block;margin-bottom:14px;padding:12px;border-radius:16px;background:rgba(74,222,128,.10);border:1px solid rgba(74,222,128,.5)}
+  h2 .rnm{display:none} h2.rn .rnm{display:inline} h2.rn .orig{display:none}
+  .tglrow{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;border-bottom:1px solid var(--line)}
+  .tglrow:last-child{border-bottom:0}
+
+  /* To-do + procrastination killer */
+  .todo{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 10px;background:var(--card2);border:1px solid var(--line);border-radius:14px;margin-bottom:8px}
+  .todo .chk{width:34px;height:34px;border-radius:50%;border:2.5px solid #4a5368;flex:none;display:grid;place-items:center;font-weight:900;color:#06210f}
+  .todo.done .chk{background:var(--green);border-color:var(--green)}
+  .todo.done .chk::after{content:"✓"}
+  .todo.done .tx{text-decoration:line-through;color:var(--muted)}
+  .todo .tx{flex:1;min-width:0;font-weight:700;overflow-wrap:anywhere}
+  .todo .mini{flex:none;min-height:38px;padding:0 10px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:14px}
+  .focusbox{margin-top:12px;padding:14px;border-radius:16px;border:2px solid var(--green);background:rgba(74,222,128,.08);text-align:center}
+  .focusbox .big{font-size:20px;font-weight:800;margin:6px 0;overflow-wrap:anywhere}
+  .focusbox .clock{font-size:42px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--green)}
+  .addrow{display:flex;gap:8px;margin-top:6px}
+  .addrow input{flex:1;min-width:0}
+  .addrow .btn{width:auto;flex:none}
+
   /* Event buttons */
   .evgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .ev{min-height:68px;border-radius:16px;background:var(--card2);border:1px solid var(--line);
@@ -210,6 +255,10 @@
     gap:2px;color:var(--dim);font-size:11px;font-weight:700;min-width:0}
   nav.tabs button .e{font-size:22px;filter:grayscale(1);opacity:.75}
   nav.tabs button.active{color:var(--green)}
+  nav.tabs button[hidden]{display:none}
+  .rec{margin-top:8px;padding:12px;border-radius:14px;border:2px solid var(--red);background:rgba(255,123,123,.08)}
+  .rec .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--red);margin-right:6px;animation:blink 1s infinite}
+  @keyframes blink{50%{opacity:.2}}
   nav.tabs button.active .e{filter:none;opacity:1}
 
   /* Modal + toast */
@@ -308,8 +357,11 @@
 </div>
 
 <header>
-  <h1 id="appTitle">Henry's Plan</h1>
-  <div class="sub" id="hdrSub"></div>
+  <div class="hdrrow">
+    <div class="t"><h1 id="appTitle">Henry's Plan</h1><div class="sub" id="hdrSub"></div></div>
+    <button type="button" id="editBtn">✏️ Edit</button>
+  </div>
+  <div id="toc" aria-label="Jump to section"></div>
 </header>
 
 <main>
@@ -317,7 +369,7 @@
   <section class="tab active" id="tab-today">
     <div id="banner"></div>
 
-    <div class="card">
+    <div class="card" data-sec="today-glance">
       <div class="datenav">
         <button id="prevDay" aria-label="Previous day">‹</button>
         <div class="lbl" id="dateLbl"></div>
@@ -331,39 +383,48 @@
       <button class="btn sec sm ai" id="askDay" style="margin-top:10px">💬 Ask Claude: what should I focus on now?</button>
     </div>
 
-    <div class="card" id="checkinCard"></div>
+    <div class="card" id="assistCard" data-sec="today-assistant">
+      <h2>🤖 Assistant</h2>
+      <div class="addrow"><input type="text" id="asText" placeholder="Call mom tomorrow 6pm · spent 20 on gas · what's next?" enterkeyhint="go" autocomplete="off"><button class="btn sm" id="asGo">Go</button></div>
+      <div id="asReply" class="note" style="margin-top:8px" hidden></div>
+      <div class="row2" style="margin-top:8px"><button class="btn sec sm ai" id="asClaude">💬 Ask Claude</button><button class="btn sec sm" id="asHelp">What can I say?</button></div>
+    </div>
 
-    <div class="card">
+    <div class="card" id="upNext" data-sec="today-upnext"></div>
+
+    <div class="card" id="checkinCard" data-sec="checkinCard"></div>
+
+    <div class="card" data-sec="today-core-5">
       <h2 id="coreH">Core 5</h2>
       <div id="coreList"></div>
       <div class="tiny dim" style="margin-top:8px">Change these in Settings → Edit my habits.</div>
     </div>
 
-    <div class="card">
+    <div class="card" data-sec="today-bonus-extra-credit">
       <h2>Bonus (extra credit)</h2>
       <div id="bonusList"></div>
     </div>
 
-    <div class="card">
+    <div class="card" data-sec="today-log-event">
       <h2>Log event</h2>
       <div class="evgrid" id="eventGrid"></div>
       <div class="tiny dim" style="margin-top:8px">Tap to stamp the time. Tap again to change it. Meals open the Food form.</div>
     </div>
 
-    <div class="card" id="bibleCard"></div>
+    <div class="card" id="bibleCard" data-sec="bibleCard"></div>
 
-    <div class="card" id="bookCard"></div>
+    <div class="card" id="bookCard" data-sec="bookCard"></div>
 
-    <div class="card">
+    <div class="card" data-sec="today-planb">
       <button class="switch" id="planBSwitch" role="switch" aria-checked="false">
         <span class="knob"></span>
         <span class="grow"><b>Busy morning (Plan B)</b><small class="muted" style="display:block;font-size:14px">Grab-and-go breakfast, Bible later, gym 5:00–6:30 pm on weekdays</small></span>
       </button>
     </div>
 
-    <div class="card" id="workoutCard"></div>
+    <div class="card" id="workoutCard" data-sec="workoutCard"></div>
 
-    <div class="card">
+    <div class="card" data-sec="today-today-s-blocks">
       <h2>Today's blocks</h2>
       <div id="planBNote"></div>
       <ul class="tl" id="timeline"></ul>
@@ -371,7 +432,7 @@
 
     <div id="januaryCard"></div>
 
-    <div class="card">
+    <div class="card" data-sec="today-notion">
       <h2>📓 Notion</h2>
       <div class="small muted">At night, send your day to Notion. It copies a summary, then opens Notion so you can paste it into your Daily log.</div>
       <div class="row2" style="margin-top:10px">
@@ -381,9 +442,161 @@
     </div>
   </section>
 
+  <!-- ============================ TASKS ============================ -->
+  <section class="tab" id="tab-tasks">
+    <div class="card" id="todoCard" data-sec="todoCard">
+      <h2>✅ My tasks</h2>
+      <div class="seg" id="tdWhich" style="grid-template-columns:repeat(3,1fr)"><button type="button" data-v="personal">🏠 Personal</button><button type="button" data-v="work">💼 Work</button><button type="button" data-v="all">All</button></div>
+      <div class="addrow" style="margin-top:10px"><input type="text" id="tdText" placeholder="Add something to do" enterkeyhint="done"><button class="btn sm" id="tdAdd">Add</button></div>
+      <details id="tdWhenBox" style="margin-top:6px"><summary>📅 Give it a day and time (optional)</summary>
+        <div class="row2" style="margin-top:6px"><input type="date" id="tdDate"><input type="time" id="tdTime"></div>
+        <div class="seg" id="tdQuick" style="grid-template-columns:repeat(3,1fr);margin-top:6px"><button type="button" data-q="0">Today</button><button type="button" data-q="1">Tomorrow</button><button type="button" data-q="7">Next week</button></div>
+      </details>
+      <div id="tdList" style="margin-top:10px"></div>
+      <div id="tdFocus"></div>
+      <button class="btn sm" id="tdKill" style="margin-top:6px">🔥 Kill procrastination: start the next one</button>
+      <details style="margin-top:10px">
+        <summary>⏰ Reminders</summary>
+        <div class="small muted" style="margin:6px 0">Nudge me about my list while it has things on it (8 am to 9 pm):</div>
+        <div class="seg" id="tdEvery" style="grid-template-columns:repeat(4,1fr)"><button type="button" data-v="0">Off</button><button type="button" data-v="30">30 min</button><button type="button" data-v="60">1 hr</button><button type="button" data-v="120">2 hr</button></div>
+        <div class="small muted" style="margin-top:8px">These show while the app is open or recently used (turn on notifications in Settings). For reminders that always go off, even with the app closed, add them to your Calendar:</div>
+        <a class="btn sec sm" id="tdIcs" href="todo-reminders.ics" style="margin-top:8px;text-decoration:none">📅 Add 10 am · 1 pm · 4 pm · 7 pm reminders to Calendar</a>
+      </details>
+    </div>
+
+    <div class="card" id="notesCard" data-sec="tasks-notes">
+      <h2>📝 Notes</h2>
+      <div class="seg" id="ntWhich" style="grid-template-columns:repeat(2,1fr)"><button type="button" data-v="personal">🏠 Personal</button><button type="button" data-v="work">💼 Work</button></div>
+      <textarea id="ntText" placeholder="Write a note. First line is the title." style="margin-top:8px;min-height:80px"></textarea>
+      <div class="row2" style="margin-top:6px"><button class="btn sm" id="ntAdd">Save note</button><button class="btn sec sm" id="ntRec">🎙️ Record</button></div>
+      <div id="ntRecBox"></div>
+      <div class="tiny dim" style="margin-top:4px">Tip: add #tags like #ideas or #jobsite to group notes.</div>
+      <input type="search" id="ntSearch" placeholder="🔎 Search notes" style="margin-top:12px">
+      <div id="ntTags" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"></div>
+      <div id="ntList" style="margin-top:8px"></div>
+    </div>
+  </section>
+
+  <!-- ============================ MONEY ============================ -->
+  <section class="tab" id="tab-money">
+    <div class="card" data-sec="money-glance" id="moneyGlance"></div>
+
+    <div class="card" data-sec="money-spend">
+      <h2>🧾 Log spending</h2>
+      <div class="addrow"><input type="number" id="mxAmt" inputmode="decimal" step="any" placeholder="$ amount"><input type="text" id="mxNote" placeholder="What was it?"></div>
+      <div class="seg" id="mxCat" style="grid-template-columns:repeat(4,1fr);margin-top:8px"></div>
+      <div class="small muted" style="margin-top:8px">Paid with (optional, updates that balance):</div>
+      <select id="mxAcct" style="width:100%;min-height:46px;margin-top:4px"></select>
+      <div class="row2" style="margin-top:8px"><button class="btn sm" id="mxAdd">Save spending</button><button class="btn sec sm" id="mxIncome">💵 Got paid</button></div>
+    </div>
+
+    <div class="card" data-sec="money-where">
+      <h2>📊 Where it went</h2>
+      <div class="datenav" style="margin-bottom:8px"><button id="mxPrev" aria-label="Previous month">‹</button><div class="lbl" id="mxMonth"></div><button id="mxNext" aria-label="Next month">›</button></div>
+      <div id="mxBreak"></div>
+    </div>
+
+    <div class="card" data-sec="money-balances">
+      <h2>💳 Cards and accounts</h2>
+      <div class="small muted">Type the balance from your bank app. Use a nickname only (like "Chase debit"). Never type card or account numbers. This stays on this phone and is never synced.</div>
+      <div id="acctList" style="margin-top:10px"></div>
+      <details style="margin-top:8px"><summary>➕ Add a card or account</summary>
+        <input type="text" id="acName" placeholder="Nickname, like Chase debit" style="margin-top:6px">
+        <div class="seg" id="acKind" style="grid-template-columns:repeat(3,1fr);margin-top:6px"><button type="button" data-v="debit" class="on">💳 Debit / checking</button><button type="button" data-v="credit">💳 Credit card</button><button type="button" data-v="savings">🏦 Savings</button></div>
+        <input type="number" id="acBal" inputmode="decimal" step="any" placeholder="Balance right now" style="margin-top:6px">
+        <input type="number" id="acLimit" inputmode="decimal" step="any" placeholder="Credit limit (credit cards, optional)" style="margin-top:6px">
+        <div class="row2" style="margin-top:6px"><input type="number" id="acApr" inputmode="decimal" step="any" placeholder="APR % (credit)"><input type="number" id="acPay" inputmode="decimal" step="any" placeholder="$ paid a month"></div>
+        <button class="btn sm" id="acAdd" style="margin-top:8px">Add</button>
+      </details>
+    </div>
+
+    <div class="card" data-sec="money-payoff">
+      <h2>📉 Credit card payoff plan</h2>
+      <div class="small muted">What if I paid extra each month?</div>
+      <div class="addrow"><input type="number" id="dbExtra" inputmode="decimal" step="any" placeholder="$ extra a month (optional)"></div>
+      <div id="dbOut" style="margin-top:10px"></div>
+    </div>
+
+    <div class="card" data-sec="money-plans">
+      <h2>🎯 Savings plans</h2>
+      <div class="small muted">Save a set amount each week, like $50 a week for 10 weeks = $500. Check off each week as you do it.</div>
+      <div id="plList" style="margin-top:10px"></div>
+      <details style="margin-top:8px"><summary>➕ New savings plan</summary>
+        <input type="text" id="plName" placeholder="What for? Emergency fund, car, trip…" style="margin-top:6px">
+        <div class="row2" style="margin-top:6px"><input type="number" id="plWeekly" inputmode="decimal" step="any" placeholder="$ each week"><input type="number" id="plWeeks" inputmode="numeric" placeholder="How many weeks"></div>
+        <div class="small" id="plPreview" style="margin-top:4px;color:var(--green)"></div>
+        <div class="small muted" style="margin-top:6px">Or just a total, no weekly schedule:</div>
+        <input type="number" id="plTarget" inputmode="decimal" step="any" placeholder="$ total goal" style="margin-top:4px">
+        <button class="btn sm" id="plAdd" style="margin-top:8px">Add plan</button>
+      </details>
+    </div>
+
+    <div class="card" data-sec="money-bills">
+      <h2>🧾 Bills and subscriptions</h2>
+      <div id="blList"></div>
+      <details style="margin-top:8px"><summary>➕ Add a bill</summary>
+        <input type="text" id="blName" placeholder="Rent, phone, Netflix…" style="margin-top:6px">
+        <div class="row2" style="margin-top:6px"><input type="number" id="blAmt" inputmode="decimal" step="any" placeholder="$ amount"><input type="number" id="blDay" inputmode="numeric" min="1" max="31" placeholder="Day of month due"></div>
+        <button class="btn sm" id="blAdd" style="margin-top:8px">Add bill</button>
+      </details>
+    </div>
+
+    <div class="card" data-sec="money-budget">
+      <h2>🎯 Monthly budget</h2>
+      <div class="small muted">How much you want to spend in a month, not counting savings.</div>
+      <div class="addrow"><input type="number" id="mxBudget" inputmode="decimal" step="any" placeholder="$ per month"><button class="btn sm" id="mxBudgetSave">Save</button></div>
+    </div>
+
+    <div class="card" data-sec="money-recent">
+      <h2>🕘 Recent</h2>
+      <div id="mxRecent"></div>
+    </div>
+  </section>
+
+  <!-- ============================ FAITH & SIMPLE ============================ -->
+  <section class="tab" id="tab-faith">
+    <div class="card" data-sec="faith-word">
+      <h2>🕊️ Today's word on money and life</h2>
+      <div id="fwWord"></div>
+    </div>
+
+    <div class="card" data-sec="faith-challenge">
+      <h2>🌿 Today's simple-living step</h2>
+      <div id="fwChal"></div>
+    </div>
+
+    <div class="card" data-sec="faith-practice">
+      <h2>⛪ Faith every day</h2>
+      <div class="row2">
+        <a class="btn sec sm" id="fwReadings" href="https://bible.usccb.org/daily-bible-reading" target="_blank" rel="noopener" style="text-decoration:none">📖 Today's Mass readings</a>
+        <a class="btn sec sm" href="https://www.franciscanmedia.org/saint-of-the-day/" target="_blank" rel="noopener" style="text-decoration:none">😇 Saint of the day</a>
+      </div>
+      <div class="row2" style="margin-top:8px">
+        <a class="btn sec sm" href="https://www.usccb.org/how-to-pray-the-rosary" target="_blank" rel="noopener" style="text-decoration:none">📿 Pray the Rosary</a>
+        <a class="btn sec sm" href="https://masstimes.org/" target="_blank" rel="noopener" style="text-decoration:none">🕐 Mass and confession times</a>
+      </div>
+      <details style="margin-top:10px"><summary>🌙 The Examen (5 minutes before bed)</summary><ol class="small" id="fwExamen" style="margin:6px 0 0;padding-left:20px"></ol></details>
+      <div class="small" id="fwGiving" style="margin-top:10px"></div>
+      <div class="tiny dim">Log giving in Money with the ⛪ Giving category.</div>
+    </div>
+
+    <div class="card" data-sec="faith-wait">
+      <h2>⏳ Wait 48 hours before you buy</h2>
+      <div class="addrow"><input type="text" id="fwName" placeholder="What do you want to buy?"><input type="number" id="fwPrice" inputmode="decimal" step="any" placeholder="$" style="max-width:90px"><button class="btn sm" id="fwAdd">Add</button></div>
+      <div id="fwWish" style="margin-top:10px"></div>
+      <details style="margin-top:10px"><summary>🧺 Ask yourself first</summary><ul class="small" id="fwBefore" style="margin:6px 0 0;padding-left:18px"></ul></details>
+    </div>
+
+    <div class="card" data-sec="faith-ideas">
+      <h2>💡 More ideas</h2>
+      <div class="small muted">Savings plans and your budget are in the 💵 Money tab.</div>
+      <div class="row2" style="margin-top:8px"><button class="btn sec sm ai" id="fwAskTip">💬 Frugal ideas from Claude</button><button class="btn sec sm" data-goto="money">💵 Go to Money</button></div>
+    </div>
+  </section>
+
   <!-- ============================ FOOD ============================ -->
   <section class="tab" id="tab-food">
-    <div class="card">
+    <div class="card" data-sec="food-protein">
       <h2>Protein · <span id="foodDay" style="text-transform:none"></span></h2>
       <div class="row"><b id="protNum" style="font-size:28px" class="grow">0 g</b><span class="muted" id="protLeft"></span></div>
       <div class="bar big"><div id="protBar" style="width:0%"></div></div>
@@ -391,14 +604,14 @@
       <div class="tiny dim" id="dailyGuide" style="margin-top:10px">Daily guide: 2,400–2,600 calories · sodium cap about 2,300 mg · water 80–100 oz · caffeine cutoff about 2:00 pm · creatine 5 g</div>
     </div>
 
-    <div class="card" id="ideasCard">
+    <div class="card" id="ideasCard" data-sec="ideasCard">
       <h2>Ideas for right now</h2>
       <div id="ideas"></div>
       <button class="btn sec sm ai" id="askFood" style="margin-top:10px">💬 Ask Claude for options and an honest opinion</button>
       <details><summary>Read and watch</summary><ul class="links" id="readLinks"></ul></details>
     </div>
 
-    <div class="card">
+    <div class="card" data-sec="food-log-food">
       <h2 id="formTitle">Log food</h2>
       <form id="foodForm" autocomplete="off">
         <div class="seg" id="mealSeg"></div>
@@ -439,7 +652,7 @@
       </details>
     </div>
 
-    <div class="card">
+    <div class="card" data-sec="food-eaten">
       <h2>Eaten</h2>
       <div id="foodList"></div>
     </div>
@@ -447,10 +660,10 @@
 
   <!-- ============================ SCHEDULE ============================ -->
   <section class="tab" id="tab-schedule">
-    <div class="card">
+    <div class="card" data-sec="schedule-glance">
       <div class="note" id="seasonNote"></div>
     </div>
-    <div class="card">
+    <div class="card" data-sec="schedule-day-view">
       <div class="row" style="margin-bottom:10px"><h2 class="grow" style="margin:0">Day view</h2>
         <button class="btn sec sm" style="width:auto" id="jumpToday">Today</button></div>
       <div class="daypick" id="dayPick"></div>
@@ -458,11 +671,11 @@
       <div class="muted small" id="dayWorkout" style="margin-bottom:8px"></div>
       <ul class="tl" id="dayBlocks"></ul>
     </div>
-    <div class="card">
+    <div class="card" data-sec="schedule-week">
       <h2>Week</h2>
       <div id="weekView"></div>
     </div>
-    <div class="card">
+    <div class="card" data-sec="schedule-rules-that-keep-the-day">
       <h2>Rules that keep the day on track</h2>
       <details><summary>Focus blocks</summary><ul class="plain" id="rulesFocus"></ul></details>
       <details><summary>Screen time</summary><ul class="plain" id="rulesScreen"></ul></details>
@@ -473,11 +686,11 @@
 
   <!-- ============================ HISTORY ============================ -->
   <section class="tab" id="tab-history">
-    <div class="card">
+    <div class="card" data-sec="history-core-5-streaks">
       <h2>Core 5 streaks</h2>
       <div class="row2" id="streaks"></div>
     </div>
-    <div class="card">
+    <div class="card" data-sec="history-this-week">
       <div class="row" style="margin-bottom:6px">
         <button class="iconbtn" id="wkPrev" aria-label="Previous week">‹</button>
         <h2 class="grow" style="margin:0;text-align:center" id="wkTitle">This week</h2>
@@ -487,11 +700,11 @@
       <div class="weeklist" id="weekList"></div>
       <div class="tiny dim" style="margin-top:8px">Weeks run Monday–Sunday. A win = all 5 done that day. Target 80%: 6 of 7 days is a great week.</div>
     </div>
-    <div class="card">
+    <div class="card" data-sec="history-average-wake-time">
       <h2>Average wake time</h2>
       <div class="row2" id="wakeStats"></div>
     </div>
-    <div class="card">
+    <div class="card" data-sec="history-log">
       <h2>Log</h2>
       <div id="logList"></div>
       <button class="btn sec sm" id="logMore" style="margin-top:8px">Show more days</button>
@@ -501,13 +714,17 @@
   <!-- ============================ SETTINGS ============================ -->
   <!-- ============================ ME ============================ -->
   <section class="tab" id="tab-me">
+    <div class="row2" style="margin-bottom:12px">
+      <button class="btn sec sm" data-goto="schedule">🗓️ Schedule</button>
+      <button class="btn sec sm" data-goto="history">📈 History</button>
+    </div>
     <button class="btn sec sm" id="nOpenM" style="margin-bottom:12px">📓 Open my Notion</button>
-    <div class="card">
+    <div class="card" data-sec="me-my-progress-last-14-days">
       <h2>📊 My progress (last 14 days)</h2>
       <div id="progressBox"></div>
     </div>
 
-    <div class="card">
+    <div class="card" data-sec="me-goals-for-the-year">
       <h2>🎯 Goals for the year</h2>
       <div class="small muted">Write each goal, why it matters, and the steps to get there. Check steps off as you go.</div>
       <div id="goalList"></div>
@@ -531,12 +748,23 @@
       </details>
     </div>
 
-    <div class="card">
+    <div class="card" data-sec="me-my-book">
       <h2>📚 My book</h2>
       <div id="bookMe"></div>
     </div>
 
-    <div class="card">
+    <div class="card" data-sec="me-books">
+      <h2>🔎 Find a book</h2>
+      <div class="addrow"><input type="search" id="bsQ" placeholder="Title or author" enterkeyhint="search"><button class="btn sm" id="bsGo">Search</button></div>
+      <div id="bsRes" style="margin-top:8px"></div>
+    </div>
+
+    <div class="card" data-sec="me-shelf">
+      <h2>📗 Books I finished</h2>
+      <div id="shelf"></div>
+    </div>
+
+    <div class="card" data-sec="me-workouts-garmin">
       <h2>🏃 Workouts (Garmin)</h2>
       <div class="small muted">Log a run, walk, gym session or game. Attach a screenshot from your Garmin watch or app to keep it with the workout.</div>
       <details id="woAdd" style="margin-top:10px">
@@ -567,7 +795,7 @@
       <div id="woList"></div>
     </div>
 
-    <div class="card">
+    <div class="card" data-sec="me-memories">
       <h2>🎞️ Memories</h2>
       <div class="small muted">Save photos and short videos as daily memories. They're stored only on this phone, inside your profile. Keep the originals in your Photos app too, because iPhone can clear app storage.</div>
       <div class="gap"></div>
@@ -580,13 +808,13 @@
   </section>
 
   <section class="tab" id="tab-settings">
-    <div class="card" id="myPlanCard" hidden>
+    <div class="card" id="myPlanCard" hidden data-sec="myPlanCard">
       <h2>My plan</h2>
       <div class="small" id="myPlanSum"></div>
       <div class="gap"></div>
       <button class="btn sec sm" id="redoSetup">✏️ Change my answers</button>
     </div>
-    <div class="card">
+    <div class="card" data-sec="settings-edit-my-habits">
       <h2>Edit my habits</h2>
       <div class="small muted">Rename, reorder, move between core and extra, delete, or add new ones. Your past check-offs stay in History.</div>
       <h3 style="margin:14px 0 4px;font-size:16px">⭐ Core (must-do every day)</h3>
@@ -609,7 +837,18 @@
       </div>
     </div>
 
-    <div class="card">
+    <div class="card" data-sec="settings-layout">
+      <h2>🧩 Layout</h2>
+      <div class="small muted">Make the app yours. Tap ✏️ Edit at the top of any page to move, rename or hide its sections. Tap a section's title to fold it up.</div>
+      <div id="tabToggles" style="margin-top:8px"></div>
+      <div class="tglrow"><span>Section shortcuts at the top</span><button class="switch" id="tocSwitch" role="switch" aria-checked="true" style="width:auto;flex:none"><span class="knob"></span></button></div>
+      <div class="row2" style="margin-top:10px">
+        <button class="btn sec sm" id="layEdit">✏️ Edit sections</button>
+        <button class="btn sec sm" id="layReset">Reset layout</button>
+      </div>
+    </div>
+
+    <div class="card" data-sec="settings-my-notion">
       <h2>📓 My Notion</h2>
       <div class="small muted">Paste the link to your own Notion page. In Notion, tap ••• then Copy link. It stays on this phone only.</div>
       <input type="url" id="notionUrl" placeholder="https://www.notion.so/..." autocomplete="off">
@@ -619,12 +858,12 @@
       </div>
     </div>
 
-    <div class="card">
+    <div class="card" data-sec="settings-language-idioma">
       <h2 data-noi18n>🌎 Language · Idioma</h2>
       <div class="seg" id="langSeg" data-noi18n><button type="button" data-v="en">English</button><button type="button" data-v="es">Español</button></div>
     </div>
 
-    <div class="card">
+    <div class="card" data-sec="settings-profile">
       <h2>Profile</h2>
       <div class="small" id="profWho"></div>
       <div class="gap"></div>
@@ -634,7 +873,7 @@
       </div>
       <div class="small" style="margin-top:10px">Each profile keeps its own habits, food, settings and Sheets link. You stay signed in for 6 months on this phone. Tap Sign out / switch to change profiles; the next person needs their PIN.</div>
     </div>
-    <div class="card">
+    <div class="card" data-sec="settings-google-sheets-sync-optio">
       <h2>Google Sheets sync (optional)</h2>
       <label class="f" for="sheetsUrl">Apps Script web app URL</label>
       <input type="url" id="sheetsUrl" placeholder="https://script.google.com/macros/s/…/exec" autocapitalize="off" autocorrect="off" spellcheck="false">
@@ -657,7 +896,7 @@
       </details>
     </div>
 
-    <div class="card">
+    <div class="card" data-sec="settings-reminders">
       <h2>Reminders</h2>
       <div class="small muted">Kickoff 7:00 am · Midday 12:30 pm · Recap 8:45 pm (Eastern). When you open the app near those times, a check-in card shows on Today.</div>
       <div class="gap"></div>
@@ -666,7 +905,7 @@
       <div class="small muted" style="margin-top:8px">iPhone can't always fire these when the app is closed. To be safe, set three repeating iPhone alarms: <b>Kickoff</b> 7:00 am, <b>Midday</b> 12:30 pm, <b>Recap</b> 8:45 pm.</div>
     </div>
 
-    <div class="card">
+    <div class="card" data-sec="settings-backup-json">
       <h2>Backup (JSON)</h2>
       <div class="row2">
         <button class="btn sec sm" id="jsonExport">⬇︎ Export</button>
@@ -675,7 +914,7 @@
       <div class="small muted" style="margin-top:8px">One file with all habits, food, and settings. Save it to Files or iCloud Drive every week or so.</div>
     </div>
 
-    <div class="card">
+    <div class="card" data-sec="settings-csv">
       <h2>CSV</h2>
       <div class="row2">
         <button class="btn sec sm" id="csvExpH">⬇︎ Habits CSV</button>
@@ -686,16 +925,16 @@
       <div class="small muted" style="margin-top:8px">Same columns as the sheet. Habits: <code>date,time,habit,done,notes</code>. Food: <code>date,time,meal,food,serving,calories,protein_g,carbs_g,fat_g,sugar_g,sodium_mg,fiber_g,notes</code>. Imported rows are not sent to the sheet.</div>
     </div>
 
-    <div class="card">
+    <div class="card" data-sec="settings-suggestions-and-ask-clau">
       <h2>Suggestions and Ask Claude</h2>
       <div class="small">Food ideas are built from your own meal list, today's protein, and the time of day. Video and article buttons open a fresh YouTube or Google search, so the results are always current. <b>Ask Claude</b> opens Claude with your numbers already filled in (they're also copied, so you can paste if the box is empty). It's off from 9:00 pm to 7:00 am, to match your AI-off rule.</div>
     </div>
-    <div class="card">
+    <div class="card" data-sec="settings-sharing-with-your-assist">
       <h2>Sharing with your assistant</h2>
       <div class="small">To share logs with your assistant, publish only the habits and food sheet tabs as CSV and send those two links. Do not put money in this app.</div>
     </div>
 
-    <div class="card">
+    <div class="card" data-sec="settings-about">
       <h2>About</h2>
       <div class="small muted" id="aboutInfo"></div>
     </div>
@@ -707,6 +946,9 @@
 
 <nav class="tabs" id="tabs">
   <button data-tab="today" class="active"><span class="e">✅</span>Today</button>
+  <button data-tab="tasks"><span class="e">☑️</span>Tasks</button>
+  <button data-tab="money"><span class="e">💵</span>Money</button>
+  <button data-tab="faith"><span class="e">🕊️</span>Faith</button>
   <button data-tab="food"><span class="e">🍽️</span>Food</button>
   <button data-tab="schedule"><span class="e">🗓️</span>Schedule</button>
   <button data-tab="history"><span class="e">📈</span>History</button>
@@ -865,6 +1107,322 @@ const ES = {
   "Ask someone else to set up their profile first. Then their PIN can reset yours.":"Pide a otra persona que configure su perfil primero. Con su PIN se puede restablecer el tuyo.",
   "Change PIN":"Cambiar PIN", "Type a new 4-digit PIN.":"Escribe un PIN nuevo de 4 dígitos.", "Delete":"Borrar", "Cancel":"Cancelar",
   "Profile":"Perfil",
+  "Tasks":"Tareas",
+  "Money":"Dinero",
+  "Faith":"Fe",
+  "Personal and work":"Personal y trabajo",
+  "Tasks and notes · personal and work":"Tareas y notas · personal y trabajo",
+  "Where your money goes":"A dónde va tu dinero",
+  "Faith, simple living and saving":"Fe, vida sencilla y ahorro",
+  "☑️ Tasks":"☑️ Tareas",
+  "💵 Money":"💵 Dinero",
+  "🕊️ Faith":"🕊️ Fe",
+  "🤖 Assistant":"🤖 Asistente",
+  "Go":"Ir",
+  "💬 Ask Claude":"💬 Preguntar a Claude",
+  "What can I say?":"¿Qué puedo decir?",
+  "Call mom tomorrow 6pm · spent 20 on gas · what's next?":"Llamar a Juan mañana 6pm · gasté 20 en gasolina · ¿qué sigue?",
+  "✅ My tasks":"✅ Mis tareas",
+  "🏠 Personal":"🏠 Personal",
+  "💼 Work":"💼 Trabajo",
+  "All":"Todo",
+  "Work":"Trabajo",
+  "Personal":"Personal",
+  "📅 Give it a day and time (optional)":"📅 Ponle día y hora (opcional)",
+  "Today":"Hoy",
+  "Tomorrow":"Mañana",
+  "Yesterday":"Ayer",
+  "Next week":"La próxima semana",
+  "Overdue":"Atrasadas",
+  "Anytime":"Cuando sea",
+  "Coming up":"Próximas",
+  "Done today":"Hechas hoy",
+  "Added":"Agregada",
+  "Delete this task?":"¿Borrar esta tarea?",
+  "☑️ Up next":"☑️ Lo que sigue",
+  "open":"pendientes",
+  "due today":"para hoy",
+  "overdue":"atrasadas",
+  "Nothing on your list. Nice.":"No hay nada en tu lista. ¡Bien!",
+  "Working on:":"Trabajando en:",
+  "🔥 Start the next one":"🔥 Empieza la siguiente",
+  "See all tasks →":"Ver todas →",
+  "Start":"Empezar",
+  "Now":"Ahora",
+  "Logged":"Anotado",
+  "Logged income":"Ingreso anotado",
+  "Do this first:":"Haz esto primero:",
+  "Core habits:":"Hábitos principales:",
+  "Spent this month:":"Gastado este mes:",
+  "🔥 Start it now":"🔥 Empieza ya",
+  "Your list is empty. Tell me something to do.":"Tu lista está vacía. Dime algo que hacer.",
+  "Tell me what to do, like: call mom tomorrow 6pm":"Dime qué hacer, por ejemplo: llamar a Juan mañana 6pm",
+  "Added to":"Agregada a",
+  "I'll remind you then.":"Te aviso a esa hora.",
+  "Undo":"Deshacer",
+  "Removed.":"Quitada.",
+  "Try:":"Prueba:",
+  "Saved to":"Guardada en",
+  "notes":"notas",
+  "Add to Google Calendar":"Agregar a Google Calendar",
+  "Open":"Abrir",
+  "due":"vence",
+  "📝 Notes":"📝 Notas",
+  "Write a note. First line is the title.":"Escribe una nota. La primera línea es el título.",
+  "Save note":"Guardar nota",
+  "🔎 Search notes":"🔎 Buscar notas",
+  "Tip: add #tags like #ideas or #jobsite to group notes.":"Consejo: agrega #etiquetas como #ideas o #casa para agrupar notas.",
+  "No notes match.":"Ninguna nota coincide.",
+  "No notes yet. Type one above.":"Aún no hay notas. Escribe una arriba.",
+  "Save":"Guardar",
+  "Unpin":"Desfijar",
+  "Pin":"Fijar",
+  "Make a task":"Hacer tarea",
+  "Note saved":"Nota guardada",
+  "Moved":"Movida",
+  "Added to tasks":"Agregada a tareas",
+  "Delete this note?":"¿Borrar esta nota?",
+  "🎙️ Record":"🎙️ Grabar",
+  "⏹ Stop and save":"⏹ Parar y guardar",
+  "Listening… words show up below.":"Escuchando… las palabras aparecen abajo.",
+  "Recording. This phone can't type it out live, so the audio is saved.":"Grabando. Este teléfono no puede escribirlo en vivo, así que se guarda el audio.",
+  "Voice note":"Nota de voz",
+  "Voice note saved":"Nota de voz guardada",
+  "Summarize":"Resumir",
+  "Ask about it":"Preguntar",
+  "Find to-dos":"Sacar pendientes",
+  "What do you want to know about this note?":"¿Qué quieres saber de esta nota?",
+  "Couldn't use the microphone. Allow it in Settings.":"No se pudo usar el micrófono. Permítelo en Configuración.",
+  "(No words typed out. Play the recording, or type a summary here.)":"(No se escribieron palabras. Escucha la grabación o escribe un resumen aquí.)",
+  "Saved the words, but the audio couldn't be stored.":"Se guardaron las palabras, pero no el audio.",
+  "🧾 Log spending":"🧾 Anotar gastos",
+  "$ amount":"$ cantidad",
+  "What was it?":"¿Qué fue?",
+  "Paid with (optional, updates that balance):":"Pagado con (opcional, actualiza ese saldo):",
+  "Save spending":"Guardar gasto",
+  "💵 Got paid":"💵 Me pagaron",
+  "📊 Where it went":"📊 A dónde se fue",
+  "💳 Cards and accounts":"💳 Tarjetas y cuentas",
+  "Type the balance from your bank app. Use a nickname only (like \"Chase debit\"). Never type card or account numbers. This stays on this phone and is never synced.":"Escribe el saldo de tu app del banco. Usa solo un apodo (como \"Débito Chase\"). Nunca escribas números de tarjeta o cuenta. Se queda en este teléfono y nunca se sincroniza.",
+  "➕ Add a card or account":"➕ Agregar tarjeta o cuenta",
+  "Nickname, like Chase debit":"Apodo, como Débito Chase",
+  "💳 Debit / checking":"💳 Débito / cheques",
+  "💳 Credit card":"💳 Tarjeta de crédito",
+  "🏦 Savings":"🏦 Ahorros",
+  "Balance right now":"Saldo ahorita",
+  "Credit limit (credit cards, optional)":"Límite de crédito (opcional)",
+  "APR % (credit)":"Interés APR %",
+  "$ paid a month":"$ que pagas al mes",
+  "🎯 Monthly budget":"🎯 Presupuesto mensual",
+  "How much you want to spend in a month, not counting savings.":"Cuánto quieres gastar al mes, sin contar ahorros.",
+  "$ per month":"$ al mes",
+  "🕘 Recent":"🕘 Recientes",
+  "🍔 Eating out":"🍔 Comer fuera",
+  "🛒 Groceries":"🛒 Mandado",
+  "⛽ Gas":"⛽ Gasolina",
+  "🧾 Bills":"🧾 Cuentas",
+  "🎉 Fun":"🎉 Diversión",
+  "🛍️ Shopping":"🛍️ Compras",
+  "⛪ Giving":"⛪ Donar",
+  "📦 Other":"📦 Otro",
+  "💵 Income":"💵 Ingreso",
+  "Income":"Ingreso",
+  "In my accounts":"En mis cuentas",
+  "Owed on cards":"Deuda en tarjetas",
+  "This month:":"Este mes:",
+  "spent":"gastado",
+  "came in":"entró",
+  "budget":"presupuesto",
+  "over budget":"arriba del presupuesto",
+  "left":"quedan",
+  "about":"unos",
+  "a day for the rest of the month":"al día por el resto del mes",
+  "Add your cards below to see your balances here.":"Agrega tus tarjetas abajo para ver tus saldos aquí.",
+  "Don't change a balance":"No cambiar ningún saldo",
+  "Total:":"Total:",
+  "Total":"Total",
+  "Nothing logged this month yet.":"Nada anotado este mes todavía.",
+  "Owed":"Debes",
+  "Savings":"Ahorros",
+  "Debit / checking":"Débito / cheques",
+  "of limit":"del límite",
+  "updated":"actualizado",
+  "No cards yet.":"Aún no hay tarjetas.",
+  "Nothing yet. Log what you spend, or type it in the assistant on Today, like: spent 12 on lunch":"Nada todavía. Anota lo que gastas, o escríbelo en el asistente de Hoy, por ejemplo: gasté 12 en comida",
+  "Type an amount first.":"Primero escribe una cantidad.",
+  "Income saved":"Ingreso guardado",
+  "Spending saved":"Gasto guardado",
+  "Give it a nickname.":"Ponle un apodo.",
+  "Use a nickname, not a card number.":"Usa un apodo, no un número de tarjeta.",
+  "Budget saved":"Presupuesto guardado",
+  "How much do you owe on this card right now?":"¿Cuánto debes en esta tarjeta ahorita?",
+  "What's the balance right now?":"¿Cuál es el saldo ahorita?",
+  "Interest rate (APR %) on this card:":"Interés (APR %) de esta tarjeta:",
+  "How much do you pay on it each month?":"¿Cuánto le pagas cada mes?",
+  "Remove this card from the app?":"¿Quitar esta tarjeta de la app?",
+  "Delete this entry?":"¿Borrar esta entrada?",
+  "📉 Credit card payoff plan":"📉 Plan para pagar tarjetas",
+  "What if I paid extra each month?":"¿Y si pago extra cada mes?",
+  "$ extra a month (optional)":"$ extra al mes (opcional)",
+  "Add a credit card above (with its APR and monthly payment) to see when it will be paid off.":"Agrega una tarjeta arriba (con su interés y pago mensual) para ver cuándo terminarás de pagarla.",
+  "Add the APR (interest rate) from your statement.":"Agrega el interés (APR) de tu estado de cuenta.",
+  "To be done in 12 months, pay about":"Para terminar en 12 meses, paga unos",
+  "a month":"al mes",
+  "At":"Con",
+  "/month:":"/mes:",
+  "/month":"/mes",
+  "interest":"interés",
+  "extra:":"extra:",
+  "you save":"ahorras",
+  "Done in 12 months:":"Listo en 12 meses:",
+  "a month you'll never pay it off. Interest alone is about":"al mes nunca la terminarás de pagar. Solo el interés es como",
+  "Total on cards:":"Total en tarjetas:",
+  "paying":"pagando",
+  "Pay-off plans":"Planes para pagar",
+  "Snowball":"Bola de nieve",
+  "Avalanche":"Avalancha",
+  "(smallest balance first)":"(el saldo más chico primero)",
+  "(highest interest first)":"(el interés más alto primero)",
+  "Debt-free:":"Sin deudas:",
+  "Avalanche saves you":"Avalancha te ahorra",
+  "Snowball gives you a win sooner. Pick the one you'll stick with.":"Bola de nieve te da una victoria más pronto. Escoge el que vas a seguir.",
+  "Both come out about the same here. Snowball gives quicker wins, so start there.":"Los dos salen casi igual aquí. Bola de nieve da victorias más rápido, así que empieza ahí.",
+  "Add each card's monthly payment (tap ✎ on the card) to see Snowball and Avalanche plans.":"Agrega el pago mensual de cada tarjeta (toca ✎) para ver los planes Bola de nieve y Avalancha.",
+  "More ways to pay it off faster":"Más formas de pagar más rápido",
+  "Snowball: smallest balance first. Each card you finish frees up its payment for the next one.":"Bola de nieve: el saldo más chico primero. Cada tarjeta que terminas libera su pago para la siguiente.",
+  "Avalanche: highest interest first. Costs the least overall.":"Avalancha: el interés más alto primero. Te cuesta menos en total.",
+  "Call each card company and ask for a lower APR. It works more often than you'd think.":"Llama a cada compañía de tarjeta y pide un interés más bajo. Funciona más seguido de lo que crees.",
+  "A 0% balance-transfer card can stop the interest for 12–21 months. Watch the transfer fee and pay it off before the 0% ends.":"Una tarjeta de transferencia al 0% puede parar el interés por 12–21 meses. Cuidado con la comisión y págala antes de que termine el 0%.",
+  "Put every windfall (tax refund, bonus, side job, selling stuff) straight onto the debt.":"Pon todo dinero extra (reembolso de impuestos, bono, trabajito, vender cosas) directo a la deuda.",
+  "Pay every two weeks instead of once a month. It's one extra payment a year.":"Paga cada dos semanas en vez de una vez al mes. Es un pago extra al año.",
+  "Freeze the card: take it out of Apple Pay and your browser while you pay it off.":"Congela la tarjeta: quítala de Apple Pay y del navegador mientras la pagas.",
+  "Keep a small starter emergency fund ($500–$1,000) so a surprise doesn't go back on the card.":"Ten un pequeño fondo de emergencia ($500–$1,000) para que una sorpresa no regrese a la tarjeta.",
+  "year":"año",
+  "years":"años",
+  "month":"mes",
+  "months":"meses",
+  "🎯 Savings plans":"🎯 Planes de ahorro",
+  "Save a set amount each week, like $50 a week for 10 weeks = $500. Check off each week as you do it.":"Ahorra una cantidad fija cada semana, como $50 a la semana por 10 semanas = $500. Marca cada semana cuando lo hagas.",
+  "➕ New savings plan":"➕ Nuevo plan de ahorro",
+  "What for? Emergency fund, car, trip…":"¿Para qué? Emergencias, carro, viaje…",
+  "$ each week":"$ cada semana",
+  "How many weeks":"Cuántas semanas",
+  "Or just a total, no weekly schedule:":"O solo un total, sin horario semanal:",
+  "$ total goal":"$ meta total",
+  "Add plan":"Agregar plan",
+  "Done! You did it.":"¡Listo! Lo lograste.",
+  "Starts soon":"Empieza pronto",
+  "On track":"Vas bien",
+  "Behind by":"Atrasado por",
+  "Weekly schedule":"Horario semanal",
+  "Week":"Semana",
+  "this week":"esta semana",
+  "a week for":"a la semana por",
+  "weeks":"semanas",
+  "to go":"faltan",
+  "Add money":"Agregar dinero",
+  "No savings plans yet. Try $50 a week for 10 weeks.":"Aún no hay planes. Prueba $50 a la semana por 10 semanas.",
+  "by":"para el",
+  "Give it a name.":"Ponle un nombre.",
+  "Add $ a week and how many weeks, or a total.":"Pon $ a la semana y cuántas semanas, o un total.",
+  "Savings plan added":"Plan de ahorro agregado",
+  "How much are you putting in?":"¿Cuánto vas a poner?",
+  "Delete this savings plan?":"¿Borrar este plan de ahorro?",
+  "🧾 Bills and subscriptions":"🧾 Cuentas y suscripciones",
+  "➕ Add a bill":"➕ Agregar cuenta",
+  "Rent, phone, Netflix…":"Renta, teléfono, Netflix…",
+  "Day of month due":"Día del mes que vence",
+  "Add bill":"Agregar",
+  "Due today":"Vence hoy",
+  "Due tomorrow":"Vence mañana",
+  "Due":"Vence",
+  "Paid":"Pagado",
+  "Bills and subscriptions:":"Cuentas y suscripciones:",
+  "Add rent, phone, car insurance, Netflix… You'll see them 3 days before they're due.":"Agrega renta, teléfono, seguro del carro, Netflix… Las verás 3 días antes de que venzan.",
+  "Add a name, amount and day of the month.":"Pon nombre, cantidad y día del mes.",
+  "Bill added":"Cuenta agregada",
+  "Marked paid and logged":"Marcada como pagada y anotada",
+  "Remove this bill?":"¿Quitar esta cuenta?",
+  "🕊️ Today's word on money and life":"🕊️ La palabra de hoy sobre el dinero y la vida",
+  "🌿 Today's simple-living step":"🌿 El paso sencillo de hoy",
+  "⛪ Faith every day":"⛪ La fe cada día",
+  "📖 Today's Mass readings":"📖 Lecturas de la Misa de hoy",
+  "😇 Saint of the day":"😇 Santo del día",
+  "📿 Pray the Rosary":"📿 Rezar el Rosario",
+  "🕐 Mass and confession times":"🕐 Horarios de Misa y confesión",
+  "🌙 The Examen (5 minutes before bed)":"🌙 El Examen (5 minutos antes de dormir)",
+  "Log giving in Money with the ⛪ Giving category.":"Anota tus donaciones en Dinero con la categoría ⛪ Donar.",
+  "⏳ Wait 48 hours before you buy":"⏳ Espera 48 horas antes de comprar",
+  "What do you want to buy?":"¿Qué quieres comprar?",
+  "🧺 Ask yourself first":"🧺 Pregúntate primero",
+  "💡 More ideas":"💡 Más ideas",
+  "Savings plans and your budget are in the 💵 Money tab.":"Los planes de ahorro y tu presupuesto están en la pestaña 💵 Dinero.",
+  "💬 Frugal ideas from Claude":"💬 Ideas para ahorrar de Claude",
+  "💵 Go to Money":"💵 Ir a Dinero",
+  "Read it":"Leerlo",
+  "Today's step:":"El paso de hoy:",
+  "day in a row":"día seguido",
+  "days in a row":"días seguidos",
+  "Do today's one small thing. A new one comes tomorrow.":"Haz la cosita de hoy. Mañana viene otra.",
+  "48 hours are up. Still want it?":"Ya pasaron 48 horas. ¿Todavía lo quieres?",
+  "wait":"espera",
+  "more hours":"horas más",
+  "Buy":"Comprar",
+  "Skip it":"No comprar",
+  "Want to buy something? Put it here first and wait 48 hours.":"¿Quieres comprar algo? Ponlo aquí primero y espera 48 horas.",
+  "Saved by skipping:":"Ahorrado por no comprar:",
+  "Given this month:":"Donado este mes:",
+  "Well done. 🙏":"Bien hecho. 🙏",
+  "Skipped. That money stays yours. 💪":"No lo compraste. Ese dinero sigue siendo tuyo. 💪",
+  "OK. Log it in Money when you buy it.":"Bien. Anótalo en Dinero cuando lo compres.",
+  "Wait 48 hours. Then decide.":"Espera 48 horas. Luego decide.",
+  "🔎 Find a book":"🔎 Buscar un libro",
+  "Title or author":"Título o autor",
+  "Search":"Buscar",
+  "📗 Books I finished":"📗 Libros que terminé",
+  "Searching…":"Buscando…",
+  "Reading now":"Leyendo ahora",
+  "Up next":"Sigue",
+  "No books found. Try the title and author.":"No se encontraron libros. Prueba con título y autor.",
+  "Couldn't search right now. Check your internet.":"No se pudo buscar ahorita. Revisa tu internet.",
+  "Now reading. Set the chapter count above.":"Leyendo ahora. Pon el número de capítulos arriba.",
+  "Added to up next":"Agregado a los siguientes",
+  "How many stars?":"¿Cuántas estrellas?",
+  "What did you think? What will you remember? Would you recommend it?":"¿Qué te pareció? ¿Qué vas a recordar? ¿Lo recomendarías?",
+  "Save review":"Guardar reseña",
+  "Cancel":"Cancelar",
+  "finished":"terminado",
+  "Review":"Reseña",
+  "Books you finish show up here with your review.":"Los libros que termines aparecen aquí con tu reseña.",
+  "Review saved":"Reseña guardada",
+  "Nice work! 🎉 Give it a review below.":"¡Buen trabajo! 🎉 Déjale una reseña abajo.",
+  "🗓️ Schedule":"🗓️ Horario",
+  "📈 History":"📈 Historial",
+  "✏️ Edit":"✏️ Editar", "✓ Done":"✓ Listo", "🧩 Layout":"🧩 Diseño", "Show":"Mostrar", "Hide":"Ocultar", "Section":"Sección",
+  "Make the app yours. Tap ✏️ Edit at the top of any page to move, rename or hide its sections. Tap a section's title to fold it up.":"Haz la app a tu manera. Toca ✏️ Editar arriba en cualquier página para mover, renombrar u ocultar secciones. Toca el título de una sección para doblarla.",
+  "Section shortcuts at the top":"Atajos de secciones arriba", "✏️ Edit sections":"✏️ Editar secciones", "Reset layout":"Restablecer diseño",
+  "Put every section and tab back the way it was?":"¿Regresar todas las secciones y pestañas como estaban?", "Tabs at the bottom:":"Pestañas de abajo:",
+  "Editing this page":"Editando esta página", "Reset this page":"Restablecer esta página",
+  "↑ ↓ move a section · ✎ rename it · Hide takes it off the page (you can bring it back here).":"↑ ↓ mueve una sección · ✎ cámbiale el nombre · Ocultar la quita de la página (puedes regresarla aquí).",
+  "New name for this section (leave empty to go back to the original):":"Nombre nuevo para esta sección (déjalo vacío para regresar al original):",
+  "📅 Today at a glance":"📅 Hoy de un vistazo", "Busy morning (Plan B)":"Mañana ocupada (Plan B)", "Season note":"Nota de temporada",
+  "Move down":"Bajar", "Rename":"Renombrar", "Jump to section":"Ir a sección",
+  "🍽️ Food":"🍽️ Comida", "🗓️ Schedule":"🗓️ Horario", "📈 History":"📈 Historial", "🌱 Me":"🌱 Yo",
+  "✅ To-do · Procrastination killer":"✅ Pendientes · Vence la flojera", "Add something to do":"Agrega algo que hacer", "Add":"Agregar",
+  "🔥 Kill procrastination: start the next one":"🔥 ¡Sin flojera! Empieza el siguiente", "⏰ Reminders":"⏰ Recordatorios",
+  "Nudge me about my list while it has things on it (8 am to 9 pm):":"Recuérdame mi lista mientras tenga cosas pendientes (8 am a 9 pm):",
+  "Off":"Apagado", "30 min":"30 min", "1 hr":"1 h", "2 hr":"2 h",
+  "These show while the app is open or recently used (turn on notifications in Settings). For reminders that always go off, even with the app closed, add them to your Calendar:":"Aparecen cuando la app está abierta o se usó hace poco (activa las notificaciones en Ajustes). Para recordatorios que siempre suenan, aunque la app esté cerrada, agrégalos a tu Calendario:",
+  "📅 Add 10 am · 1 pm · 4 pm · 7 pm reminders to Calendar":"📅 Agregar recordatorios de 10 am · 1 pm · 4 pm · 7 pm al Calendario",
+  "Nothing on the list. Add one thing you've been putting off.":"No hay nada en la lista. Agrega algo que has estado dejando para después.",
+  "Only this. Phone face down. Just start.":"Solo esto. Teléfono boca abajo. Solo empieza.",
+  "Stuck? Do the first 2 minutes only. Starting is the hard part.":"¿Atorada? Haz solo los primeros 2 minutos. Empezar es lo más difícil.",
+  "✓ Done":"✓ Listo", "+15 min":"+15 min", "💬 Break it into steps":"💬 Divídelo en pasos", "Stop":"Parar",
+  "15-minute sprint started":"Empezó un bloque de 15 minutos", "Sprint done":"Se acabó el tiempo", "Nice work.":"Buen trabajo.",
+  "Sprint done. Finished, or 15 more?":"Se acabó el tiempo. ¿Terminaste, o 15 más?", "To-do":"Pendientes",
+  "Time to knock one out. Tap 🔥 to start.":"Hora de terminar una. Toca 🔥 para empezar.",
+  "Done. One less thing. 💪":"Listo. Una cosa menos. 💪", "Reminders off":"Recordatorios apagados", "Reminders on":"Recordatorios encendidos",
+  "To-do done":"Pendientes hechos", "Move up":"Subir", "Delete":"Borrar", "Done":"Listo",
   "📓 Notion":"📓 Notion", "📤 Send today to Notion":"📤 Enviar hoy a Notion", "📓 Open my Notion":"📓 Abrir mi Notion", "📓 My Notion":"📓 Mi Notion",
   "At night, send your day to Notion. It copies a summary, then opens Notion so you can paste it into your Daily log.":"En la noche, envía tu día a Notion. Copia un resumen y abre Notion para que lo pegues en tu registro diario.",
   "Paste the link to your own Notion page. In Notion, tap ••• then Copy link. It stays on this phone only.":"Pega el enlace de tu propia página de Notion. En Notion, toca ••• y luego Copiar enlace. Solo se guarda en este teléfono.",
@@ -1098,6 +1656,8 @@ const ES = {
   "To share logs with your assistant, publish only the habits and food sheet tabs as CSV and send those two links. Do not put money in this app.":"Para compartir tus datos con tu asistente, publica solo las pestañas de hábitos y comida como CSV y manda esos dos enlaces. No pongas datos de dinero en esta app.",
 };
 const P = [   // patterns for text with names or numbers in it
+  [/^Did you finish "(.+)"\? Tap Done, or \+15 min\.$/, (_, t) => `¿Terminaste "${t}"? Toca Listo, o +15 min.`],
+  [/^(\d+) on your list\. Next: "(.+)"\. Just do 2 minutes\.$/, (_, n, t) => `${n} en tu lista. Sigue: "${t}". Solo haz 2 minutos.`],
   [/^(.+)'s Plan$/, (_, n) => "El plan de " + n],
   [/^Hi (.+)! Let's make this app yours$/, (_, n) => `¡Hola, ${n}! Vamos a hacer esta app tuya`],
   [/^Hi (.+)$/, (_, n) => "Hola, " + n], [/^Welcome, (.+)$/, (_, n) => "Bienvenida, " + n],
@@ -1673,7 +2233,7 @@ let foodMeal = "breakfast";      // breakfast | midmorning | lunch | midafternoo
 let editingFood = null;
 let toggles = { sugar_alcohols:false, seed_oil:false };
 
-const SUBTITLE = { today:"", food:"Food", schedule:"Schedule · Eastern time", history:"History", me:"Goals, books, memories, workouts", settings:"Settings" };
+const SUBTITLE = { faith:"Faith, simple living and saving", tasks:"Tasks and notes · personal and work", money:"Where your money goes", today:"", food:"Food", schedule:"Schedule · Eastern time", history:"History", me:"Goals, books, memories, workouts", settings:"Settings" };
 function setTab(t){
   curTab = t;
   document.querySelectorAll("section.tab").forEach(s => s.classList.toggle("active", s.id === "tab-" + t));
@@ -2648,12 +3208,16 @@ function renderAskDay(){
 
 function render(){
   $("hdrSub").textContent = curTab === "today" ? fmtDate(today()) + " · Eastern" : SUBTITLE[curTab];
-  if (curTab === "today") { renderToday(); renderAskDay(); }
+  if (curTab === "today") { renderToday(); renderAskDay(); renderUpNext(); }
   else if (curTab === "food") { renderFood(); renderIdeas(); }
+  else if (curTab === "tasks") { renderTodos(); renderNotes(); }
+  else if (curTab === "money") renderMoney();
+  else if (curTab === "faith") renderFaith();
   else if (curTab === "schedule") renderSchedule();
   else if (curTab === "history") renderHistory();
   else if (curTab === "me") renderMe();
   else renderSettings();
+  applyLayout();
 }
 /* New day while the app is open: move along with it */
 let lastToday = today();
@@ -2793,6 +3357,925 @@ $("checkinCard").addEventListener("click", e => {
     saveSettings(); toast("Check-in saved"); render();
   }
 });
+// ---- Layout: hide / move / rename / fold sections, hide tabs (saved per profile) ----
+const LOCKED = ["settings-layout", "settings-profile"];
+const TABS_OPT = [["tasks","☑️ Tasks"],["money","💵 Money"],["faith","🕊️ Faith"],["food","🍽️ Food"],["schedule","🗓️ Schedule"],["history","📈 History"],["me","🌱 Me"]];
+const NONAME = { "today-glance":"📅 Today at a glance", "today-planb":"Busy morning (Plan B)", "schedule-glance":"Season note" };
+function lay(){ const l = (settings.layout = settings.layout || {}); l.order = l.order || {}; l.hidden = l.hidden || []; l.collapsed = l.collapsed || []; l.names = l.names || {}; l.tabsOff = l.tabsOff || ["schedule", "history"]; return l; }
+function secCards(tab){ return [...document.querySelectorAll(`#tab-${tab} > .card[data-sec]`)]; }
+function secTitle(c){
+  const k = c.dataset.sec, h = c.querySelector(":scope > h2");
+  if (lay().names[k]) return lay().names[k];
+  if (!h) return I18N.T(NONAME[k] || "Section");
+  const o = h.querySelector(".orig"); return (o ? o.textContent : h.textContent).trim();
+}
+function applyOrder(tab){
+  const sec = $("tab-" + tab), saved = lay().order[tab]; if (!saved) return;
+  const kids = [...sec.children], slots = kids.map(k => k.matches(".card[data-sec]"));
+  const cards = kids.filter(k => k.matches(".card[data-sec]"));
+  const orig = cards.map(c => c.dataset.sec);
+  const want = saved.filter(k => orig.includes(k));
+  orig.forEach((k, i) => { if (!want.includes(k)) want.splice(Math.min(i, want.length), 0, k); });
+  const byKey = Object.fromEntries(cards.map(c => [c.dataset.sec, c]));
+  let n = 0; const fin = kids.map((k, i) => slots[i] ? byKey[want[n++]] : k);
+  fin.forEach(el => sec.appendChild(el));
+}
+function decorate(c){
+  const k = c.dataset.sec, L = lay(), h = c.querySelector(":scope > h2");
+  if (h && !h.querySelector(".orig")) {                 // wrap the title text once (survives translation)
+    const tn = [...h.childNodes].find(x => x.nodeType === 3 && x.textContent.trim());
+    if (tn) { const o = document.createElement("span"); o.className = "orig"; h.insertBefore(o, tn); o.appendChild(tn); }
+    const r = document.createElement("span"); r.className = "rnm"; r.setAttribute("data-noi18n", ""); h.insertBefore(r, h.firstChild);
+  }
+  if (h) {
+    h.classList.add("ch");
+    const nm = L.names[k]; h.classList.toggle("rn", !!nm); const r = h.querySelector(".rnm"); if (r) r.textContent = nm || "";
+  }
+  c.classList.toggle("collapsed", !!h && L.collapsed.includes(k));
+  c.classList.toggle("sec-off", L.hidden.includes(k));
+  let bar = c.querySelector(":scope > .secbar");
+  if (document.body.classList.contains("editing")) {
+    if (!bar) { bar = document.createElement("div"); bar.className = "secbar"; c.insertBefore(bar, c.firstChild); }
+    else if (c.firstChild !== bar) c.insertBefore(bar, c.firstChild);
+    const off = L.hidden.includes(k), locked = LOCKED.includes(k);
+    bar.innerHTML = `<span class="nm" data-noi18n>${esc(secTitle(c))}</span>
+      <button type="button" data-lay="up" aria-label="Move up">↑</button><button type="button" data-lay="down" aria-label="Move down">↓</button>
+      <button type="button" data-lay="name" aria-label="Rename">✎</button>
+      ${locked ? "" : `<button type="button" data-lay="hide">${off ? I18N.T("Show") : I18N.T("Hide")}</button>`}`;
+  } else if (bar) bar.remove();
+}
+function applyLayout(){
+  const L = lay();
+  ["today","tasks","money","faith","food","schedule","history","me","settings"].forEach(t => { applyOrder(t); secCards(t).forEach(decorate); });
+  const tabsOn = ["today", ...TABS_OPT.map(x => x[0]).filter(t => !L.tabsOff.includes(t)), "settings"];
+  document.querySelectorAll("#tabs button").forEach(b => { b.hidden = !tabsOn.includes(b.dataset.tab); });
+  $("tabs").style.gridTemplateColumns = `repeat(${tabsOn.length},1fr)`;
+  renderToc();
+}
+function renderToc(){
+  const L = lay();
+  if (L.toc === false || document.body.classList.contains("editing")) { $("toc").innerHTML = ""; return; }
+  const cs = secCards(curTab).filter(c => !c.hidden && !c.classList.contains("sec-off") && (c.querySelector(":scope > h2") || L.names[c.dataset.sec]));
+  $("toc").innerHTML = cs.length > 2 ? cs.map(c => `<button type="button" data-jump="${c.dataset.sec}" data-noi18n>${esc(secTitle(c).replace(/^(.{22}).+$/, "$1…"))}</button>`).join("") : "";
+}
+function setEditing(on){
+  document.body.classList.toggle("editing", on);
+  $("editBtn").textContent = on ? I18N.T("✓ Done") : I18N.T("✏️ Edit");
+  document.querySelectorAll(".edbanner").forEach(b => b.remove());
+  if (on) document.querySelectorAll("section.tab").forEach(sec => {
+    const d = document.createElement("div"); d.className = "edbanner";
+    d.innerHTML = `<b>${I18N.T("Editing this page")}</b><div class="small muted" style="margin:4px 0 10px">${I18N.T("↑ ↓ move a section · ✎ rename it · Hide takes it off the page (you can bring it back here).")}</div>
+      <div class="row2"><button class="btn sm" data-lay="done">${I18N.T("✓ Done")}</button><button class="btn sec sm" data-lay="resetpage">${I18N.T("Reset this page")}</button></div>`;
+    sec.insertBefore(d, sec.firstChild);
+  });
+  applyLayout();
+}
+$("editBtn").addEventListener("click", () => { setEditing(!document.body.classList.contains("editing")); window.scrollTo(0, 0); });
+$("layEdit").addEventListener("click", () => { setEditing(true); window.scrollTo(0, 0); });
+$("layReset").addEventListener("click", () => { if (confirm("Put every section and tab back the way it was?")) { settings.layout = {}; saveSettings(); location.reload(); } });
+$("toc").addEventListener("click", e => {
+  const b = e.target.closest("[data-jump]"); if (!b) return;
+  const c = document.querySelector(`.card[data-sec="${b.dataset.jump}"]`); if (!c) return;
+  const L = lay(); if (L.collapsed.includes(c.dataset.sec)) { L.collapsed = L.collapsed.filter(x => x !== c.dataset.sec); saveSettings(); decorate(c); }
+  c.scrollIntoView({ behavior:"smooth", block:"start" });
+});
+document.querySelector("main").addEventListener("click", e => {
+  const L = lay();
+  const a = e.target.closest("[data-lay]");
+  if (a) {
+    e.preventDefault(); e.stopPropagation();
+    const act = a.dataset.lay, c = a.closest(".card[data-sec]"), tab = (a.closest("section.tab").id || "").slice(4);
+    if (act === "done") { setEditing(false); return; }
+    if (act === "resetpage") { delete L.order[tab]; const ks = secCards(tab).map(x => x.dataset.sec); L.hidden = L.hidden.filter(k => !ks.includes(k)); L.collapsed = L.collapsed.filter(k => !ks.includes(k)); ks.forEach(k => delete L.names[k]); saveSettings(); location.reload(); return; }
+    if (!c) return;
+    const k = c.dataset.sec;
+    if (act === "hide") { L.hidden = L.hidden.includes(k) ? L.hidden.filter(x => x !== k) : [...L.hidden, k]; saveSettings(); decorate(c); return; }
+    if (act === "name") {
+      const nm = prompt(I18N.T("New name for this section (leave empty to go back to the original):"), L.names[k] || secTitle(c));
+      if (nm === null) return;
+      if (nm.trim()) L.names[k] = nm.trim().slice(0, 60); else delete L.names[k];
+      saveSettings(); decorate(c); return;
+    }
+    if (act === "up" || act === "down") {
+      const cs = secCards(tab).filter(x => !x.hidden), i = cs.indexOf(c), j = act === "up" ? i - 1 : i + 1;
+      if (i < 0 || j < 0 || j >= cs.length) return;
+      if (act === "up") cs[j].before(c); else cs[j].after(c);
+      L.order[tab] = secCards(tab).map(x => x.dataset.sec); saveSettings();
+      c.scrollIntoView({ block:"nearest" }); return;
+    }
+    return;
+  }
+  const h = e.target.closest(".card[data-sec] > h2.ch");
+  if (h && !document.body.classList.contains("editing") && !e.target.closest("button,a,input")) {
+    const c = h.parentElement, k = c.dataset.sec;
+    L.collapsed = L.collapsed.includes(k) ? L.collapsed.filter(x => x !== k) : [...L.collapsed, k];
+    saveSettings(); decorate(c); renderToc();
+  }
+}, true);
+function renderLayoutCard(){
+  const L = lay();
+  $("tabToggles").innerHTML = `<div class="small muted" style="margin-bottom:4px">${I18N.T("Tabs at the bottom:")}</div>` + TABS_OPT.map(([t, label]) => `<div class="tglrow"><span>${label}</span>
+    <button class="switch" data-tabtgl="${t}" role="switch" aria-checked="${!L.tabsOff.includes(t)}" style="width:auto;flex:none"><span class="knob"></span></button></div>`).join("");
+  $("tocSwitch").setAttribute("aria-checked", String(L.toc !== false));
+}
+$("tabToggles").addEventListener("click", e => {
+  const b = e.target.closest("[data-tabtgl]"); if (!b) return;
+  const L = lay(), t = b.dataset.tabtgl;
+  L.tabsOff = L.tabsOff.includes(t) ? L.tabsOff.filter(x => x !== t) : [...L.tabsOff, t];
+  saveSettings(); renderLayoutCard(); applyLayout();
+});
+$("tocSwitch").addEventListener("click", () => { const L = lay(); L.toc = L.toc === false; saveSettings(); renderLayoutCard(); renderToc(); });
+renderLayoutCard();
+applyLayout();
+
+// ---- Tasks: personal + work, due day/time, procrastination killer ----
+const SPRINT_MIN = 15;
+function todos(){ return (settings.todos = settings.todos || []); }
+function openTodos(){ return todos().filter(t => !t.done); }
+function tdOrder(list){                       // overdue, today, anytime, upcoming
+  const tk = today(), rank = t => !t.due ? 2 : t.due < tk ? 0 : t.due === tk ? 1 : 3;
+  return list.map((t, i) => [t, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || (a[0].due || "").localeCompare(b[0].due || "") || (a[0].at || "99").localeCompare(b[0].at || "99") || a[1] - b[1]).map(x => x[0]);
+}
+function shortDay(d){ return new Date(d + "T12:00:00").toLocaleDateString(I18N.loc, { weekday:"short", month:"short", day:"numeric" }); }
+function dueLabel(t){
+  if (!t.due) return "";
+  const tk = today(), T = I18N.T;
+  const d = t.due === tk ? T("Today") : t.due === addDays(tk, 1) ? T("Tomorrow") : t.due === addDays(tk, -1) ? T("Yesterday") : shortDay(t.due);
+  return d + (t.at ? " · " + fmt12(t.at) : "");
+}
+function gcalLink(t){
+  const d = t.due.replace(/-/g, "");
+  let dates;
+  if (t.at) { const [h, m] = t.at.split(":").map(Number), e = h * 60 + m + 30, eh = Math.floor(e / 60) % 24, em = e % 60;
+    dates = `${d}T${t.at.replace(":", "")}00/${d}T${String(eh).padStart(2, "0")}${String(em).padStart(2, "0")}00&ctz=America/New_York`; }
+  else dates = `${d}/${addDays(t.due, 1).replace(/-/g, "")}`;
+  return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(t.text)}&dates=${dates}&details=${encodeURIComponent("From my plan app")}`;
+}
+function todoRow(t, showList){
+  const late = !t.done && t.due && t.due < today();
+  const sub = [dueLabel(t), showList && t.list === "work" ? "💼 " + I18N.T("Work") : ""].filter(Boolean).join(" · ");
+  return `<div class="todo ${t.done ? "done" : ""}" data-td="${t.id}">
+    <span class="chk" data-tdchk role="button" aria-label="Done"></span>
+    <span class="tx"><span data-noi18n>${esc(t.text)}</span>${sub ? `<small style="display:block;font-weight:600;font-size:13px;color:${late ? "var(--red)" : "var(--muted)"}">${late ? "⚠️ " : ""}${esc(sub)}</small>` : ""}</span>
+    ${t.done || !t.due ? "" : `<a class="mini" href="${gcalLink(t)}" target="_blank" rel="noopener" aria-label="Add to Google Calendar" style="display:inline-flex;align-items:center;text-decoration:none">📅</a>`}
+    ${t.done ? "" : `<button type="button" class="mini" data-tdgo aria-label="Start">▶</button>`}
+    <button type="button" class="mini" data-tddel aria-label="Delete">✕</button></div>`;
+}
+function renderTodos(){
+  const tk = today(), which = settings.tdWhich || "all";
+  const mine = todos().filter(t => which === "all" || (t.list || "personal") === which);
+  const open = tdOrder(mine.filter(t => !t.done)), doneToday = mine.filter(t => t.done === tk);
+  const grp = (title, arr) => arr.length ? `<div class="small muted" style="margin:10px 0 6px;font-weight:800">${I18N.T(title)}</div>` + arr.map(t => todoRow(t, which === "all")).join("") : "";
+  $("tdList").innerHTML = (open.length || doneToday.length)
+    ? grp("Overdue", open.filter(t => t.due && t.due < tk)) + grp("Today", open.filter(t => t.due === tk)) +
+      grp("Anytime", open.filter(t => !t.due)) + grp("Coming up", open.filter(t => t.due > tk)) + grp("Done today", doneToday)
+    : `<div class="small muted">${I18N.T("Nothing on the list. Add one thing you've been putting off.")}</div>`;
+  $("tdWhich").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === which));
+  const f = settings.focus && todos().find(t => t.id === settings.focus.id && !t.done) ? settings.focus : null;
+  if (!f) settings.focus = null;
+  const ft = f && todos().find(t => t.id === f.id);
+  $("tdFocus").innerHTML = ft ? `<div class="focusbox">
+      <div class="small muted">Only this. Phone face down. Just start.</div>
+      <div class="big" data-noi18n>${esc(ft.text)}</div>
+      <div class="clock" id="tdClock"></div>
+      <div class="small muted" style="margin-bottom:10px">Stuck? Do the first 2 minutes only. Starting is the hard part.</div>
+      <div class="row2"><button class="btn sm" id="tdDone">✓ Done</button><button class="btn sec sm" id="tdMore">+15 min</button></div>
+      <div class="row2" style="margin-top:8px"><button class="btn sec sm ai" id="tdAsk">💬 Break it into steps</button><button class="btn sec sm" id="tdStop">Stop</button></div>
+    </div>` : "";
+  $("tdKill").hidden = !!ft || !openTodos().length;
+  const ev = String(settings.todoEvery ?? 60);
+  $("tdEvery").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === ev));
+  $("tdIcs").href = I18N.lang === "es" ? "todo-reminders-es.ics" : "todo-reminders.ics";
+  tickFocus();
+}
+function renderUpNext(){
+  const open = tdOrder(openTodos()), tk = today(), top = open.slice(0, 5);
+  const late = open.filter(t => t.due && t.due < tk).length, dueT = open.filter(t => t.due === tk).length;
+  const f = settings.focus && todos().find(t => t.id === settings.focus.id && !t.done);
+  $("upNext").innerHTML = `<h2>☑️ Up next</h2>
+    <div class="small muted" style="margin-bottom:8px">${open.length ? `${open.length} ${I18N.T("open")}` + (dueT ? ` · ${dueT} ${I18N.T("due today")}` : "") + (late ? ` · <span style="color:var(--red)">${late} ${I18N.T("overdue")}</span>` : "") : I18N.T("Nothing on your list. Nice.")}</div>
+    ${billsSoon().map(({ b, d }) => `<div class="note" style="margin-bottom:8px">🧾 <span data-noi18n>${esc(b.name)}</span> ${fmtMoney(b.amt)} · ${d === tk ? I18N.T("due today") : I18N.T("due") + " " + esc(shortDay(d))} <button class="iconbtn" data-goto="money" style="margin-left:6px">${I18N.T("Open")}</button></div>`).join("")}
+    ${f ? `<div class="note" style="margin-bottom:8px">🔥 ${I18N.T("Working on:")} <b data-noi18n>${esc(f.text)}</b></div>` : ""}
+    ${top.map(t => todoRow(t, true)).join("")}
+    <div class="row2" style="margin-top:4px">
+      ${open.length && !f ? `<button class="btn sm" data-upkill>🔥 Start the next one</button>` : `<span></span>`}
+      <button class="btn sec sm" data-goto="tasks">See all tasks →</button>
+    </div>`;
+}
+function startFocus(id){
+  settings.focus = { id, end: Date.now() + SPRINT_MIN * 60000, told:false }; saveSettings();
+  if (curTab !== "tasks") setTab("tasks"); else renderTodos();
+  toast(`${SPRINT_MIN}-minute sprint started`);
+}
+function tickFocus(){
+  const f = settings.focus, c = $("tdClock");
+  if (!f) return;
+  const left = Math.max(0, f.end - Date.now()), m = Math.floor(left / 60000), sec = Math.floor(left / 1000) % 60;
+  if (c) c.textContent = left ? `${m}:${String(sec).padStart(2, "0")}` : "⏰ 0:00";
+  if (!left && !f.told) {
+    f.told = true; saveSettings();
+    const t = todos().find(x => x.id === f.id);
+    pushNote("Sprint done", t ? `Did you finish "${t.text}"? Tap Done, or +15 min.` : "Nice work.", "focus");
+    toast("Sprint done. Finished, or 15 more?");
+  }
+}
+setInterval(tickFocus, 1000);
+function pushNote(title, body, tag){
+  if (!("Notification" in window) || Notification.permission !== "granted") return;
+  const T = I18N.T, ttl = APPNAME + " · " + T(title), b = T(body);
+  if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.ready.then(reg => reg.showNotification(ttl, { body:b, icon:"icon-192.png", tag })).catch(() => {});
+  else { try { new Notification(ttl, { body:b, icon:"icon-192.png" }); } catch(e){} }
+}
+function todoNudge(){
+  const { date, time } = nyNow(), now = mins(time);
+  todos().forEach(t => {                                   // timed tasks: tell me when it's time
+    if (!t.done && !t.told && t.at && t.due && (t.due < date || (t.due === date && now >= mins(t.at)))) {
+      t.told = true; saveSettings();
+      pushNote("Now", `Now: "${t.text}"`, "td-" + t.id);
+      if (!document.hidden) toast("⏰ " + t.text);
+    }
+  });
+  const every = +(settings.todoEvery ?? 60), open = tdOrder(openTodos());
+  if (!every || !open.length || settings.focus || now < 8 * 60 || now >= 21 * 60) return;
+  const last = settings.todoNudged || 0;
+  if (Date.now() - last < every * 60000) return;
+  settings.todoNudged = Date.now(); saveSettings();
+  if (!last) return;                                       // first run just starts the clock
+  pushNote("To-do", `${open.length} on your list. Next: "${open[0].text}". Just do 2 minutes.`, "todo");
+  if (!document.hidden) toast("⏰ " + I18N.T("Time to knock one out. Tap 🔥 to start."));
+}
+function addTodo(text, opts = {}){
+  const t = { id:uid(), text:String(text).trim().slice(0, 200), list: opts.list || "personal", due: opts.due || "", at: opts.at || "", created:today() };
+  if (!t.text) return null;
+  todos().push(t);
+  if (!settings.todoNudged) settings.todoNudged = Date.now();
+  saveSettings(); return t;
+}
+$("tdAdd").addEventListener("click", () => {
+  const w = settings.tdWhich || "all";
+  const t = addTodo($("tdText").value, { list: w === "work" ? "work" : "personal", due: $("tdDate").value, at: $("tdDate").value ? $("tdTime").value : "" });
+  if (!t) return;
+  $("tdText").value = ""; $("tdDate").value = ""; $("tdTime").value = ""; $("tdWhenBox").open = false;
+  renderTodos(); toast("Added");
+});
+$("tdText").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("tdAdd").click(); } });
+$("tdQuick").addEventListener("click", e => { const b = e.target.closest("[data-q]"); if (b) $("tdDate").value = addDays(today(), +b.dataset.q); });
+function todoClick(e){
+  const row = e.target.closest("[data-td]"), id = row && row.dataset.td, L = todos(), t = id && L.find(x => x.id === id);
+  if (e.target.closest("[data-tdchk]") && t) { t.done = t.done ? null : today(); if (t.done && settings.focus && settings.focus.id === id) settings.focus = null; saveSettings(); render(); if (t.done) toast("Done. One less thing. 💪"); return true; }
+  if (e.target.closest("[data-tddel]") && t) { if (!t.done && !confirm("Delete this task?")) return true; settings.todos = L.filter(x => x.id !== id); saveSettings(); render(); return true; }
+  if (e.target.closest("[data-tdgo]") && t) { startFocus(id); return true; }
+  if (e.target.closest("[data-upkill]")) { const n = tdOrder(openTodos())[0]; if (n) startFocus(n.id); return true; }
+  return false;
+}
+$("upNext").addEventListener("click", todoClick);
+$("todoCard").addEventListener("click", e => {
+  if (todoClick(e)) return;
+  const L = todos();
+  const wb = e.target.closest("#tdWhich button");
+  if (wb) { settings.tdWhich = wb.dataset.v; saveSettings(); renderTodos(); return; }
+  const vb = e.target.closest("#tdEvery button");
+  if (vb) { settings.todoEvery = +vb.dataset.v; settings.todoNudged = Date.now(); saveSettings(); renderTodos(); toast(vb.dataset.v === "0" ? "Reminders off" : "Reminders on"); return; }
+  if (e.target.closest("#tdKill")) { const n = tdOrder(openTodos())[0]; if (n) startFocus(n.id); return; }
+  const f = settings.focus, ft = f && L.find(x => x.id === f.id);
+  if (e.target.closest("#tdDone") && ft) { ft.done = today(); settings.focus = null; saveSettings(); renderTodos(); toast("Done. One less thing. 💪"); return; }
+  if (e.target.closest("#tdMore") && f) { f.end = Math.max(f.end, Date.now()) + SPRINT_MIN * 60000; f.told = false; saveSettings(); renderTodos(); return; }
+  if (e.target.closest("#tdStop")) { settings.focus = null; saveSettings(); renderTodos(); return; }
+  if (e.target.closest("#tdAsk") && ft) askClaude(`I keep putting off this task: "${ft.text}". Break it into 3 to 5 tiny steps, each under 15 minutes, and tell me the very first thing to do in the next 2 minutes. Keep it short.`);
+});
+document.addEventListener("click", e => { const g = e.target.closest("[data-goto]"); if (g) setTab(g.dataset.goto); });
+setInterval(todoNudge, 60000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) todoNudge(); });
+
+// ---- Assistant: type it the way you'd say it ----
+const DOWS = { sunday:0, sun:0, domingo:0, monday:1, mon:1, lunes:1, tuesday:2, tue:2, tues:2, martes:2, wednesday:3, wed:3, "miércoles":3, miercoles:3,
+  thursday:4, thu:4, thur:4, thurs:4, jueves:4, friday:5, fri:5, viernes:5, saturday:6, sat:6, "sábado":6, sabado:6 };
+function parseWhen(txt){
+  let s = " " + txt + " ", due = "", at = "";
+  const tk = today(), cut = re => { s = s.replace(re, " "); };
+  let m;
+  if ((m = s.match(/\s(?:at\s+|a las\s+|@\s*)?(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)\s/i)) || (m = s.match(/\s(?:at|a las|@)\s+(\d{1,2})(?::(\d{2}))?()\s/i))) {
+    let h = +m[1]; const mi = m[2] || "00", ap = (m[3] || "").toLowerCase().replace(/\./g, "");
+    if (ap === "pm" && h < 12) h += 12; if (ap === "am" && h === 12) h = 0;
+    if (!ap && h >= 1 && h <= 6) h += 12;               // "at 3" usually means 3 pm
+    if (h < 24 && +mi < 60) { at = String(h).padStart(2, "0") + ":" + mi; cut(m[0]); }
+  }
+  if (/\s(noon|mediodía|mediodia)\s/i.test(s)) { at = at || "12:00"; cut(/\s(at\s+)?(noon|mediodía|mediodia)\s/i); }
+  if (/\s(tonight|esta noche)\s/i.test(s)) { due = tk; at = at || "19:00"; cut(/\s(tonight|esta noche)\s/i); }
+  if (/\s(this morning|esta mañana)\s/i.test(s)) { due = tk; at = at || "09:00"; cut(/\s(this morning|esta mañana)\s/i); }
+  if (/\s(today|hoy)\s/i.test(s)) { due = tk; cut(/\s(today|hoy)\s/i); }
+  if (/\s(tomorrow|tmrw|tmr|mañana|manana)\s/i.test(s)) { due = addDays(tk, 1); cut(/\s(tomorrow|tmrw|tmr|mañana|manana)\s/i); }
+  if (/\s(next week|la próxima semana|la proxima semana)\s/i.test(s)) { due = addDays(tk, 7); cut(/\s(next week|la próxima semana|la proxima semana)\s/i); }
+  if ((m = s.match(/\s(?:in|en)\s+(\d{1,2})\s+(days?|días?|dias?)\s/i))) { due = addDays(tk, +m[1]); cut(m[0]); }
+  if ((m = s.match(/\s(?:on\s+|el\s+|this\s+|next\s+|este\s+)?(sunday|sun|monday|mon|tuesday|tues|tue|wednesday|wed|thursday|thurs|thur|thu|friday|fri|saturday|sat|domingo|lunes|martes|miércoles|miercoles|jueves|viernes|sábado|sabado)\s/i))) {
+    const want = DOWS[m[1].toLowerCase()], now = dowOf(tk); let add = (want - now + 7) % 7; if (add === 0) add = 7;
+    due = addDays(tk, add); cut(m[0]);
+  }
+  if ((m = s.match(/\s(?:on\s+)?(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\s/))) {
+    let y = m[3] ? +m[3] : +tk.slice(0, 4); if (y < 100) y += 2000;
+    const d = `${y}-${String(+m[1]).padStart(2, "0")}-${String(+m[2]).padStart(2, "0")}`;
+    due = !m[3] && d < tk ? `${y + 1}${d.slice(4)}` : d; cut(m[0]);
+  }
+  if (at && !due) due = mins(at) > mins(nyNow().time) ? tk : addDays(tk, 1);
+  return { rest: s.replace(/\s+/g, " ").trim(), due, at };
+}
+function guessCat(t){
+  t = t.toLowerCase();
+  const map = [["gas", /gas|fuel|shell|exxon|wawa|sunoco|gasolina/], ["groceries", /grocer|walmart|aldi|publix|costco|kroger|food lion|market|super|mandado/],
+    ["food", /lunch|dinner|breakfast|coffee|chick|mcdon|chipotle|pizza|taco|restaurant|food|eat|comida|café/], ["bills", /bill|rent|phone|electric|insurance|internet|water|netflix|spotify|subscription|renta|luz|seguro/],
+    ["giving", /church|tithe|offering|donat|iglesia|diezmo|ofrenda/], ["fun", /movie|game|concert|bar|fun|ticket|cine/],
+    ["shopping", /amazon|target|clothes|shoes|mall|shop|ropa|zapatos/]];
+  for (const [c, re] of map) if (re.test(t)) return c;
+  return "other";
+}
+function assistantReply(html){ $("asReply").innerHTML = html; $("asReply").hidden = !html; }
+function runAssistant(raw){
+  const txt = raw.trim(); if (!txt) return;
+  const T = I18N.T, low = txt.toLowerCase();
+  let m;
+  // Money: "spent 12 on gas", "paid 40 for groceries with chase", "gasté 20 en gasolina"
+  if ((m = low.match(/^(?:i\s+)?(?:spent|spend|paid|pay|bought|gasté|gaste|pagué|pague)\s+\$?(\d+(?:\.\d{1,2})?)\s*(?:dollars|bucks|dólares|dolares)?\s*(?:on|for|at|en|para|de)?\s*(.*)$/i))) {
+    const amt = +m[1], note = txt.slice(txt.length - m[2].length).trim();
+    const acct = (money().accts || []).find(a => note.toLowerCase().includes(a.name.toLowerCase()));
+    addTx({ amt, note, cat: guessCat(note), acct: acct ? acct.id : "", kind:"spend" });
+    assistantReply(`💵 ${T("Logged")} <b>${fmtMoney(amt)}</b> · ${esc(catLabel(guessCat(note)))}${note ? ` · <span data-noi18n>${esc(note)}</span>` : ""}${acct ? ` · <span data-noi18n>${esc(acct.name)}</span>` : ""}`);
+    return;
+  }
+  if ((m = low.match(/^(?:i\s+)?(?:got paid|income|paycheck|earned|made|me pagaron|cobré|cobre)\s+\$?(\d+(?:\.\d{1,2})?)\s*(.*)$/i))) {
+    const amt = +m[1], note = m[2].replace(/^(from|de)\s+/i, "").trim();
+    addTx({ amt, note, cat:"income", acct:"", kind:"income" });
+    assistantReply(`💵 ${T("Logged income")} <b>${fmtMoney(amt)}</b>`); return;
+  }
+  // Notes: "note: ...", "work note: ...", "nota: ..."
+  if ((m = txt.match(/^(work\s+note|nota\s+de\s+trabajo|note|nota)\s*[:\-–]\s*([\s\S]+)$/i))) {
+    const n = addNote(m[2], /work|trabajo/i.test(m[1]) ? "work" : "personal");
+    assistantReply(`📝 ${T("Saved to")} ${n.list === "work" ? "💼 " + T("Work") : "🏠 " + T("Personal")} ${T("notes")}.`); return;
+  }
+  // Questions: what's next / what do I have
+  if (/^(what('?s| is)? next|what (should|do) i do|what do i have|my day|plan my day|qué sigue|que sigue|qué tengo|que tengo|what'?s (on )?(my list|today))/i.test(low)) {
+    const open = tdOrder(openTodos()), tk = today();
+    const list = open.slice(0, 5).map(t => `<li><span data-noi18n>${esc(t.text)}</span>${t.due ? ` <span class="muted">· ${esc(dueLabel(t))}</span>` : ""}</li>`).join("");
+    const spent = monthSpent(tk.slice(0, 7)), b = +money().budget || 0;
+    assistantReply(open.length ? `<b>${T("Do this first:")}</b> <span data-noi18n>${esc(open[0].text)}</span><ul style="margin:6px 0 0;padding-left:18px">${list}</ul>
+      <div class="small muted" style="margin-top:6px">${T("Core habits:")} ${CORE.filter(h => isDone(tk, h.id)).length}/${CORE.length}${b ? ` · ${T("Spent this month:")} ${fmtMoney(spent)} / ${fmtMoney(b)}` : ""}</div>
+      <button class="btn sm" data-upkill style="margin-top:8px">🔥 Start it now</button>`
+      : `${T("Your list is empty. Tell me something to do.")}`);
+    return;
+  }
+  // Ask Claude for anything open-ended
+  if (/^(ask|claude|help|how|why|should|can you|explain|pregunta|ayuda|cómo|como|por qué)\b/i.test(low) || /\?$/.test(txt)) { askAssistantClaude(txt); return; }
+  // Otherwise it's a task
+  let list = "personal", body = txt;
+  if ((m = body.match(/^(work|trabajo)\s*[:\-–]\s*/i))) { list = "work"; body = body.slice(m[0].length); }
+  if (/\s(for work|at work|para el trabajo|del trabajo)\b/i.test(" " + body)) { list = "work"; body = body.replace(/\s*(for work|at work|para el trabajo|del trabajo)\b/i, ""); }
+  body = body.replace(/^(please\s+)?(remind me to|remind me|schedule|add|todo|to do|i need to|i have to|i gotta|need to|have to|don'?t forget to|let me know to|recuérdame|recuerdame|tengo que|necesito)\s*[:\-]?\s*/i, "");
+  const w = parseWhen(body), name = w.rest.replace(/^(to|a)\s+/i, "").replace(/\s+(on|at|el|a las)$/i, "").trim();
+  if (!name) { assistantReply(T("Tell me what to do, like: call mom tomorrow 6pm")); return; }
+  const t = addTodo(name.charAt(0).toUpperCase() + name.slice(1), { list, due: w.due, at: w.at });
+  assistantReply(`✅ ${T("Added to")} ${list === "work" ? "💼 " + T("Work") : "🏠 " + T("Personal")}: <b data-noi18n>${esc(t.text)}</b>${t.due ? ` · ${esc(dueLabel(t))}${t.at ? ` · ${T("I'll remind you then.")}` : ""}` : ""}
+    <div style="margin-top:6px"><button class="btn sec sm" data-asundo="${t.id}" style="width:auto;display:inline-flex">↩ ${T("Undo")}</button></div>`);
+  render();
+}
+function askAssistantClaude(q){
+  const open = tdOrder(openTodos()).slice(0, 12).map(t => `- ${t.text}${t.list === "work" ? " (work)" : ""}${t.due ? ` (due ${t.due}${t.at ? " " + t.at : ""})` : ""}`).join("\n");
+  askClaude(`${q}\n\nContext: today is ${fmtDate(today())}. My open tasks:\n${open || "(none)"}\nKeep the answer short and practical. If it helps, give me tasks I can type back into my app, one per line, like "call mom tomorrow 6pm".`);
+}
+$("asGo").addEventListener("click", () => { const v = $("asText").value; $("asText").value = ""; runAssistant(v); });
+$("asText").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("asGo").click(); } });
+$("asClaude").addEventListener("click", () => { const v = $("asText").value.trim(); askAssistantClaude(v || "Look at my list and tell me what to do first today, and in what order."); });
+$("asHelp").addEventListener("click", () => assistantReply(`<div class="small">${I18N.T("Try:")}<ul style="margin:6px 0 0;padding-left:18px">
+  <li>call mom tomorrow at 6pm</li><li>work: send the estimate Friday</li><li>pay phone bill 12/20</li>
+  <li>note: gate code for the new job is 4417</li><li>work note: customer wants it done before Christmas</li><li>spent 23.50 on gas</li><li>got paid 900</li><li>what's next?</li><li>how do I stop putting things off?</li></ul></div>`));
+$("assistCard").addEventListener("click", e => {
+  const u = e.target.closest("[data-asundo]");
+  if (u) { settings.todos = todos().filter(t => t.id !== u.dataset.asundo); saveSettings(); assistantReply(I18N.T("Removed.")); render(); return; }
+  todoClick(e);
+});
+
+// ---- Money: spending by category + balances you type in (no bank login, nothing synced) ----
+const CATS = [["food","🍔 Eating out"],["groceries","🛒 Groceries"],["gas","⛽ Gas"],["bills","🧾 Bills"],["fun","🎉 Fun"],["shopping","🛍️ Shopping"],["giving","⛪ Giving"],["other","📦 Other"]];
+let mxCatSel = "food", mxMonthSel = today().slice(0, 7), acKindSel = "debit";
+function money(){ const m = (settings.money = settings.money || {}); m.accts = m.accts || []; m.tx = m.tx || []; return m; }
+function fmtMoney(v){ return (+v || 0).toLocaleString(I18N.loc, { style:"currency", currency:"USD" }); }
+function catLabel(c){ const x = CATS.find(k => k[0] === c); return I18N.T(x ? x[1] : c === "income" ? "💵 Income" : "📦 Other"); }
+function txEffect(tx, sign){
+  const a = money().accts.find(x => x.id === tx.acct); if (!a) return;
+  const amt = (+tx.amt || 0) * sign;
+  if (tx.kind === "income") a.bal = +(a.bal + (a.kind === "credit" ? -amt : amt)).toFixed(2);
+  else a.bal = +(a.bal + (a.kind === "credit" ? amt : -amt)).toFixed(2);
+  a.updated = today();
+}
+function addTx(o){
+  const tx = { id:uid(), date: today(), amt: Math.round((+o.amt || 0) * 100) / 100, cat: o.cat || "other", note: (o.note || "").slice(0, 80), acct: o.acct || "", kind: o.kind || "spend" };
+  if (!(tx.amt > 0)) return null;
+  money().tx.push(tx); txEffect(tx, 1); saveSettings(); return tx;
+}
+function monthSpent(ym){ return money().tx.filter(t => t.kind === "spend" && t.date.startsWith(ym)).reduce((a, t) => a + t.amt, 0); }
+function renderMoney(){
+  const m = money(), T = I18N.T, ym = today().slice(0, 7);
+  const cash = m.accts.filter(a => a.kind !== "credit").reduce((s, a) => s + (+a.bal || 0), 0);
+  const owed = m.accts.filter(a => a.kind === "credit").reduce((s, a) => s + (+a.bal || 0), 0);
+  const spent = monthSpent(ym), inc = m.tx.filter(t => t.kind === "income" && t.date.startsWith(ym)).reduce((a, t) => a + t.amt, 0), b = +m.budget || 0;
+  const dim = new Date(+ym.slice(0, 4), +ym.slice(5, 7), 0).getDate(), day = +today().slice(8, 10);
+  $("moneyGlance").innerHTML = `<div class="stats">
+      <div class="stat"><b>${fmtMoney(cash)}</b><span>${T("In my accounts")}</span></div>
+      <div class="stat"><b style="color:${owed > 0 ? "var(--amber)" : "inherit"}">${fmtMoney(owed)}</b><span>${T("Owed on cards")}</span></div>
+    </div>
+    <div class="small" style="margin-top:10px">${T("This month:")} <b>${fmtMoney(spent)}</b> ${T("spent")}${inc ? ` · <b>${fmtMoney(inc)}</b> ${T("came in")}` : ""}${b ? ` · ${T("budget")} ${fmtMoney(b)}` : ""}</div>
+    ${b ? `<div class="bar" style="margin-top:6px"><div style="width:${Math.min(100, spent / b * 100)}%;${spent > b ? "background:var(--red)" : ""}"></div></div>
+      <div class="small muted" style="margin-top:4px">${spent > b ? `⚠️ ${fmtMoney(spent - b)} ${T("over budget")}` : `${fmtMoney(b - spent)} ${T("left")} · ${T("about")} ${fmtMoney((b - spent) / Math.max(1, dim - day + 1))} ${T("a day for the rest of the month")}`}</div>` : ""}
+    ${m.accts.length ? "" : `<div class="small muted" style="margin-top:8px">${T("Add your cards below to see your balances here.")}</div>`}`;
+  $("mxCat").innerHTML = CATS.map(([k, l]) => `<button type="button" data-v="${k}" class="${k === mxCatSel ? "on" : ""}" style="font-size:13px;padding:0 4px">${l}</button>`).join("");
+  $("mxAcct").innerHTML = `<option value="">${T("Don't change a balance")}</option>` + m.accts.map(a => `<option value="${a.id}">${esc(a.name)}</option>`).join("");
+  // where it went
+  const [yy, mm] = mxMonthSel.split("-").map(Number);
+  $("mxMonth").textContent = new Date(yy, mm - 1, 1).toLocaleDateString(I18N.loc, { month:"long", year:"numeric" });
+  const tot = {}; m.tx.filter(t => t.kind === "spend" && t.date.startsWith(mxMonthSel)).forEach(t => tot[t.cat] = (tot[t.cat] || 0) + t.amt);
+  const rows = Object.entries(tot).sort((a, b2) => b2[1] - a[1]), max = rows.length ? rows[0][1] : 1, all = rows.reduce((s, r) => s + r[1], 0);
+  $("mxBreak").innerHTML = rows.length ? pieSVG(rows) + rows.map(([c, v], i) => `<div style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;font-size:15px"><span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${PIE[i % PIE.length]};margin-right:6px"></span>${esc(catLabel(c))}</span><b>${fmtMoney(v)} <span class="muted" style="font-weight:500">${Math.round(v / all * 100)}%</span></b></div>
+      <div class="bar"><div style="width:${v / max * 100}%;background:${PIE[i % PIE.length]}"></div></div></div>`).join("") + `<div class="small" style="margin-top:6px">${T("Total:")} <b>${fmtMoney(all)}</b></div>`
+    : `<div class="small muted">${T("Nothing logged this month yet.")}</div>`;
+  // accounts
+  $("acctList").innerHTML = m.accts.length ? m.accts.map(a => {
+    const util = a.kind === "credit" && a.limit ? Math.round(a.bal / a.limit * 100) : null;
+    return `<div class="todo" data-ac="${a.id}"><span class="tx"><span data-noi18n>${esc(a.name)}</span>
+      <small style="display:block;font-weight:600;font-size:13px;color:var(--muted)">${a.kind === "credit" ? T("Owed") : a.kind === "savings" ? T("Savings") : T("Debit / checking")}${util !== null ? ` · ${util}% ${T("of limit")}${util > 30 ? " ⚠️" : ""}` : ""}${a.kind === "credit" && (a.apr || a.apr === 0) ? ` · ${a.apr}% APR` : ""} · ${T("updated")} ${esc(shortDay(a.updated || today()))}</small></span>
+      <b style="flex:none">${fmtMoney(a.bal)}</b>
+      <button type="button" class="mini" data-acedit>✎</button><button type="button" class="mini" data-acdel aria-label="Delete">✕</button></div>`;
+  }).join("") : `<div class="small muted">${T("No cards yet.")}</div>`;
+  $("acKind").querySelectorAll("button").forEach(x => x.classList.toggle("on", x.dataset.v === acKindSel));
+  if (document.activeElement !== $("mxBudget")) $("mxBudget").value = m.budget || "";
+  renderPlans(); renderBills(); renderDebt();
+  // recent
+  const rec = m.tx.slice(-15).reverse();
+  $("mxRecent").innerHTML = rec.length ? rec.map(t => `<div class="todo" data-tx="${t.id}"><span class="tx">${t.kind === "income" ? "💵 " + T("Income") : esc(catLabel(t.cat))}${t.note ? ` · <span data-noi18n>${esc(t.note)}</span>` : ""}
+      <small style="display:block;font-weight:600;font-size:13px;color:var(--muted)">${esc(shortDay(t.date))}${t.acct ? ` · <span data-noi18n>${esc((m.accts.find(a => a.id === t.acct) || {}).name || "")}</span>` : ""}</small></span>
+      <b style="flex:none;color:${t.kind === "income" ? "var(--green)" : "inherit"}">${t.kind === "income" ? "+" : "−"}${fmtMoney(t.amt)}</b>
+      <button type="button" class="mini" data-txdel aria-label="Delete">✕</button></div>`).join("")
+    : `<div class="small muted">${T("Nothing yet. Log what you spend, or type it in the assistant on Today, like: spent 12 on lunch")}</div>`;
+}
+$("mxCat").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; mxCatSel = b.dataset.v; $("mxCat").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); });
+function mxSave(kind){
+  const amt = parseFloat($("mxAmt").value);
+  if (!(amt > 0)) { toast("Type an amount first."); return; }
+  addTx({ amt, note: $("mxNote").value.trim(), cat: kind === "income" ? "income" : mxCatSel, acct: $("mxAcct").value, kind });
+  $("mxAmt").value = ""; $("mxNote").value = ""; renderMoney(); toast(kind === "income" ? "Income saved" : "Spending saved");
+}
+$("mxAdd").addEventListener("click", () => mxSave("spend"));
+$("mxIncome").addEventListener("click", () => mxSave("income"));
+$("mxPrev").addEventListener("click", () => { const [y, m] = mxMonthSel.split("-").map(Number); const d = new Date(y, m - 2, 1); mxMonthSel = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; renderMoney(); });
+$("mxNext").addEventListener("click", () => { const [y, m] = mxMonthSel.split("-").map(Number); const d = new Date(y, m, 1); const nx = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; if (nx <= today().slice(0, 7)) { mxMonthSel = nx; renderMoney(); } });
+$("acKind").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { acKindSel = b.dataset.v; renderMoney(); } });
+$("acAdd").addEventListener("click", () => {
+  const name = $("acName").value.trim().slice(0, 40), bal = parseFloat($("acBal").value) || 0, limit = parseFloat($("acLimit").value) || 0;
+  if (!name) { toast("Give it a nickname."); return; }
+  if (/\d{5,}/.test(name.replace(/[\s-]/g, ""))) { toast("Use a nickname, not a card number."); return; }
+  const apr = parseFloat($("acApr").value), pay = parseFloat($("acPay").value) || 0;
+  money().accts.push({ id:uid(), name, kind:acKindSel, bal:Math.abs(bal), limit: acKindSel === "credit" ? limit : 0, apr: acKindSel === "credit" && apr >= 0 ? apr : undefined, pay: acKindSel === "credit" ? pay : 0, updated:today() });
+  ["acName", "acBal", "acLimit", "acApr", "acPay"].forEach(id => { $(id).value = ""; }); saveSettings(); renderMoney(); toast("Added");
+});
+$("mxBudgetSave").addEventListener("click", () => { money().budget = Math.max(0, parseFloat($("mxBudget").value) || 0); saveSettings(); renderMoney(); toast("Budget saved"); });
+$("tab-money").addEventListener("click", e => {
+  const m = money(), ac = e.target.closest("[data-ac]"), a = ac && m.accts.find(x => x.id === ac.dataset.ac);
+  if (e.target.closest("[data-acedit]") && a) {
+    const v = prompt(I18N.T(a.kind === "credit" ? "How much do you owe on this card right now?" : "What's the balance right now?"), a.bal);
+    if (v !== null && v.trim() !== "" && !isNaN(parseFloat(v))) { a.bal = Math.abs(parseFloat(v)); a.updated = today(); }
+    if (v !== null && a.kind === "credit") {
+      const apr = prompt(I18N.T("Interest rate (APR %) on this card:"), a.apr ?? ""); if (apr !== null && apr.trim() !== "" && !isNaN(parseFloat(apr))) a.apr = Math.max(0, parseFloat(apr));
+      const pay = prompt(I18N.T("How much do you pay on it each month?"), a.pay || ""); if (pay !== null && pay.trim() !== "" && !isNaN(parseFloat(pay))) a.pay = Math.max(0, parseFloat(pay));
+    }
+    saveSettings(); renderMoney();
+    return;
+  }
+  if (e.target.closest("[data-acdel]") && a) { if (confirm("Remove this card from the app?")) { m.accts = m.accts.filter(x => x !== a); saveSettings(); renderMoney(); } return; }
+  const tr = e.target.closest("[data-tx]");
+  if (e.target.closest("[data-txdel]") && tr) { const t = m.tx.find(x => x.id === tr.dataset.tx); if (t && confirm("Delete this entry?")) { txEffect(t, -1); m.tx = m.tx.filter(x => x !== t); saveSettings(); renderMoney(); } }
+});
+
+// ---- Savings plans (weekly schedule) + bills, and a pie chart ----
+const PIE = ["#4ade80","#60a5fa","#fbbf24","#f87171","#c084fc","#2dd4bf","#fb923c","#94a3b8","#f472b6"];
+function pieSVG(rows){
+  const tot = rows.reduce((a, r) => a + r[1], 0); if (!tot) return "";
+  let ang = -Math.PI / 2; const R = 70, r0 = 42, cx = 80, cy = 80;
+  const seg = rows.map(([, v], i) => {
+    const a2 = ang + v / tot * Math.PI * 2, large = a2 - ang > Math.PI ? 1 : 0;
+    const p = (rr, a) => `${(cx + rr * Math.cos(a)).toFixed(2)} ${(cy + rr * Math.sin(a)).toFixed(2)}`;
+    const d = rows.length === 1 ? `M ${p(R, 0)} A ${R} ${R} 0 1 1 ${p(R, Math.PI)} A ${R} ${R} 0 1 1 ${p(R, 0)} M ${p(r0, 0)} A ${r0} ${r0} 0 1 0 ${p(r0, Math.PI)} A ${r0} ${r0} 0 1 0 ${p(r0, 0)} Z`
+      : `M ${p(R, ang)} A ${R} ${R} 0 ${large} 1 ${p(R, a2)} L ${p(r0, a2)} A ${r0} ${r0} 0 ${large} 0 ${p(r0, ang)} Z`;
+    ang = a2; return `<path d="${d}" fill="${PIE[i % PIE.length]}" fill-rule="evenodd" stroke="var(--card)" stroke-width="2"/>`;
+  }).join("");
+  return `<svg viewBox="0 0 160 160" width="160" height="160" role="img" aria-label="Spending pie chart" style="display:block;margin:0 auto 10px">${seg}
+    <text x="80" y="78" text-anchor="middle" fill="var(--muted)" font-size="11">${esc(I18N.T("Total"))}</text>
+    <text x="80" y="96" text-anchor="middle" fill="var(--text)" font-size="16" font-weight="800">${esc(fmtMoney(tot).replace(/\.00$/, ""))}</text></svg>`;
+}
+function weekStart(d){ const w = dowOf(d); return addDays(d, -((w + 6) % 7)); }   // Monday
+function plans(){ return (money().plans = money().plans || []); }
+function planSaved(p){ return p.weekly ? Object.keys(p.paid || {}).length * p.weekly + (p.extra || 0) : (p.saved || 0); }
+function planTarget(p){ return p.weekly ? p.weekly * p.weeks : p.target; }
+function renderPlans(){
+  const T = I18N.T, tk = today(), wk = weekStart(tk);
+  $("plList").innerHTML = plans().length ? plans().map(p => {
+    const saved = planSaved(p), target = planTarget(p), pct = Math.min(100, saved / (target || 1) * 100);
+    let pace = "", sched = "";
+    if (p.weekly) {
+      const cur = Math.floor((new Date(wk) - new Date(p.start)) / (7 * 864e5));           // 0-based week index
+      const due = Math.max(0, Math.min(p.weeks, cur + 1)), paidN = Object.keys(p.paid || {}).length;
+      pace = saved >= target ? `🎉 ${T("Done! You did it.")}` : cur < 0 ? T("Starts soon") :
+        paidN >= due ? `✅ ${T("On track")}` : `⚠️ ${T("Behind by")} ${fmtMoney((due - paidN) * p.weekly)}`;
+      const endD = addDays(p.start, 7 * (p.weeks - 1));
+      sched = `<details style="margin-top:6px" ${p.open ? "open" : ""} data-plopen><summary class="small">${T("Weekly schedule")} · ${esc(shortDay(p.start))} → ${esc(shortDay(endD))}</summary>
+        ${Array.from({ length:p.weeks }, (_, i) => { const d = addDays(p.start, 7 * i), on = !!(p.paid || {})[i], now = d === wk;
+          return `<div class="todo ${on ? "done" : ""}" data-plwk="${i}" style="min-height:44px;${now ? "border-color:var(--green)" : ""}"><span class="chk"></span>
+            <span class="tx" style="font-weight:600">${T("Week")} ${i + 1} · ${esc(shortDay(d))}${now ? ` · <b>${T("this week")}</b>` : ""}</span><b style="flex:none">${fmtMoney(p.weekly)}</b></div>`; }).join("")}
+      </details>`;
+    } else pace = saved >= target ? `🎉 ${T("Done! You did it.")}` : `${fmtMoney(target - saved)} ${T("to go")}`;
+    return `<div class="todo" data-pl="${p.id}" style="display:block">
+      <div style="display:flex;justify-content:space-between;gap:8px"><b data-noi18n>${esc(p.name)}</b><span>${fmtMoney(saved)} / ${fmtMoney(target)}</span></div>
+      <div class="bar" style="margin:6px 0"><div style="width:${pct}%"></div></div>
+      <div class="small">${p.weekly ? `${fmtMoney(p.weekly)} ${T("a week for")} ${p.weeks} ${T("weeks")} · ` : ""}${pace}</div>
+      ${sched}
+      <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><button class="iconbtn" data-pladd>➕ ${T("Add money")}</button><button class="iconbtn" data-pldel>✕</button></div></div>`;
+  }).join("") : `<div class="small muted">${T("No savings plans yet. Try $50 a week for 10 weeks.")}</div>`;
+  const w = parseFloat($("plWeekly").value) || 0, n = parseInt($("plWeeks").value, 10) || 0;
+  $("plPreview").textContent = w > 0 && n > 0 ? `= ${fmtMoney(w * n)} ${T("by")} ${shortDay(addDays(weekStart(tk), 7 * (n - 1) + 6))}` : "";
+}
+["plWeekly", "plWeeks"].forEach(id => $(id).addEventListener("input", renderPlans));
+$("dbExtra").addEventListener("input", renderDebt);
+$("plAdd").addEventListener("click", () => {
+  const name = $("plName").value.trim().slice(0, 60), w = parseFloat($("plWeekly").value) || 0, n = parseInt($("plWeeks").value, 10) || 0, tgt = parseFloat($("plTarget").value) || 0;
+  if (!name) { toast("Give it a name."); return; }
+  if (w > 0 && n > 0) plans().push({ id:uid(), name, weekly:w, weeks:Math.min(n, 260), start:weekStart(today()), paid:{}, extra:0 });
+  else if (tgt > 0) plans().push({ id:uid(), name, target:tgt, saved:0 });
+  else { toast("Add $ a week and how many weeks, or a total."); return; }
+  ["plName", "plWeekly", "plWeeks", "plTarget"].forEach(id => { $(id).value = ""; }); saveSettings(); renderPlans(); toast("Savings plan added");
+});
+$("plList").addEventListener("click", e => {
+  const row = e.target.closest("[data-pl]"), p = row && plans().find(x => x.id === row.dataset.pl); if (!p) return;
+  const wkEl = e.target.closest("[data-plwk]");
+  if (wkEl) { const i = wkEl.dataset.plwk; p.paid = p.paid || {}; if (p.paid[i]) delete p.paid[i]; else { p.paid[i] = today(); toast(`+${fmtMoney(p.weekly)} 💪`); } p.open = true; saveSettings(); renderPlans(); return; }
+  if (e.target.closest("[data-pladd]")) { const v = parseFloat(prompt(I18N.T("How much are you putting in?"), "") || ""); if (v > 0) { if (p.weekly) p.extra = (p.extra || 0) + v; else p.saved = (p.saved || 0) + v; saveSettings(); renderPlans(); } return; }
+  if (e.target.closest("[data-pldel]")) { if (confirm("Delete this savings plan?")) { money().plans = plans().filter(x => x !== p); saveSettings(); renderPlans(); } return; }
+}, true);
+$("plList").addEventListener("toggle", e => { const row = e.target.closest("[data-pl]"), p = row && plans().find(x => x.id === row.dataset.pl); if (p) p.open = e.target.open; }, true);
+
+// Bills and subscriptions: due day each month, warns 3 days before
+function bills(){ return (money().bills = money().bills || []); }
+function billNext(b){
+  const tk = today(), y = +tk.slice(0, 4), m = +tk.slice(5, 7);
+  const mk = (yy, mm) => { const last = new Date(yy, mm, 0).getDate(); return `${yy}-${String(mm).padStart(2, "0")}-${String(Math.min(b.day, last)).padStart(2, "0")}`; };
+  let d = mk(y, m); if (d < tk || (b.paid || "").startsWith(d.slice(0, 7))) d = m === 12 ? mk(y + 1, 1) : mk(y, m + 1);
+  return d;
+}
+function billsSoon(){ const tk = today(), lim = addDays(tk, 3); return bills().map(b => ({ b, d:billNext(b) })).filter(x => x.d <= lim).sort((a, b) => a.d.localeCompare(b.d)); }
+function renderBills(){
+  const T = I18N.T, tk = today(), L = bills().map(b => ({ b, d:billNext(b) })).sort((a, b) => a.d.localeCompare(b.d));
+  const monthly = bills().reduce((a, b) => a + (+b.amt || 0), 0);
+  $("blList").innerHTML = L.length ? L.map(({ b, d }) => {
+    const days = Math.round((new Date(d) - new Date(tk)) / 864e5), soon = days <= 3;
+    return `<div class="todo" data-bl="${b.id}"><span class="tx"><span data-noi18n>${esc(b.name)}</span>
+      <small style="display:block;font-weight:600;font-size:13px;color:${soon ? "var(--amber)" : "var(--muted)"}">${soon ? "⏰ " : ""}${days === 0 ? T("Due today") : days === 1 ? T("Due tomorrow") : `${T("Due")} ${esc(shortDay(d))}`}</small></span>
+      <b style="flex:none">${fmtMoney(b.amt)}</b><button class="mini" data-blpaid>${T("Paid")}</button><button class="mini" data-bldel aria-label="Delete">✕</button></div>`;
+  }).join("") + `<div class="small muted" style="margin-top:6px">${T("Bills and subscriptions:")} ${fmtMoney(monthly)} ${T("a month")}</div>`
+    : `<div class="small muted">${T("Add rent, phone, car insurance, Netflix… You'll see them 3 days before they're due.")}</div>`;
+}
+$("blAdd").addEventListener("click", () => {
+  const name = $("blName").value.trim().slice(0, 50), amt = parseFloat($("blAmt").value) || 0, day = Math.max(1, Math.min(31, parseInt($("blDay").value, 10) || 0));
+  if (!name || !(amt > 0) || !$("blDay").value) { toast("Add a name, amount and day of the month."); return; }
+  bills().push({ id:uid(), name, amt, day, paid:"" });
+  ["blName", "blAmt", "blDay"].forEach(id => { $(id).value = ""; }); saveSettings(); renderBills(); toast("Bill added");
+});
+$("blList").addEventListener("click", e => {
+  const row = e.target.closest("[data-bl]"), b = row && bills().find(x => x.id === row.dataset.bl); if (!b) return;
+  if (e.target.closest("[data-blpaid]")) { const d = billNext(b); b.paid = d; addTx({ amt:b.amt, note:b.name, cat:"bills", kind:"spend" }); saveSettings(); renderMoney(); toast("Marked paid and logged"); return; }
+  if (e.target.closest("[data-bldel]")) { if (confirm("Remove this bill?")) { money().bills = bills().filter(x => x !== b); saveSettings(); renderBills(); } }
+});
+
+// ---- Credit card payoff plan ----
+function payoff(bal, apr, pay){                 // months and total interest, or null if it never ends
+  const r = (+apr || 0) / 100 / 12;
+  if (!(bal > 0)) return { n:0, interest:0 };
+  if (!(pay > 0) || pay <= bal * r + 0.005) return null;
+  if (!r) return { n: Math.ceil(bal / pay), interest:0 };
+  const n = Math.ceil(-Math.log(1 - r * bal / pay) / Math.log(1 + r));
+  let b = bal, paid = 0; for (let i = 0; i < n && b > 0.005; i++) { b = b * (1 + r); const p = Math.min(pay, b); b -= p; paid += p; }
+  return { n, interest: Math.max(0, paid - bal) };
+}
+function payFor(bal, apr, months){ const r = (+apr || 0) / 100 / 12; return r ? bal * r / (1 - Math.pow(1 + r, -months)) : bal / months; }
+function simulate(cards, budget, order){        // pay minimums, roll everything extra to the first card in order
+  let cs = cards.map(c => ({ name:c.name, bal:c.bal, r:(+c.apr || 0) / 1200, min: Math.max(+c.pay || 0, Math.min(c.bal, Math.max(25, c.bal * 0.02))) }));
+  cs.sort(order);
+  const minSum = cs.reduce((a, c) => a + c.min, 0); if (budget < minSum) budget = minSum;
+  let n = 0, interest = 0; const doneOrder = [];
+  while (cs.some(c => c.bal > 0.005) && n < 600) {
+    n++; let left = budget;
+    cs.forEach(c => { if (c.bal > 0) { const i = c.bal * c.r; interest += i; c.bal += i; } });
+    cs.forEach(c => { if (c.bal > 0) { const p = Math.min(c.min, c.bal, left); c.bal -= p; left -= p; } });
+    for (const c of cs) { if (left <= 0) break; if (c.bal > 0) { const p = Math.min(c.bal, left); c.bal -= p; left -= p; } }
+    cs.forEach(c => { if (c.bal <= 0.005 && !doneOrder.includes(c.name)) doneOrder.push(c.name); });
+  }
+  return n >= 600 ? null : { n, interest, order: doneOrder };
+}
+function monthsLabel(n){ const T = I18N.T, y = Math.floor(n / 12), m = n % 12; return [y ? `${y} ${T(y === 1 ? "year" : "years")}` : "", m ? `${m} ${T(m === 1 ? "month" : "months")}` : ""].filter(Boolean).join(" ") || `0 ${T("months")}`; }
+function renderDebt(){
+  const T = I18N.T, cards = money().accts.filter(a => a.kind === "credit" && a.bal > 0), extra = Math.max(0, parseFloat($("dbExtra").value) || 0);
+  if (!cards.length) { $("dbOut").innerHTML = `<div class="small muted">${T("Add a credit card above (with its APR and monthly payment) to see when it will be paid off.")}</div>`; return; }
+  const tot = cards.reduce((a, c) => a + c.bal, 0);
+  const rows = cards.map(c => {
+    const pay = (+c.pay || 0), r = payoff(c.bal, c.apr, pay), r2 = extra ? payoff(c.bal, c.apr, pay + extra) : null;
+    const p12 = payFor(c.bal, c.apr, 12);
+    let line;
+    if (!c.apr && c.apr !== 0) line = T("Add the APR (interest rate) from your statement.");
+    else if (!pay) line = `${T("To be done in 12 months, pay about")} <b>${fmtMoney(Math.ceil(p12))}</b> ${T("a month")}.`;
+    else if (!r) line = `<span style="color:var(--red)">⚠️ ${T("At")} ${fmtMoney(pay)} ${T("a month you'll never pay it off. Interest alone is about")} ${fmtMoney(c.bal * c.apr / 1200)} ${T("a month")}.</span>`;
+    else line = `${T("At")} ${fmtMoney(pay)}${T("/month:")} <b>${monthsLabel(r.n)}</b> · ${T("interest")} ${fmtMoney(r.interest)}`
+      + (r2 ? `<br>➕ ${fmtMoney(extra)} ${T("extra:")} <b style="color:var(--green)">${monthsLabel(r2.n)}</b> · ${T("you save")} ${fmtMoney(Math.max(0, r.interest - r2.interest))}` : "")
+      + `<br><span class="muted">${T("Done in 12 months:")} ${fmtMoney(Math.ceil(p12))}${T("/month")}</span>`;
+    return `<div class="todo" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><b data-noi18n>${esc(c.name)}</b><span>${fmtMoney(c.bal)}${c.apr || c.apr === 0 ? ` · ${c.apr}% APR` : ""}</span></div>
+      <div class="small" style="margin-top:4px">${line}</div></div>`;
+  }).join("");
+  const budget = cards.reduce((a, c) => a + (+c.pay || 0), 0) + extra;
+  const snow = simulate(cards, budget, (a, b) => a.bal - b.bal), aval = simulate(cards, budget, (a, b) => b.r - a.r || a.bal - b.bal);
+  const when = n => { const d = new Date(today() + "T12:00:00"); d.setMonth(d.getMonth() + n); return d.toLocaleDateString(I18N.loc, { month:"long", year:"numeric" }); };
+  const plan = (icon, title, how, r) => r ? `<div class="todo" style="display:block"><b>${icon} ${T(title)}</b> <span class="small muted">${T(how)}</span>
+      <div class="small" style="margin-top:4px">${T("Debt-free:")} <b style="color:var(--green)">${when(r.n)}</b> (${monthsLabel(r.n)}) · ${T("interest")} ${fmtMoney(r.interest)}</div>
+      <div class="small muted" data-noi18n>${r.order.map((x, i) => `${i + 1}. ${esc(x)}`).join("  →  ")}</div></div>` : "";
+  const best = snow && aval ? (aval.interest + 1 < snow.interest ? `${T("Avalanche saves you")} ${fmtMoney(snow.interest - aval.interest)}. ${T("Snowball gives you a win sooner. Pick the one you'll stick with.")}` : T("Both come out about the same here. Snowball gives quicker wins, so start there.")) : "";
+  $("dbOut").innerHTML = `<div class="small" style="margin-bottom:8px">${T("Total on cards:")} <b>${fmtMoney(tot)}</b>${budget ? ` · ${T("paying")} ${fmtMoney(budget)}${T("/month")}` : ""}</div>${rows}
+    ${budget && cards.length > 1 ? `<div style="margin-top:10px"><b>${T("Pay-off plans")}</b>
+      ${plan("❄️", "Snowball", "(smallest balance first)", snow)}${plan("🏔️", "Avalanche", "(highest interest first)", aval)}
+      ${best ? `<div class="note small">${best}</div>` : ""}</div>` : ""}
+    ${!budget ? `<div class="small muted">${T("Add each card's monthly payment (tap ✎ on the card) to see Snowball and Avalanche plans.")}</div>` : ""}
+    <details style="margin-top:10px"><summary>💡 ${T("More ways to pay it off faster")}</summary><ul class="small" style="margin:6px 0 0;padding-left:18px">
+      <li>${T("Snowball: smallest balance first. Each card you finish frees up its payment for the next one.")}</li>
+      <li>${T("Avalanche: highest interest first. Costs the least overall.")}</li>
+      <li>${T("Call each card company and ask for a lower APR. It works more often than you'd think.")}</li>
+      <li>${T("A 0% balance-transfer card can stop the interest for 12–21 months. Watch the transfer fee and pay it off before the 0% ends.")}</li>
+      <li>${T("Put every windfall (tax refund, bonus, side job, selling stuff) straight onto the debt.")}</li>
+      <li>${T("Pay every two weeks instead of once a month. It's one extra payment a year.")}</li>
+      <li>${T("Freeze the card: take it out of Apple Pay and your browser while you pay it off.")}</li>
+      <li>${T("Keep a small starter emergency fund ($500–$1,000) so a surprise doesn't go back on the card.")}</li>
+    </ul></details>`;
+}
+
+// ---- Faith & Simple: Catholic stewardship, frugal living, saving toward goals ----
+const WORDS = [
+  { ref:"Matthew 6:19-21", en:"Store up treasure in heaven, not on earth. Where your treasure is, your heart will be too.", es:"Acumula tesoros en el cielo, no en la tierra. Donde está tu tesoro, ahí estará tu corazón.",
+    step:{ en:"Before you buy anything today, ask: does this help me love God or people better?", es:"Antes de comprar algo hoy, pregúntate: ¿esto me ayuda a amar más a Dios o a los demás?" } },
+  { ref:"Matthew 6:24", en:"No one can serve two masters. You can't serve God and money.", es:"Nadie puede servir a dos amos. No puedes servir a Dios y al dinero.",
+    step:{ en:"Name one thing money is quietly in charge of in your life. Give it back to God in prayer.", es:"Nombra algo en tu vida que el dinero controla sin que lo notes. Entrégaselo a Dios en oración." } },
+  { ref:"Luke 12:15", en:"Watch out for greed. Life is not measured by how much you own.", es:"Cuídate de la avaricia. La vida no se mide por lo que tienes.",
+    step:{ en:"Pick 5 things you don't use and give them away this week.", es:"Escoge 5 cosas que no usas y regálalas esta semana." } },
+  { ref:"Hebrews 13:5", en:"Keep your life free from the love of money and be content with what you have. God will never leave you.", es:"Que tu vida esté libre del amor al dinero y conténtate con lo que tienes. Dios nunca te dejará.",
+    step:{ en:"Write 3 things you already have that you're thankful for.", es:"Escribe 3 cosas que ya tienes y por las que estás agradecido." } },
+  { ref:"1 Timothy 6:6-8", en:"Godliness with contentment is great gain. If we have food and clothing, that is enough.", es:"La piedad con contentamiento es gran ganancia. Si tenemos comida y ropa, eso basta.",
+    step:{ en:"No-spend day: buy nothing today except what you truly need.", es:"Día sin gastar: no compres nada hoy, solo lo que de verdad necesitas." } },
+  { ref:"Philippians 4:11-13", en:"St. Paul learned to be content with little or with plenty. He could do all things through Christ.", es:"San Pablo aprendió a estar contento con poco o con mucho. Todo lo podía en Cristo.",
+    step:{ en:"When you want something today, say a short prayer and wait before you decide.", es:"Cuando quieras algo hoy, haz una oración corta y espera antes de decidir." } },
+  { ref:"Luke 16:10", en:"Whoever is faithful in small things will be faithful in big things.", es:"El que es fiel en lo poco también será fiel en lo mucho.",
+    step:{ en:"Log every dollar you spend today. Small things add up.", es:"Anota cada dólar que gastes hoy. Lo pequeño suma." } },
+  { ref:"Proverbs 22:7", en:"The borrower is a servant to the lender.", es:"El que pide prestado es siervo del que presta.",
+    step:{ en:"Check what you owe on your cards. Pay a little extra on one of them.", es:"Revisa lo que debes en tus tarjetas. Paga un poco extra en una de ellas." } },
+  { ref:"Proverbs 21:20", en:"The wise save some of what they have. The foolish spend it all.", es:"El sabio guarda algo de lo que tiene. El necio lo gasta todo.",
+    step:{ en:"Move something, even $5, into a savings goal today.", es:"Pasa algo, aunque sean $5, a una meta de ahorro hoy." } },
+  { ref:"Luke 14:28", en:"Before building a tower, sit down and count the cost.", es:"Antes de construir una torre, siéntate a calcular el costo.",
+    step:{ en:"Look at your budget for the month. Is it on track?", es:"Mira tu presupuesto del mes. ¿Vas bien?" } },
+  { ref:"2 Corinthians 9:6-7", en:"Give what you decided in your heart, not out of pressure. God loves a cheerful giver.", es:"Da lo que decidiste en tu corazón, sin presión. Dios ama al que da con alegría.",
+    step:{ en:"Decide what you'll give this month (parish, a person in need) and plan it first, not last.", es:"Decide lo que darás este mes (tu parroquia, alguien necesitado) y planéalo primero, no al final." } },
+  { ref:"Matthew 6:11", en:"Give us this day our daily bread. Ask God for today, not for everything at once.", es:"Danos hoy nuestro pan de cada día. Pídele a Dios por hoy, no todo de una vez.",
+    step:{ en:"Cook at home today. Thank God for the food before you eat.", es:"Cocina en casa hoy. Dale gracias a Dios por la comida antes de comer." } },
+  { ref:"Matthew 6:25-33", en:"Don't worry about what you'll eat or wear. Seek first God's kingdom, and the rest will be given to you.", es:"No te preocupes por qué comerás o vestirás. Busca primero el Reino de Dios, y lo demás se te dará.",
+    step:{ en:"Start the day with prayer before you check your phone or your bank app.", es:"Empieza el día con oración antes de ver tu teléfono o tu banco." } },
+  { ref:"Acts 2:44-45", en:"The first Christians shared what they had so no one was in need.", es:"Los primeros cristianos compartían lo que tenían para que nadie pasara necesidad.",
+    step:{ en:"Share something today: a meal, a ride, your time.", es:"Comparte algo hoy: una comida, un ride, tu tiempo." } },
+  { ref:"Catechism 2544-2547", en:"The Church calls this \"poverty of heart\": using things freely, without being owned by them, and trusting God.", es:"La Iglesia lo llama \"pobreza de corazón\": usar las cosas con libertad, sin que nos dominen, y confiar en Dios.",
+    step:{ en:"Unsubscribe from one store's emails or texts that make you want to buy.", es:"Date de baja de los correos o mensajes de una tienda que te hacen querer comprar." } },
+  { ref:"St. Francis of Assisi", en:"St. Francis gave up everything to follow Christ and found more joy, not less.", es:"San Francisco lo dejó todo para seguir a Cristo y encontró más alegría, no menos.",
+    step:{ en:"Clear one drawer or shelf. Keep what you use, give the rest.", es:"Limpia un cajón o una repisa. Quédate con lo que usas, regala lo demás." } },
+];
+const CHALLENGES = [
+  ["Have a no-spend day", "Ten un día sin gastar"], ["Give away 5 things you don't use", "Regala 5 cosas que no usas"],
+  ["Cancel one subscription you don't need", "Cancela una suscripción que no necesitas"], ["Cook every meal at home today", "Cocina todas tus comidas en casa hoy"],
+  ["Pray a decade of the Rosary", "Reza un misterio del Rosario"], ["Check every card balance and write them in Money", "Revisa el saldo de cada tarjeta y anótalo en Dinero"],
+  ["Clear one drawer or shelf", "Limpia un cajón o una repisa"], ["Pack your lunch", "Lleva tu almuerzo"],
+  ["Put $10 toward a savings goal", "Pon $10 en una meta de ahorro"], ["Read today's Mass readings", "Lee las lecturas de la Misa de hoy"],
+  ["Unfollow one account that makes you want to buy things", "Deja de seguir una cuenta que te hace querer comprar"], ["Do something kind that costs nothing", "Haz algo amable que no cueste nada"],
+  ["Make coffee at home instead of buying it", "Haz café en casa en vez de comprarlo"], ["Sell one thing you don't need", "Vende algo que no necesitas"],
+  ["Do the Examen tonight", "Haz el Examen esta noche"], ["Plan this week's meals before you shop", "Planea las comidas de la semana antes de ir a la tienda"],
+  ["Walk or bike somewhere instead of driving", "Camina o ve en bici a algún lado en vez de manejar"], ["Go to confession or look up the times", "Ve a confesarte o busca los horarios"],
+  ["Fix something instead of replacing it", "Arregla algo en vez de reemplazarlo"], ["Give to your parish or someone in need", "Dale a tu parroquia o a alguien que lo necesite"],
+  ["Spend one hour with no phone. Pray or read instead", "Pasa una hora sin teléfono. Reza o lee"],
+];
+const BEFORE_BUY = [
+  ["Do I need it, or do I just want it right now?", "¿Lo necesito, o solo lo quiero ahorita?"],
+  ["Do I already have something that does the job?", "¿Ya tengo algo que sirve para lo mismo?"],
+  ["Can I borrow it, buy it used, or wait for a sale?", "¿Lo puedo pedir prestado, comprar usado o esperar una oferta?"],
+  ["Will I still want it in 48 hours?", "¿Lo seguiré queriendo en 48 horas?"],
+  ["Is it in my budget without using a credit card I can't pay off?", "¿Cabe en mi presupuesto sin usar una tarjeta que no puedo pagar?"],
+  ["Have I prayed about it? Would I be at peace telling God what I spent?", "¿Lo he orado? ¿Estaría en paz contándole a Dios lo que gasté?"],
+];
+const EXAMEN = [
+  ["Thank God for one gift from today.", "Dale gracias a Dios por un regalo de hoy."],
+  ["Ask the Holy Spirit to help you see your day honestly.", "Pídele al Espíritu Santo que te ayude a ver tu día con honestidad."],
+  ["Look back: where did you feel close to God? Where did you pull away?", "Mira atrás: ¿dónde te sentiste cerca de Dios? ¿Dónde te alejaste?"],
+  ["Tell God you're sorry for what went wrong. Ask for mercy.", "Pídele perdón a Dios por lo que salió mal. Pide misericordia."],
+  ["Ask for grace for tomorrow. Pray an Our Father.", "Pide gracia para mañana. Reza un Padre Nuestro."],
+];
+function L2(pair){ return I18N.lang === "es" ? pair[1] : pair[0]; }
+function faith(){ const f = (settings.faith = settings.faith || {}); f.goals = f.goals || []; f.wish = f.wish || []; f.chDone = f.chDone || {}; f.skipped = f.skipped || 0; return f; }
+function renderFaith(){
+  const T = I18N.T, es = I18N.lang === "es", tk = today(), k = dayNum(tk), f = faith();
+  const w = WORDS[k % WORDS.length], ver = es ? "NTV" : "NRSVCE";
+  const isBible = !/^(Catechism|St\.)/.test(w.ref);
+  $("fwWord").innerHTML = `<div class="small muted">${esc(fmtDate(tk))}</div>
+    <div style="font-size:18px;font-weight:700;margin:6px 0" data-noi18n>${esc(es ? w.es : w.en)}</div>
+    <div class="small"><b data-noi18n>${esc(w.ref.replace("Catechism", es ? "Catecismo" : "Catechism").replace("St. Francis of Assisi", es ? "San Francisco de Asís" : "St. Francis of Assisi"))}</b>
+      ${isBible ? ` · <a href="https://www.biblegateway.com/passage/?search=${encodeURIComponent(w.ref)}&version=${ver}" target="_blank" rel="noopener">${T("Read it")}</a>` : w.ref.startsWith("Catechism") ? ` · <a href="https://www.vatican.va/archive/ENG0015/__P8Y.HTM" target="_blank" rel="noopener">${T("Read it")}</a>` : ""}</div>
+    <div class="note" style="margin-top:10px"><b>${T("Today's step:")}</b> <span data-noi18n>${esc(es ? w.step.es : w.step.en)}</span></div>`;
+  // challenge
+  const c = CHALLENGES[k % CHALLENGES.length], done = !!f.chDone[tk];
+  let streak = 0; for (let d = done ? tk : addDays(tk, -1); f.chDone[d]; d = addDays(d, -1)) streak++;
+  $("fwChal").innerHTML = `<div class="todo ${done ? "done" : ""}" id="chRow"><span class="chk" role="button"></span><span class="tx" data-noi18n>${esc(L2(c))}</span></div>
+    <div class="small muted">${streak ? `🔥 ${streak} ${T(streak === 1 ? "day in a row" : "days in a row")}` : T("Do today's one small thing. A new one comes tomorrow.")}</div>`;
+  // wait list
+  const now = Date.now();
+  $("fwWish").innerHTML = (f.wish.length ? f.wish.map(x => {
+    const ready = now - x.added >= 48 * 3600000, hrs = Math.ceil((48 * 3600000 - (now - x.added)) / 3600000);
+    return `<div class="todo" data-fw="${x.id}"><span class="tx"><span data-noi18n>${esc(x.name)}</span>
+      <small style="display:block;font-weight:600;font-size:13px;color:var(--muted)">${fmtMoney(x.price)} · ${ready ? T("48 hours are up. Still want it?") : `${T("wait")} ${hrs} ${T("more hours")}`}</small></span>
+      ${ready ? `<button class="mini" data-fwbuy>${T("Buy")}</button>` : ""}<button class="mini" data-fwskip>${T("Skip it")}</button></div>`;
+  }).join("") : `<div class="small muted">${T("Want to buy something? Put it here first and wait 48 hours.")}</div>`)
+    + (f.skipped ? `<div class="small" style="margin-top:8px;color:var(--green)">💪 ${T("Saved by skipping:")} <b>${fmtMoney(f.skipped)}</b></div>` : "");
+  $("fwBefore").innerHTML = BEFORE_BUY.map(q => `<li>${esc(L2(q))}</li>`).join("");
+  // faith practices
+  const giving = money().tx.filter(t => t.kind === "spend" && t.cat === "giving" && t.date.startsWith(tk.slice(0, 7))).reduce((a, t) => a + t.amt, 0);
+  $("fwGiving").textContent = `${T("Given this month:")} ${fmtMoney(giving)}`;
+  $("fwExamen").innerHTML = EXAMEN.map(x => `<li>${esc(L2(x))}</li>`).join("");
+  $("fwReadings").href = es ? "https://bible.usccb.org/es/lectura-biblica-diaria" : "https://bible.usccb.org/daily-bible-reading";
+}
+$("tab-faith").addEventListener("click", e => {
+  const f = faith(), tk = today(), T = I18N.T;
+  if (e.target.closest("#chRow")) { if (f.chDone[tk]) delete f.chDone[tk]; else { f.chDone[tk] = true; toast("Well done. 🙏"); } saveSettings(); renderFaith(); return; }
+  const wr = e.target.closest("[data-fw]"), w = wr && f.wish.find(x => x.id === wr.dataset.fw);
+  if (w && e.target.closest("[data-fwskip]")) { f.skipped = +(f.skipped + (+w.price || 0)).toFixed(2); f.wish = f.wish.filter(x => x !== w); saveSettings(); renderFaith(); toast("Skipped. That money stays yours. 💪"); return; }
+  if (w && e.target.closest("[data-fwbuy]")) { f.wish = f.wish.filter(x => x !== w); saveSettings(); renderFaith(); toast("OK. Log it in Money when you buy it."); return; }
+});
+$("fwAdd").addEventListener("click", () => {
+  const name = $("fwName").value.trim().slice(0, 80), price = parseFloat($("fwPrice").value) || 0;
+  if (!name) return;
+  faith().wish.push({ id:uid(), name, price, added:Date.now() });
+  $("fwName").value = ""; $("fwPrice").value = ""; saveSettings(); renderFaith(); toast("Wait 48 hours. Then decide.");
+});
+$("fwAskTip").addEventListener("click", () => askClaude(`I'm Catholic and I want to live more simply, spend less, and save toward my goals. Give me 3 practical frugal ideas for this week that fit my faith (stewardship, generosity, contentment), each with one small step I can do today. Keep it short.`));
+
+// ---- Notes: personal + work, search, pin ----
+let ntWhich = "personal", ntEdit = null, ntQuery = "", ntTag = "";
+function notesL(){ return (settings.notes = settings.notes || []); }
+function addNote(text, list){ const t = String(text).trim(); if (!t) return null; const n = { id:uid(), list: list || "personal", text:t.slice(0, 5000), created:Date.now(), updated:Date.now(), pinned:false }; notesL().push(n); saveSettings(); return n; }
+function renderNotes(){
+  const T = I18N.T, q = ntQuery.toLowerCase();
+  $("ntWhich").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === ntWhich));
+  const tagsOf = n => (n.text.match(/#[\p{L}\p{N}_-]+/gu) || []).map(x => x.toLowerCase());
+  const pool = notesL().filter(n => (n.list || "personal") === ntWhich), tags = [...new Set(pool.flatMap(tagsOf))].sort();
+  if (ntTag && !tags.includes(ntTag)) ntTag = "";
+  $("ntTags").innerHTML = tags.length ? [`<button type="button" class="iconbtn${ntTag ? "" : " on"}" data-nttag="" style="${ntTag ? "" : "border-color:var(--green);color:var(--green)"}">${T("All")}</button>`]
+    .concat(tags.map(g => `<button type="button" class="iconbtn" data-nttag="${esc(g)}" data-noi18n style="${g === ntTag ? "border-color:var(--green);color:var(--green)" : ""}">${esc(g)}</button>`)).join("") : "";
+  const L = pool.filter(n => (!q || n.text.toLowerCase().includes(q)) && (!ntTag || tagsOf(n).includes(ntTag)))
+    .sort((a, b) => (b.pinned - a.pinned) || b.updated - a.updated);
+  $("ntList").innerHTML = L.length ? L.map(n => {
+    const first = n.text.split("\n")[0], rest = n.text.slice(first.length).trim();
+    if (ntEdit === n.id) return `<div class="todo" data-nt="${n.id}" style="display:block">
+      <textarea id="ntEditTx" style="min-height:140px" data-noi18n>${esc(n.text)}</textarea>
+      <div class="row" style="margin-top:6px;flex-wrap:wrap"><button class="iconbtn" data-ntsave>${T("Save")}</button><button class="iconbtn" data-ntpin>${n.pinned ? T("Unpin") : "📌 " + T("Pin")}</button>
+      ${n.audio ? `<audio controls preload="none" data-ntaudio="${n.audio}" style="width:100%;margin-top:6px"></audio>` : ""}
+      <div class="row" style="margin-top:6px;flex-wrap:wrap"><button class="iconbtn ai" data-ntsum>✨ ${T("Summarize")}</button><button class="iconbtn ai" data-ntask>💬 ${T("Ask about it")}</button><button class="iconbtn ai" data-ntsteps>☑️ ${T("Find to-dos")}</button></div>
+      <div class="row" style="margin-top:6px;flex-wrap:wrap"><button class="iconbtn" data-ntmove>${n.list === "work" ? "→ 🏠 " + T("Personal") : "→ 💼 " + T("Work")}</button><button class="iconbtn" data-nttask>☑️ ${T("Make a task")}</button><button class="iconbtn" data-ntdel>🗑️</button></div></div>`;
+    return `<div class="todo" data-nt="${n.id}" data-ntopen role="button" style="cursor:pointer"><span class="tx">${n.pinned ? "📌 " : ""}${n.audio ? "🎙️ " : ""}<span data-noi18n>${esc(first.slice(0, 90))}</span>
+      <small style="display:block;font-weight:500;font-size:13px;color:var(--muted)"><span data-noi18n>${esc(rest.slice(0, 110))}</span>${rest ? " · " : ""}${esc(shortDay(new Date(n.updated).toISOString().slice(0, 10)))}</small></span></div>`;
+  }).join("") : `<div class="small muted">${q ? T("No notes match.") : T("No notes yet. Type one above.")}</div>`;
+}
+// Voice notes: record audio + live words (when the phone supports it)
+let rec = null;
+async function loadNoteAudio(){
+  const a = document.querySelector("[data-ntaudio]"); if (!a) return;
+  try { const r = await mGet(a.dataset.ntaudio); if (r && r.blob) a.src = URL.createObjectURL(r.blob); } catch (e) {}
+}
+function recUI(){
+  if (!rec) { $("ntRecBox").innerHTML = ""; $("ntRec").textContent = I18N.T("🎙️ Record"); return; }
+  const s = Math.floor((Date.now() - rec.t0) / 1000);
+  $("ntRec").textContent = I18N.T("⏹ Stop and save");
+  $("ntRecBox").innerHTML = `<div class="rec"><div><span class="dot"></span><b>${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}</b> <span class="small muted">${I18N.T(rec.sr ? "Listening… words show up below." : "Recording. This phone can't type it out live, so the audio is saved.")}</span></div>
+    ${rec.sr ? `<div class="small" style="margin-top:8px;white-space:pre-wrap" data-noi18n>${esc(rec.final + rec.interim) || "…"}</div>` : ""}</div>`;
+}
+async function startRec(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  rec = { t0:Date.now(), final:"", interim:"", chunks:[], sr:null, mr:null, stream:null, list:ntWhich };
+  try {
+    rec.stream = await navigator.mediaDevices.getUserMedia({ audio:true });
+    const type = ["audio/mp4", "audio/webm", "audio/aac"].find(t => window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || "";
+    rec.mr = new MediaRecorder(rec.stream, type ? { mimeType:type } : undefined);
+    rec.mr.ondataavailable = e => { if (e.data && e.data.size) rec.chunks.push(e.data); };
+    rec.mr.start(1000);
+  } catch (e) { if (!SR) { rec = null; toast("Couldn't use the microphone. Allow it in Settings."); recUI(); return; } }
+  if (SR) {
+    try {
+      const sr = new SR(); sr.lang = I18N.lang === "es" ? "es-US" : "en-US"; sr.continuous = true; sr.interimResults = true;
+      sr.onresult = ev => { let it = ""; for (let i = ev.resultIndex; i < ev.results.length; i++) { const r = ev.results[i]; if (r.isFinal) rec.final += r[0].transcript.trim() + " "; else it += r[0].transcript; } rec.interim = it; recUI(); };
+      sr.onend = () => { if (rec && rec.sr === sr && !rec.stopping) try { sr.start(); } catch (e) {} };
+      sr.onerror = () => {};
+      sr.start(); rec.sr = sr;
+    } catch (e) { rec.sr = null; }
+  }
+  rec.timer = setInterval(recUI, 1000); recUI();
+}
+async function stopRec(){
+  const r = rec; if (!r) return; r.stopping = true; clearInterval(r.timer);
+  if (r.sr) try { r.sr.stop(); } catch (e) {}
+  let blob = null;
+  if (r.mr && r.mr.state !== "inactive") { await new Promise(ok => { r.mr.onstop = ok; r.mr.stop(); }); blob = new Blob(r.chunks, { type: r.mr.mimeType || "audio/mp4" }); }
+  if (r.stream) r.stream.getTracks().forEach(t => t.stop());
+  await new Promise(ok => setTimeout(ok, 400));                      // let the last words arrive
+  rec = null; recUI();
+  const secs = Math.round((Date.now() - r.t0) / 1000), words = (r.final + r.interim).trim();
+  const head = `🎙️ ${I18N.T("Voice note")} · ${shortDay(today())} ${fmt12(nyNow().time)} · ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`;
+  const n = addNote(head + "\n" + (words || I18N.T("(No words typed out. Play the recording, or type a summary here.)")), r.list);
+  if (blob && blob.size) { try { const id = uid(); await mPut({ id, profile:PROFILE.id, kind:"voice", date:today(), created:Date.now(), type:blob.type, name:"voice-note", caption:"", blob }); n.audio = id; saveSettings(); } catch (e) { toast("Saved the words, but the audio couldn't be stored."); } }
+  ntEdit = n.id; renderNotes(); loadNoteAudio(); toast("Voice note saved");
+}
+$("ntRec").addEventListener("click", () => { if (rec) stopRec(); else startRec(); });
+$("ntAdd").addEventListener("click", () => { if (addNote($("ntText").value, ntWhich)) { $("ntText").value = ""; renderNotes(); toast("Note saved"); } });
+$("ntSearch").addEventListener("input", () => { ntQuery = $("ntSearch").value.trim(); renderNotes(); });
+$("notesCard").addEventListener("click", e => {
+  const wb = e.target.closest("#ntWhich button"); if (wb) { ntWhich = wb.dataset.v; ntEdit = null; ntTag = ""; renderNotes(); return; }
+  const tg = e.target.closest("[data-nttag]"); if (tg) { ntTag = tg.dataset.nttag; renderNotes(); return; }
+  const row = e.target.closest("[data-nt]"), n = row && notesL().find(x => x.id === row.dataset.nt); if (!n) return;
+  if (e.target.closest("[data-ntsave]")) { const v = $("ntEditTx").value.trim(); if (v) { n.text = v; n.updated = Date.now(); } ntEdit = null; saveSettings(); renderNotes(); return; }
+  if (e.target.closest("[data-ntpin]")) { n.pinned = !n.pinned; saveSettings(); renderNotes(); return; }
+  if (e.target.closest("[data-ntmove]")) { n.text = $("ntEditTx").value.trim() || n.text; n.list = n.list === "work" ? "personal" : "work"; ntEdit = null; saveSettings(); renderNotes(); toast("Moved"); return; }
+  if (e.target.closest("[data-nttask]")) { addTodo(n.text.split("\n")[0].slice(0, 200), { list:n.list }); toast("Added to tasks"); renderTodos(); return; }
+  if (e.target.closest("[data-ntdel]")) { if (confirm("Delete this note?")) { if (n.audio) mDel(n.audio).catch(() => {}); settings.notes = notesL().filter(x => x !== n); ntEdit = null; saveSettings(); renderNotes(); } return; }
+  const body = () => ($("ntEditTx") ? $("ntEditTx").value : n.text).trim();
+  if (e.target.closest("[data-ntsum]")) { askClaude(`Summarize this note in plain words. Give: a 2-3 sentence summary, the key points as bullets, and any next steps or to-dos.\n\n---\n${body()}`); return; }
+  if (e.target.closest("[data-ntask]")) { const q = prompt(I18N.T("What do you want to know about this note?"), ""); if (q) askClaude(`${q}\n\nAnswer using this note:\n---\n${body()}`); return; }
+  if (e.target.closest("[data-ntsteps]")) { askClaude(`Pull every to-do out of this note. Write each on its own line the way I'd type it into my app, with a day and time if the note gives one (like "call Mark Friday 3pm"). Mark work ones with "work:" at the start.\n\n---\n${body()}`); return; }
+  if (e.target.closest("[data-ntopen]")) { ntEdit = n.id; renderNotes(); loadNoteAudio(); }
+});
+
+// ---- Books: search (Open Library), shelf, reviews ----
+let bkReview = null;
+function stars(n){ return "★".repeat(n || 0) + "☆".repeat(5 - (n || 0)); }
+async function bookSearch(){
+  const q = $("bsQ").value.trim(); if (!q) return;
+  $("bsRes").innerHTML = `<div class="small muted">${I18N.T("Searching…")}</div>`;
+  try {
+    const r = await fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(q)}&limit=8&fields=title,author_name,first_publish_year,cover_i,number_of_pages_median`);
+    const j = await r.json(), docs = (j.docs || []).filter(d => d.title);
+    window.__bs = docs;
+    $("bsRes").innerHTML = docs.length ? docs.map((d, i) => `<div class="todo" style="align-items:flex-start">
+      ${d.cover_i ? `<img src="https://covers.openlibrary.org/b/id/${d.cover_i}-S.jpg" alt="" style="width:40px;height:60px;object-fit:cover;border-radius:6px;flex:none">` : `<span style="width:40px;height:60px;display:grid;place-items:center;flex:none;font-size:24px">📕</span>`}
+      <span class="tx"><span data-noi18n>${esc(d.title)}</span><small style="display:block;font-weight:500;font-size:13px;color:var(--muted)" data-noi18n>${esc((d.author_name || []).slice(0, 2).join(", "))}${d.first_publish_year ? " · " + d.first_publish_year : ""}${d.number_of_pages_median ? " · " + d.number_of_pages_median + " pp" : ""}</small>
+      <span class="row" style="margin-top:6px;gap:6px"><button class="iconbtn" data-bsread="${i}">📖 ${I18N.T("Reading now")}</button><button class="iconbtn" data-bsnext="${i}">➕ ${I18N.T("Up next")}</button></span></span></div>`).join("")
+      : `<div class="small muted">${I18N.T("No books found. Try the title and author.")}</div>`;
+  } catch (e) { $("bsRes").innerHTML = `<div class="small muted">${I18N.T("Couldn't search right now. Check your internet.")}</div>`; }
+}
+$("bsGo").addEventListener("click", bookSearch);
+$("bsQ").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); bookSearch(); } });
+$("bsRes").addEventListener("click", e => {
+  const a = e.target.closest("[data-bsread],[data-bsnext]"); if (!a) return;
+  const d = (window.__bs || [])[+(a.dataset.bsread ?? a.dataset.bsnext)]; if (!d) return;
+  const b = { title:d.title, author:(d.author_name || [])[0] || "", chapters:20, cover:d.cover_i || 0 };
+  if (a.dataset.bsread !== undefined) {
+    const bk = settings.book;
+    if (bk && bk.title && bk.title !== b.title) (settings.nextBooks = settings.nextBooks || []).unshift({ title:bk.title, author:bk.author, chapters:bk.chapters, lastChapter:bk.lastChapter });
+    settings.book = { ...b, lastChapter:0 }; toast("Now reading. Set the chapter count above.");
+  } else { (settings.nextBooks = settings.nextBooks || []).push(b); toast("Added to up next"); }
+  saveSettings(); $("bsRes").innerHTML = ""; $("bsQ").value = ""; render();
+});
+function renderShelf(){
+  const T = I18N.T, done = (settings.booksDone || []).slice().reverse();
+  $("shelf").innerHTML = done.length ? done.map(d => {
+    const i = settings.booksDone.indexOf(d);
+    if (bkReview === i) return `<div class="todo" style="display:block"><b data-noi18n>${esc(d.title)}</b>
+      <div class="small muted" style="margin:6px 0">${T("How many stars?")}</div>
+      <div class="seg" id="rvStars" style="grid-template-columns:repeat(5,1fr)">${[1,2,3,4,5].map(n => `<button type="button" data-v="${n}" class="${(d.rating || 0) === n ? "on" : ""}">${"★".repeat(n)}</button>`).join("")}</div>
+      <textarea id="rvText" placeholder="${T("What did you think? What will you remember? Would you recommend it?")}" style="margin-top:8px">${esc(d.review || "")}</textarea>
+      <div class="row2" style="margin-top:6px"><button class="btn sm" data-rvsave="${i}">${T("Save review")}</button><button class="btn sec sm" data-rvcancel>${T("Cancel")}</button></div></div>`;
+    return `<div class="todo" style="align-items:flex-start">${d.cover ? `<img src="https://covers.openlibrary.org/b/id/${d.cover}-S.jpg" alt="" style="width:36px;height:54px;object-fit:cover;border-radius:6px;flex:none">` : `<span style="width:36px;flex:none;font-size:22px">📗</span>`}
+      <span class="tx"><span data-noi18n>${esc(d.title)}</span>
+      <small style="display:block;font-weight:600;font-size:13px;color:var(--muted)">${d.author ? `<span data-noi18n>${esc(d.author)}</span> · ` : ""}${T("finished")} ${esc(shortDay(d.finished))}</small>
+      ${d.rating ? `<span style="color:var(--amber);letter-spacing:1px">${stars(d.rating)}</span>` : ""}
+      ${d.review ? `<small style="display:block;font-weight:500;font-size:14px;margin-top:4px" data-noi18n>${esc(d.review)}</small>` : ""}</span>
+      <button type="button" class="mini" data-rvopen="${i}">${d.rating || d.review ? "✎" : "⭐ " + T("Review")}</button></div>`;
+  }).join("") : `<div class="small muted">${T("Books you finish show up here with your review.")}</div>`;
+}
+$("shelf").addEventListener("click", e => {
+  const o = e.target.closest("[data-rvopen]"); if (o) { bkReview = +o.dataset.rvopen; renderShelf(); return; }
+  const st = e.target.closest("#rvStars button"); if (st) { $("rvStars").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === st)); return; }
+  if (e.target.closest("[data-rvcancel]")) { bkReview = null; renderShelf(); return; }
+  const sv = e.target.closest("[data-rvsave]");
+  if (sv) { const d = settings.booksDone[+sv.dataset.rvsave], on = $("rvStars").querySelector("button.on");
+    d.rating = on ? +on.dataset.v : d.rating || 0; d.review = $("rvText").value.trim().slice(0, 3000); bkReview = null; saveSettings(); renderShelf(); toast("Review saved"); }
+});
+
 // ---- Notion (no keys: copy + open; each profile saves its own link) ----
 const NOTION_RE = /^https:\/\/([a-z0-9-]+\.)*notion\.(so|site|com)\//i;
 function notionLink(){ const u = (settings.notionUrl || "").trim(); return NOTION_RE.test(u) ? u : "https://www.notion.so/"; }
@@ -2814,6 +4297,8 @@ function daySummary(date){
   if ((a.text || "").trim()) L.push(`${T(a.q || "Note")} ${a.text.trim()}`);
   (settings.bookNotes || []).filter(x => x.date === date).forEach(x => L.push(`📖 ${x.book} · ${x.ch}: ${x.text}`));
   if (settings.book && settings.book.title) L.push(`📖 ${T("Reading")}: ${settings.book.title} (${settings.book.lastChapter}/${settings.book.chapters})`);
+  const tds = (settings.todos || []).filter(t => t.done === date);
+  if (tds.length) L.push(`✅ ${T("To-do done")}: ${tds.map(t => t.text).join(", ")}`);
   (settings.workouts || []).filter(w => w.date === date).forEach(w =>
     L.push(`🏃 ${T(w.type)}${w.dist ? ` · ${w.dist} mi` : ""}${w.min ? ` · ${w.min} min` : ""}${w.hr ? ` · HR ${w.hr}` : ""}${w.notes ? ` · ${w.notes}` : ""}`));
   return L.join("\n");
@@ -2932,10 +4417,12 @@ $("bookMe").addEventListener("click", e => {
     saveSettings(); toast("Book saved"); render();
   } else if (e.target.closest("#bkFinish")) {
     if (!bk.title) return;
-    (settings.booksDone = settings.booksDone || []).push({ title:bk.title, finished:today() });
+    (settings.booksDone = settings.booksDone || []).push({ title:bk.title, author:bk.author || "", cover:bk.cover || 0, finished:today() });
+    bkReview = settings.booksDone.length - 1;
     const nx = (settings.nextBooks || []).shift();
     settings.book = nx ? { title:nx.title, author:nx.author || "", chapters:nx.chapters || 20, lastChapter:nx.lastChapter || 0 } : { title:"", author:"", chapters:1, lastChapter:0 };
-    saveSettings(); toast("Nice work! 🎉 Set the chapter count for the next book."); render();
+    saveSettings(); toast("Nice work! 🎉 Give it a review below."); render();
+    setTimeout(() => { const s = document.querySelector('[data-sec="me-shelf"]'); if (s) s.scrollIntoView({ behavior:"smooth" }); }, 200);
   } else if (e.target.closest("[data-bstart]")) {
     const nx = settings.nextBooks.splice(+e.target.closest("[data-bstart]").dataset.bstart, 1)[0];
     if (bk.title) settings.nextBooks.unshift({ title:bk.title, author:bk.author, chapters:bk.chapters, lastChapter:bk.lastChapter });
@@ -3073,7 +4560,7 @@ $("woList").addEventListener("click", e => {
 });
 $("woAsk").onclick = () => askClaude(`I'm ${NAME}. I'm going to attach a screenshot from my Garmin watch. Read it and give me the activity type, distance (miles), time (minutes), average pace, average heart rate, calories and steps as a short list I can type into my app. Then one sentence on how the workout went.`);
 
-function renderMe(){ renderProgress(); renderGoals(); renderBookMe(); renderWorkouts(); renderMemories(); }
+function renderMe(){ renderProgress(); renderGoals(); renderBookMe(); renderShelf(); renderWorkouts(); renderMemories(); }
 
 /* =====================================================================
    20. HABIT EDITOR (Settings → Edit my habits)

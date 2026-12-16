@@ -1,0 +1,66 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Henrys Plan//To-do reminders//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:hp-todo-am-todo-reminders@henrys-plan
+DTSTAMP:20261216T000000Z
+DTSTART:20261217T100000
+DTEND:20261217T100500
+RRULE:FREQ=DAILY
+SUMMARY:✅ Check your to-do list
+DESCRIPTION:Open Henry's Plan and tap 🔥 to start the next one. Just 2 minutes.
+URL:https://hcruz100.github.io/henrys-plan/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:✅ Check your to-do list
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:hp-todo-1pm-todo-reminders@henrys-plan
+DTSTAMP:20261216T000000Z
+DTSTART:20261217T130000
+DTEND:20261217T130500
+RRULE:FREQ=DAILY
+SUMMARY:✅ Check your to-do list
+DESCRIPTION:Open Henry's Plan and tap 🔥 to start the next one. Just 2 minutes.
+URL:https://hcruz100.github.io/henrys-plan/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:✅ Check your to-do list
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:hp-todo-4pm-todo-reminders@henrys-plan
+DTSTAMP:20261216T000000Z
+DTSTART:20261217T160000
+DTEND:20261217T160500
+RRULE:FREQ=DAILY
+SUMMARY:✅ Check your to-do list
+DESCRIPTION:Open Henry's Plan and tap 🔥 to start the next one. Just 2 minutes.
+URL:https://hcruz100.github.io/henrys-plan/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:✅ Check your to-do list
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:hp-todo-7pm-todo-reminders@henrys-plan
+DTSTAMP:20261216T000000Z
+DTSTART:20261217T190000
+DTEND:20261217T190500
+RRULE:FREQ=DAILY
+SUMMARY:✅ Check your to-do list
+DESCRIPTION:Open Henry's Plan and tap 🔥 to start the next one. Just 2 minutes.
+URL:https://hcruz100.github.io/henrys-plan/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:✅ Check your to-do list
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+END:VCALENDAR
