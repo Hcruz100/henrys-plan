@@ -393,6 +393,7 @@
     </div>
 
     <div class="card" id="upNext" data-sec="today-upnext"></div>
+    <div class="card" id="comingUp" data-sec="today-coming-up"></div>
 
     <div class="card" id="checkinCard" data-sec="checkinCard"></div>
 
@@ -1128,6 +1129,8 @@ const ES = {
   "🤖 Assistant":"🤖 Asistente",
   "Go":"Ir",
   "💬 Ask Claude":"💬 Preguntar a Claude",
+  "📅 Coming up":"📅 Lo que viene", "Hey, this is coming up":"Oye, esto viene pronto", "next 7 days":"próximos 7 días", "Later today":"Más tarde hoy", "put in":"poner",
+  "Nothing coming up in the next 7 days. Give a task a day and it shows here.":"Nada en los próximos 7 días. Ponle fecha a una tarea y aparece aquí.", "From my plan app":"De mi app de plan",
   "🤖 My AI helper":"🤖 Mi asistente de IA", "Every 💬 Ask button opens this AI with your question already typed in (and copied, in case the box is empty). Sign in to it once in your browser.":"Cada botón 💬 Preguntar abre esta IA con tu pregunta ya escrita (y copiada, por si el cuadro sale vacío). Inicia sesión una vez en tu navegador.",
   "What can I say?":"¿Qué puedo decir?",
   "Call mom tomorrow 6pm · spent 20 on gas · what's next?":"Llamar a Juan mañana 6pm · gasté 20 en gasolina · ¿qué sigue?",
@@ -1665,6 +1668,8 @@ const ES = {
   "To share logs with your assistant, publish only the habits and food sheet tabs as CSV and send those two links. Do not put money in this app.":"Para compartir tus datos con tu asistente, publica solo las pestañas de hábitos y comida como CSV y manda esos dos enlaces. No pongas datos de dinero en esta app.",
 };
 const P = [   // patterns for text with names or numbers in it
+  [/^Hey, this is coming up at (.+): "(.+)"$/, (_, h, t) => `Oye, esto viene pronto a las ${h}: "${t}"`],
+  [/^Hey, this is coming up tomorrow: (.+)$/, (_, l) => `Oye, esto viene mañana: ${l}`],
   [/^Did you finish "(.+)"\? Tap Done, or \+15 min\.$/, (_, t) => `¿Terminaste "${t}"? Toca Listo, o +15 min.`],
   [/^(\d+) on your list\. Next: "(.+)"\. Just do 2 minutes\.$/, (_, n, t) => `${n} en tu lista. Sigue: "${t}". Solo haz 2 minutos.`],
   [/^(.+)'s Plan$/, (_, n) => "El plan de " + n],
@@ -3230,7 +3235,7 @@ function renderAskDay(){
 
 function render(){
   $("hdrSub").textContent = curTab === "today" ? fmtDate(today()) + " · Eastern" : SUBTITLE[curTab];
-  if (curTab === "today") { renderToday(); renderAskDay(); renderUpNext(); }
+  if (curTab === "today") { renderToday(); renderAskDay(); renderUpNext(); renderComingUp(); }
   else if (curTab === "food") { renderFood(); renderIdeas(); }
   else if (curTab === "tasks") { renderTodos(); renderNotes(); }
   else if (curTab === "money") renderMoney();
@@ -3535,7 +3540,7 @@ function gcalLink(t){
   if (t.at) { const [h, m] = t.at.split(":").map(Number), e = h * 60 + m + 30, eh = Math.floor(e / 60) % 24, em = e % 60;
     dates = `${d}T${t.at.replace(":", "")}00/${d}T${String(eh).padStart(2, "0")}${String(em).padStart(2, "0")}00&ctz=America/New_York`; }
   else dates = `${d}/${addDays(t.due, 1).replace(/-/g, "")}`;
-  return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(t.text)}&dates=${dates}&details=${encodeURIComponent("From my plan app")}`;
+  return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(t.text)}&dates=${dates}&details=${encodeURIComponent(I18N.T("Hey, this is coming up") + ": " + t.text + "\n" + I18N.T("From my plan app"))}`;
 }
 function todoRow(t, showList){
   const late = !t.done && t.due && t.due < today();
@@ -3588,6 +3593,46 @@ function renderUpNext(){
       <button class="btn sec sm" data-goto="tasks">See all tasks →</button>
     </div>`;
 }
+/* Coming up: the next 7 days (tasks with a date, bills, savings deposits) */
+function comingItems(days = 7){
+  const tk = today(), end = addDays(tk, days), out = [], { time } = nyNow(), now = mins(time);
+  openTodos().forEach(t => { if (t.due && t.due >= tk && t.due <= end && !(t.due === tk && (!t.at || mins(t.at) <= now)))
+    out.push({ d:t.due, at:t.at || "", icon:t.list === "work" ? "💼" : "☑️", text:t.text, t }); });
+  bills().forEach(b => { const d = billNext(b); if (d >= tk && d <= end) out.push({ d, at:"", icon:"🧾", text:`${b.name} ${fmtMoney(b.amt)}`, bill:true }); });
+  plans().forEach(p => { if (!p.weekly || !p.start) return;
+    for (let i = 0; i < (p.weeks || 0); i++) { const d = addDays(p.start, i * 7);
+      if (d >= tk && d <= end && !(p.paid || {})[i]) out.push({ d, at:"", icon:"💰", text:`${p.name}: ${I18N.T("put in")} ${fmtMoney(p.weekly)}` }); } });
+  return out.sort((a, b) => (a.d + (a.at || "99")).localeCompare(b.d + (b.at || "99")));
+}
+function renderComingUp(){
+  const T = I18N.T, tk = today(), items = comingItems(7), by = {};
+  items.forEach(x => (by[x.d] = by[x.d] || []).push(x));
+  const day = d => d === tk ? T("Later today") : d === addDays(tk, 1) ? T("Tomorrow") : shortDay(d);
+  $("comingUp").innerHTML = `<h2>📅 Coming up</h2>
+    <div class="small muted" style="margin-bottom:8px">${items.length ? `👋 ${T("Hey, this is coming up")} (${T("next 7 days")})` : T("Nothing coming up in the next 7 days. Give a task a day and it shows here.")}</div>
+    ${Object.keys(by).map(d => `<div class="small" style="font-weight:800;margin:10px 0 4px">${esc(day(d))}</div>` + by[d].map(x =>
+      `<div class="todo" style="padding:8px 10px"><span class="tx"><span>${x.icon}</span> <span data-noi18n>${esc(x.text)}</span>${x.at ? ` <small class="muted" style="font-weight:600">· ${fmt12(x.at)}</small>` : ""}</span>
+        ${x.t ? `<a class="mini" href="${gcalLink(x.t)}" target="_blank" rel="noopener" aria-label="Add to Google Calendar" style="display:inline-flex;align-items:center;text-decoration:none">📅</a>` : ""}</div>`).join("")).join("")}`;
+}
+/* Heads-up: 1 hour before a timed task, and at 7 pm for tomorrow */
+function headsUp(){
+  const { date, time } = nyNow(), now = mins(time);
+  todos().forEach(t => {
+    if (t.done || t.warned || !t.at || t.due !== date) return;
+    const left = mins(t.at) - now;
+    if (left > 0 && left <= 60) { t.warned = true; saveSettings();
+      pushNote("Coming up", `Hey, this is coming up at ${fmt12(t.at)}: "${t.text}"`, "hu-" + t.id);
+      if (!document.hidden) toast("👋 " + t.text + " · " + fmt12(t.at)); }
+  });
+  if (now >= 19 * 60 && now < 22 * 60 && settings.headsUpDay !== date) {
+    const tm = addDays(date, 1), list = comingItems(1).filter(x => x.d === tm);
+    settings.headsUpDay = date; saveSettings();
+    if (list.length) pushNote("Tomorrow", `Hey, this is coming up tomorrow: ${list.map(x => x.text + (x.at ? " " + fmt12(x.at) : "")).join(", ")}`, "hu-tomorrow");
+  }
+}
+setInterval(headsUp, 60000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) headsUp(); });
+
 function startFocus(id){
   settings.focus = { id, end: Date.now() + SPRINT_MIN * 60000, told:false }; saveSettings();
   if (curTab !== "tasks") setTab("tasks"); else renderTodos();
