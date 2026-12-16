@@ -80,6 +80,7 @@
   header{display:block}
   .hdrrow{display:flex;align-items:center;gap:10px}
   .hdrrow .t{flex:1;min-width:0}
+  #gearBtn{flex:none;min-height:40px;min-width:44px;border-radius:12px;background:var(--card2);border:1px solid var(--line);font-size:18px}
   #editBtn{flex:none;min-height:40px;padding:0 12px;border-radius:12px;background:var(--card2);border:1px solid var(--line);font-weight:700;font-size:14px}
   body.editing #editBtn{background:var(--green);color:#06210f;border-color:var(--green)}
   #toc{display:flex;gap:6px;overflow-x:auto;margin:8px -16px -4px;padding:0 16px 4px;scrollbar-width:none}
@@ -360,6 +361,7 @@
   <div class="hdrrow">
     <div class="t"><h1 id="appTitle">Henry's Plan</h1><div class="sub" id="hdrSub"></div></div>
     <button type="button" id="editBtn">✏️ Edit</button>
+    <button type="button" id="gearBtn" aria-label="Settings">⚙️</button>
   </div>
   <div id="toc" aria-label="Jump to section"></div>
 </header>
@@ -953,7 +955,7 @@
   <button data-tab="schedule"><span class="e">🗓️</span>Schedule</button>
   <button data-tab="history"><span class="e">📈</span>History</button>
   <button data-tab="me"><span class="e">🌱</span>Me</button>
-  <button data-tab="settings"><span class="e">⚙️</span>Settings</button>
+  <button data-tab="settings" hidden><span class="e">⚙️</span>Settings</button>
 </nav>
 
 <!-- Edit a logged habit / event -->
@@ -1106,7 +1108,7 @@ const ES = {
   "That PIN didn't match anyone else's profile.":"Ese PIN no es de ningún otro perfil.",
   "Ask someone else to set up their profile first. Then their PIN can reset yours.":"Pide a otra persona que configure su perfil primero. Con su PIN se puede restablecer el tuyo.",
   "Change PIN":"Cambiar PIN", "Type a new 4-digit PIN.":"Escribe un PIN nuevo de 4 dígitos.", "Delete":"Borrar", "Cancel":"Cancelar",
-  "Profile":"Perfil",
+  "Profile":"Perfil", "Show more":"Ver más",
   "Tasks":"Tareas",
   "Money":"Dinero",
   "Faith":"Fe",
@@ -2614,10 +2616,15 @@ function renderBanner(){
   const tk = today(), r = selDate === tk && !ME ? dueReminder() : null;   // reminders follow Henry's day, so only his profile gets them
   if (!r) { $("banner").innerHTML = ""; return; }
   const c = reminderContent(r.id, tk);
+  const more = c.lines.slice(1);
   $("banner").innerHTML = `<div class="banner"><h3>${r.title} · ${fmt12(r.at)}</h3>
-    ${c.lines.map(l => `<p>${l}</p>`).join("")}
-    <div class="acts">${c.acts.join("")}<button class="btn sec sm" data-dismiss="${r.id}">Got it</button></div></div>`;
+    ${c.lines[0] ? `<p>${c.lines[0]}</p>` : ""}
+    ${more.length ? `<details id="bnMore" ${bannerOpen ? "open" : ""}><summary class="small" style="color:var(--blue)">${I18N.T("Show more")}</summary>${more.map(l => `<p>${l}</p>`).join("")}
+    <div class="acts">${c.acts.join("")}</div></details>` : `<div class="acts">${c.acts.join("")}</div>`}
+    <div class="acts"><button class="btn sec sm" data-dismiss="${r.id}">Got it</button></div></div>`;
 }
+let bannerOpen = false;
+$("banner").addEventListener("toggle", e => { if (e.target.id === "bnMore") bannerOpen = e.target.open; }, true);
 $("banner").addEventListener("click", e => {
   const dm = e.target.closest("[data-dismiss]");
   if (dm) {
@@ -3361,7 +3368,10 @@ $("checkinCard").addEventListener("click", e => {
 const LOCKED = ["settings-layout", "settings-profile"];
 const TABS_OPT = [["tasks","☑️ Tasks"],["money","💵 Money"],["faith","🕊️ Faith"],["food","🍽️ Food"],["schedule","🗓️ Schedule"],["history","📈 History"],["me","🌱 Me"]];
 const NONAME = { "today-glance":"📅 Today at a glance", "today-planb":"Busy morning (Plan B)", "schedule-glance":"Season note" };
-function lay(){ const l = (settings.layout = settings.layout || {}); l.order = l.order || {}; l.hidden = l.hidden || []; l.collapsed = l.collapsed || []; l.names = l.names || {}; l.tabsOff = l.tabsOff || ["schedule", "history"]; return l; }
+function lay(){ const l = (settings.layout = settings.layout || {}); l.order = l.order || {}; l.hidden = l.hidden || []; l.collapsed = l.collapsed || ["today-log-event", "today-today-s-blocks", "today-notion", "today-bonus-extra-credit", "today-planb",
+    "money-budget", "money-recent", "money-bills", "faith-wait", "faith-ideas", "tasks-notes",
+    "settings-google-sheets-sync-optio", "settings-backup-json", "settings-csv", "settings-suggestions-and-ask-clau", "settings-sharing-with-your-assist", "settings-about",
+    "settings-my-notion", "settings-edit-my-habits", "settings-reminders"]; l.names = l.names || {}; l.tabsOff = l.tabsOff || ["schedule", "history"]; return l; }
 function secCards(tab){ return [...document.querySelectorAll(`#tab-${tab} > .card[data-sec]`)]; }
 function secTitle(c){
   const k = c.dataset.sec, h = c.querySelector(":scope > h2");
@@ -3407,7 +3417,7 @@ function decorate(c){
 function applyLayout(){
   const L = lay();
   ["today","tasks","money","faith","food","schedule","history","me","settings"].forEach(t => { applyOrder(t); secCards(t).forEach(decorate); });
-  const tabsOn = ["today", ...TABS_OPT.map(x => x[0]).filter(t => !L.tabsOff.includes(t)), "settings"];
+  const tabsOn = ["today", ...TABS_OPT.map(x => x[0]).filter(t => !L.tabsOff.includes(t))];
   document.querySelectorAll("#tabs button").forEach(b => { b.hidden = !tabsOn.includes(b.dataset.tab); });
   $("tabs").style.gridTemplateColumns = `repeat(${tabsOn.length},1fr)`;
   renderToc();
@@ -3430,6 +3440,7 @@ function setEditing(on){
   });
   applyLayout();
 }
+$("gearBtn").addEventListener("click", () => setTab("settings"));
 $("editBtn").addEventListener("click", () => { setEditing(!document.body.classList.contains("editing")); window.scrollTo(0, 0); });
 $("layEdit").addEventListener("click", () => { setEditing(true); window.scrollTo(0, 0); });
 $("layReset").addEventListener("click", () => { if (confirm("Put every section and tab back the way it was?")) { settings.layout = {}; saveSettings(); location.reload(); } });
