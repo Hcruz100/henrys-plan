@@ -808,6 +808,11 @@
       <div class="small muted" id="memMsg" style="margin-top:6px"></div>
       <div id="memGrid"></div>
     </div>
+
+    <div class="card" data-sec="me-passwords">
+      <h2>🔐 Passwords</h2>
+      <div id="vaultBox"></div>
+    </div>
   </section>
 
   <section class="tab" id="tab-settings">
@@ -1129,7 +1134,17 @@ const ES = {
   "🤖 Assistant":"🤖 Asistente",
   "Go":"Ir",
   "💬 Ask Claude":"💬 Preguntar a Claude",
-  "📅 Coming up":"📅 Lo que viene", "Hey, this is coming up":"Oye, esto viene pronto", "next 7 days":"próximos 7 días", "Later today":"Más tarde hoy", "put in":"poner",
+  "📅 Coming up":"📅 Lo que viene",
+  "🔐 Passwords":"🔐 Contraseñas", "Saved only on this phone, scrambled with your code. Nobody can read it without the code, not even me. If you forget the code, the passwords can't be recovered, so keep the important ones in the iPhone Passwords app too.":"Se guarda solo en este teléfono, cifrado con tu código. Nadie puede leerlo sin el código. Si olvidas el código, no se pueden recuperar, así que guarda las importantes también en la app Contraseñas del iPhone.",
+  "New code (6 or more; letters make it stronger)":"Código nuevo (6 o más; con letras es más fuerte)", "Type the code again":"Escribe el código otra vez", "Set up my vault":"Crear mi bóveda",
+  "Locked. Enter your code to open it for 5 minutes.":"Bloqueado. Escribe tu código para abrirlo por 5 minutos.", "Code":"Código", "🔓 Unlock":"🔓 Abrir", "Forgot code":"Olvidé el código",
+  "Locks in":"Se bloquea en", "🔒 Lock now":"🔒 Bloquear ya", "Search":"Buscar", "No matches.":"Sin resultados.", "Nothing saved yet.":"Nada guardado todavía.",
+  "➕ Add a password":"➕ Agregar contraseña", "Site or app (e.g. Netflix)":"Sitio o app (ej. Netflix)", "Username or email":"Usuario o correo", "Password":"Contraseña", "Note (optional)":"Nota (opcional)",
+  "Save":"Guardar", "🎲 Make a strong one":"🎲 Crear una fuerte", "Change code":"Cambiar código", "New code (6 or more)":"Código nuevo (6 o más)", "Save changes":"Guardar cambios",
+  "Use at least 6 characters.":"Usa al menos 6 caracteres.", "The codes don't match.":"Los códigos no coinciden.", "Vault ready. Open for 5 minutes.":"Bóveda lista. Abierta por 5 minutos.",
+  "Wrong code.":"Código incorrecto.", "There's no way to recover the passwords without the code. Erase the vault and start over?":"No hay forma de recuperar las contraseñas sin el código. ¿Borrar la bóveda y empezar de nuevo?",
+  "Vault erased":"Bóveda borrada", "🔒 Passwords locked":"🔒 Contraseñas bloqueadas", "Add the site and the password.":"Agrega el sitio y la contraseña.", "Saved":"Guardado", "Code changed":"Código cambiado",
+  "Password copied":"Contraseña copiada", "Couldn't copy. Tap 👁 and type it.":"No se pudo copiar. Toca 👁 y escríbela.", "Delete this password?":"¿Borrar esta contraseña?", "Hey, this is coming up":"Oye, esto viene pronto", "next 7 days":"próximos 7 días", "Later today":"Más tarde hoy", "put in":"poner",
   "Nothing coming up in the next 7 days. Give a task a day and it shows here.":"Nada en los próximos 7 días. Ponle fecha a una tarea y aparece aquí.", "From my plan app":"De mi app de plan",
   "🤖 My AI helper":"🤖 Mi asistente de IA", "Every 💬 Ask button opens this AI with your question already typed in (and copied, in case the box is empty). Sign in to it once in your browser.":"Cada botón 💬 Preguntar abre esta IA con tu pregunta ya escrita (y copiada, por si el cuadro sale vacío). Inicia sesión una vez en tu navegador.",
   "What can I say?":"¿Qué puedo decir?",
@@ -1668,6 +1683,7 @@ const ES = {
   "To share logs with your assistant, publish only the habits and food sheet tabs as CSV and send those two links. Do not put money in this app.":"Para compartir tus datos con tu asistente, publica solo las pestañas de hábitos y comida como CSV y manda esos dos enlaces. No pongas datos de dinero en esta app.",
 };
 const P = [   // patterns for text with names or numbers in it
+  [/^Too many tries\. Wait (\d+) seconds\.$/, (_, n) => `Demasiados intentos. Espera ${n} segundos.`],
   [/^Hey, this is coming up at (.+): "(.+)"$/, (_, h, t) => `Oye, esto viene pronto a las ${h}: "${t}"`],
   [/^Hey, this is coming up tomorrow: (.+)$/, (_, l) => `Oye, esto viene mañana: ${l}`],
   [/^Did you finish "(.+)"\? Tap Done, or \+15 min\.$/, (_, t) => `¿Terminaste "${t}"? Toca Listo, o +15 min.`],
@@ -3593,6 +3609,150 @@ function renderUpNext(){
       <button class="btn sec sm" data-goto="tasks">See all tasks →</button>
     </div>`;
 }
+/* =====================================================================
+   PASSWORD VAULT
+   - Encrypted on this phone with the browser's own crypto (PBKDF2 600,000 rounds + AES-256-GCM).
+   - Stored under its own key, outside settings, so backups, Sheets sync and Notion never see it.
+   - The code is never saved. Unlock gives 5 minutes, then it locks again (also when the app is closed).
+   ===================================================================== */
+const VKEY = KP + "vault.v1", VMIN = 5;
+let vault = null;                // { key, items, until } while unlocked
+let vaultTimer = null, vaultTries = 0, vaultWait = 0;
+const b64 = u => btoa(String.fromCharCode(...new Uint8Array(u)));
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function vaultKey(code, salt){
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(code), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({ name:"PBKDF2", salt, iterations:600000, hash:"SHA-256" }, base, { name:"AES-GCM", length:256 }, false, ["encrypt", "decrypt"]);
+}
+async function vaultSave(){
+  const iv = crypto.getRandomValues(new Uint8Array(12)), st = JSON.parse(localStorage.getItem(VKEY));
+  const ct = await crypto.subtle.encrypt({ name:"AES-GCM", iv }, vault.key, new TextEncoder().encode(JSON.stringify(vault.items)));
+  localStorage.setItem(VKEY, JSON.stringify({ v:1, salt:st.salt, iv:b64(iv), ct:b64(ct) }));
+}
+function vaultLock(msg){
+  vault = null; clearInterval(vaultTimer); vaultTimer = null;
+  renderVault(); if (msg) toast(msg);
+}
+function vaultTick(){
+  if (!vault) return;
+  const left = vault.until - Date.now();
+  if (left <= 0) return vaultLock("🔒 Passwords locked");
+  const c = $("vClock"); if (c) c.textContent = `${Math.floor(left / 60000)}:${String(Math.floor(left / 1000) % 60).padStart(2, "0")}`;
+}
+function vaultOpen(key, items){
+  vault = { key, items, until: Date.now() + VMIN * 60000 };
+  clearInterval(vaultTimer); vaultTimer = setInterval(vaultTick, 1000);
+  renderVault();
+}
+const goodCode = c => c.length >= 6;
+function renderVault(){
+  const T = I18N.T, box = $("vaultBox"), has = !!localStorage.getItem(VKEY);
+  if (!box) return;
+  if (!has) { box.innerHTML = `
+    <div class="small muted">Saved only on this phone, scrambled with your code. Nobody can read it without the code, not even me. If you forget the code, the passwords can't be recovered, so keep the important ones in the iPhone Passwords app too.</div>
+    <input type="password" id="vNew" inputmode="text" autocomplete="new-password" placeholder="New code (6 or more; letters make it stronger)" style="margin-top:8px">
+    <input type="password" id="vNew2" autocomplete="new-password" placeholder="Type the code again" style="margin-top:8px">
+    <button class="btn sm" id="vCreate" style="margin-top:8px">Set up my vault</button>`; return; }
+  if (!vault) { box.innerHTML = `
+    <div class="small muted">🔒 Locked. Enter your code to open it for ${VMIN} minutes.</div>
+    <input type="password" id="vCode" autocomplete="current-password" placeholder="Code" style="margin-top:8px">
+    <div class="row2" style="margin-top:8px"><button class="btn sm" id="vUnlock">🔓 Unlock</button><button class="btn sec sm" id="vForgot">Forgot code</button></div>`; return; }
+  const q = ($("vSearch") && $("vSearch").value || "").toLowerCase();
+  const list = vault.items.filter(i => !q || (i.site + " " + i.user).toLowerCase().includes(q)).sort((a, b) => a.site.localeCompare(b.site));
+  box.innerHTML = `
+    <div class="row2" style="align-items:center"><div class="small">🔓 Locks in <b id="vClock" data-noi18n></b></div><button class="btn sec sm" id="vLock">🔒 Lock now</button></div>
+    <input type="text" id="vSearch" autocomplete="off" placeholder="Search" value="${esc(q)}" style="margin-top:8px">
+    <div id="vList" style="margin-top:8px">${list.length ? list.map(i => `<div class="todo" data-vi="${i.id}" style="display:block;padding:10px">
+      <div style="display:flex;justify-content:space-between;gap:6px;align-items:center"><b data-noi18n>${esc(i.site)}</b>
+        <span><button class="mini" data-vshow aria-label="Show">👁</button><button class="mini" data-vcopy aria-label="Copy password">📋</button><button class="mini" data-vedit aria-label="Edit">✎</button><button class="mini" data-vdel aria-label="Delete">✕</button></span></div>
+      <div class="small muted" data-noi18n>${esc(i.user || "")}</div>
+      <div class="small" data-vpw data-noi18n style="font-family:monospace">••••••••</div>
+      ${i.note ? `<div class="small muted" data-noi18n>${esc(i.note)}</div>` : ""}</div>`).join("") : `<div class="small muted">${q ? T("No matches.") : T("Nothing saved yet.")}</div>`}</div>
+    <details style="margin-top:8px"><summary class="small" style="color:var(--blue)">➕ Add a password</summary>
+      <input type="text" id="vSite" placeholder="Site or app (e.g. Netflix)" style="margin-top:8px" autocomplete="off">
+      <input type="text" id="vUser" placeholder="Username or email" style="margin-top:8px" autocomplete="off" autocapitalize="off">
+      <input type="text" id="vPass" placeholder="Password" style="margin-top:8px" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <input type="text" id="vNote" placeholder="Note (optional)" style="margin-top:8px" autocomplete="off">
+      <div class="row2" style="margin-top:8px"><button class="btn sm" id="vAdd">Save</button><button class="btn sec sm" id="vGen">🎲 Make a strong one</button></div>
+    </details>
+    <details style="margin-top:8px"><summary class="small" style="color:var(--blue)">Change code</summary>
+      <input type="password" id="vChg" autocomplete="new-password" placeholder="New code (6 or more)" style="margin-top:8px">
+      <input type="password" id="vChg2" autocomplete="new-password" placeholder="Type the code again" style="margin-top:8px">
+      <button class="btn sec sm" id="vChgGo" style="margin-top:8px">Change code</button>
+    </details>`;
+  vaultTick();
+}
+function genPass(){
+  const a = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%*?", r = crypto.getRandomValues(new Uint32Array(16));
+  return Array.from(r, n => a[n % a.length]).join("");
+}
+$("vaultBox").addEventListener("click", async e => {
+  const T = I18N.T, id = e.target.id, row = e.target.closest("[data-vi]"), item = row && vault && vault.items.find(i => i.id === row.dataset.vi);
+  if (id === "vCreate") {
+    const c = $("vNew").value, c2 = $("vNew2").value;
+    if (!goodCode(c)) return toast("Use at least 6 characters.");
+    if (c !== c2) return toast("The codes don't match.");
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    localStorage.setItem(VKEY, JSON.stringify({ v:1, salt:b64(salt) }));
+    vault = { key: await vaultKey(c, salt), items: [] }; await vaultSave();
+    vaultOpen(vault.key, []); toast("Vault ready. Open for 5 minutes."); return;
+  }
+  if (id === "vUnlock") {
+    if (Date.now() < vaultWait) return toast(`Too many tries. Wait ${Math.ceil((vaultWait - Date.now()) / 1000)} seconds.`);
+    const st = JSON.parse(localStorage.getItem(VKEY)), btn = e.target; btn.disabled = true; btn.textContent = "…";
+    try {
+      const key = await vaultKey($("vCode").value, unb64(st.salt));
+      const items = st.ct ? JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name:"AES-GCM", iv:unb64(st.iv) }, key, unb64(st.ct)))) : [];
+      vaultTries = 0; vaultOpen(key, items);
+    } catch(err) {
+      vaultTries++; if (vaultTries >= 5) vaultWait = Date.now() + 30000 * (vaultTries - 4);
+      btn.disabled = false; btn.textContent = T("🔓 Unlock"); $("vCode").value = ""; toast("Wrong code.");
+    }
+    return;
+  }
+  if (id === "vForgot") {
+    if (confirm(T("There's no way to recover the passwords without the code. Erase the vault and start over?"))) { localStorage.removeItem(VKEY); vaultLock("Vault erased"); }
+    return;
+  }
+  if (!vault) return;
+  vault.until = Math.max(vault.until, Date.now());
+  if (id === "vLock") return vaultLock("🔒 Passwords locked");
+  if (id === "vGen") { $("vPass").value = genPass(); return; }
+  if (id === "vAdd") {
+    const site = $("vSite").value.trim(), pass = $("vPass").value;
+    if (!site || !pass) return toast("Add the site and the password.");
+    const ed = $("vAdd").dataset.edit, it = ed && vault.items.find(i => i.id === ed);
+    const v = { site:site.slice(0, 80), user:$("vUser").value.trim().slice(0, 120), pass:pass.slice(0, 200), note:$("vNote").value.trim().slice(0, 200) };
+    if (it) Object.assign(it, v); else vault.items.push({ id:uid(), ...v });
+    await vaultSave(); renderVault(); toast("Saved"); return;
+  }
+  if (id === "vChgGo") {
+    const c = $("vChg").value, c2 = $("vChg2").value;
+    if (!goodCode(c)) return toast("Use at least 6 characters.");
+    if (c !== c2) return toast("The codes don't match.");
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    localStorage.setItem(VKEY, JSON.stringify({ v:1, salt:b64(salt) }));
+    vault.key = await vaultKey(c, salt); await vaultSave(); renderVault(); toast("Code changed"); return;
+  }
+  if (!item) return;
+  if (e.target.closest("[data-vshow]")) { const p = row.querySelector("[data-vpw]"); p.textContent = p.textContent.startsWith("•") ? item.pass : "••••••••"; return; }
+  if (e.target.closest("[data-vcopy]")) {
+    try { await navigator.clipboard.writeText(item.pass); toast("Password copied"); setTimeout(() => navigator.clipboard.writeText("").catch(() => {}), 60000); } catch(err){ toast("Couldn't copy. Tap 👁 and type it."); }
+    return;
+  }
+  if (e.target.closest("[data-vdel]")) { if (confirm(T("Delete this password?"))) { vault.items = vault.items.filter(i => i !== item); await vaultSave(); renderVault(); } return; }
+  if (e.target.closest("[data-vedit]")) {
+    const d = $("vaultBox").querySelector("details"); d.open = true;
+    $("vSite").value = item.site; $("vUser").value = item.user; $("vPass").value = item.pass; $("vNote").value = item.note || "";
+    $("vAdd").dataset.edit = item.id; $("vAdd").textContent = T("Save changes"); $("vSite").focus();
+  }
+});
+$("vaultBox").addEventListener("input", e => { if (e.target.id === "vSearch") { const pos = e.target.selectionStart; renderVault(); const s = $("vSearch"); s.focus(); s.setSelectionRange(pos, pos); } });
+$("vaultBox").addEventListener("keydown", e => { if (e.key === "Enter" && (e.target.id === "vCode")) $("vUnlock").click(); });
+document.addEventListener("visibilitychange", () => { if (vault && Date.now() >= vault.until) vaultLock(); });
+window.addEventListener("pagehide", () => { vault = null; });
+renderVault();
+
 /* Coming up: the next 7 days (tasks with a date, bills, savings deposits) */
 function comingItems(days = 7){
   const tk = today(), end = addDays(tk, days), out = [], { time } = nyNow(), now = mins(time);
