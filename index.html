@@ -816,6 +816,9 @@
   </section>
 
   <section class="tab" id="tab-settings">
+    <div class="card" data-sec="settings-version">
+      <div class="row2" style="align-items:center"><div class="small">App version <b id="verNum" data-noi18n></b></div><button class="btn sec sm" id="verBtn">🔄 Get the latest version</button></div>
+    </div>
     <div class="card" id="myPlanCard" hidden data-sec="myPlanCard">
       <h2>My plan</h2>
       <div class="small" id="myPlanSum"></div>
@@ -1134,7 +1137,7 @@ const ES = {
   "🤖 Assistant":"🤖 Asistente",
   "Go":"Ir",
   "💬 Ask Claude":"💬 Preguntar a Claude",
-  "📅 Coming up":"📅 Lo que viene",
+  "📅 Coming up":"📅 Lo que viene", "App version":"Versión de la app", "🔄 Get the latest version":"🔄 Obtener la última versión", "Getting the latest version…":"Obteniendo la última versión…",
   "🔐 Passwords":"🔐 Contraseñas", "Saved only on this phone, scrambled with your code. Nobody can read it without the code, not even me. If you forget the code, the passwords can't be recovered, so keep the important ones in the iPhone Passwords app too.":"Se guarda solo en este teléfono, cifrado con tu código. Nadie puede leerlo sin el código. Si olvidas el código, no se pueden recuperar, así que guarda las importantes también en la app Contraseñas del iPhone.",
   "New code (6 or more; letters make it stronger)":"Código nuevo (6 o más; con letras es más fuerte)", "Type the code again":"Escribe el código otra vez", "Set up my vault":"Crear mi bóveda",
   "Locked. Enter your code to open it for 5 minutes.":"Bloqueado. Escribe tu código para abrirlo por 5 minutos.", "Code":"Código", "🔓 Unlock":"🔓 Abrir", "Forgot code":"Olvidé el código",
@@ -3274,8 +3277,24 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) { ti
 setInterval(tick, 60000);
 
 /* Offline: register the service worker (caches the app files) */
+const APPVER = "v15";
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+  const hadSW = !!navigator.serviceWorker.controller;
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {   // a new version took over: show it now
+    if (hadSW && !reloaded) { reloaded = true; location.reload(); }
+  });
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js", { updateViaCache:"none" }).then(reg => {
+    reg.update().catch(() => {});
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) reg.update().catch(() => {}); });
+  }).catch(() => {}));
+}
+/* "Get the latest version": clears the saved app copy (never your data) and reloads */
+async function forceUpdate(){
+  toast("Getting the latest version…");
+  try { const regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.map(r => r.unregister())); } catch(e){}
+  try { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); } catch(e){}
+  location.replace(location.pathname + "?v=" + Date.now());
 }
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
@@ -4548,6 +4567,8 @@ $("notionSave").addEventListener("click", () => {
   settings.notionUrl = u; saveSettings(); toast(u ? "Notion link saved" : "Notion link removed");
 });
 $("notionUrl").value = settings.notionUrl || "";
+$("verNum").textContent = APPVER;
+$("verBtn").addEventListener("click", forceUpdate);
 function markAI(){ const k = AIS[settings.ai] ? settings.ai : "claude"; $("aiSeg").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === k)); I18N.setAI(AIS[k].name); }
 $("aiSeg").addEventListener("click", e => {
   const b = e.target.closest("button[data-v]"); if (!b) return;

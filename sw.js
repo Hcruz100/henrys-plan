@@ -1,11 +1,11 @@
 // Henry's Plan — service worker.
 // Caches the app files so it opens and works with no internet.
 // When you change index.html, bump VERSION (v1 → v2) so phones pick up the new copy.
-const VERSION = "henrys-plan-v14";
+const VERSION = "henrys-plan-v15";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache:"reload" })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", e => {
@@ -25,8 +25,8 @@ self.addEventListener("fetch", e => {
     // Page: try the network (for updates), but fall back to the cached copy fast if offline.
     e.respondWith(
       Promise.race([
-        fetch(req).then(res => { const copy = res.clone(); caches.open(VERSION).then(c => c.put("./index.html", copy)); return res; }),
-        new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 4000)),
+        fetch(req, { cache:"no-store" }).then(res => { const copy = res.clone(); caches.open(VERSION).then(c => c.put("./index.html", copy)); return res; }),
+        new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 8000)),
       ]).catch(() => caches.match("./index.html").then(r => r || caches.match("./")))
     );
     return;
